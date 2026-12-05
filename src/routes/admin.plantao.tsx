@@ -1,12 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, CheckCircle2, MessageSquare, LifeBuoy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ackEscalation, listOpenEscalations, resolveEscalation } from "@/lib/crisis.functions";
+import { ensureAdminAal2 } from "@/lib/adminGuard";
 
 export const Route = createFileRoute("/admin/plantao")({
+  ssr: false,
+  beforeLoad: async () => {
+    await ensureAdminAal2();
+  },
   component: PlantaoPage,
 });
 
@@ -29,17 +34,29 @@ function PlantaoPage() {
   const resolveFn = useServerFn(resolveEscalation);
   const [items, setItems] = useState<Escalation[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const rows = await list();
+      setItems(rows as Escalation[]);
+    } catch (e) {
+      // Nunca esconder a falha como lista vazia: "nenhum caso" precisa ser verdade.
+      setLoadError(
+        e instanceof Error && e.message
+          ? e.message
+          : "Não foi possível carregar os escalonamentos.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [list]);
 
   useEffect(() => {
-    let alive = true;
-    list()
-      .then((rows) => alive && setItems(rows as Escalation[]))
-      .catch(() => {})
-      .finally(() => alive && setLoading(false));
-    return () => {
-      alive = false;
-    };
-  }, [list]);
+    void load();
+  }, [load]);
 
   useEffect(() => {
     const channel = supabase
@@ -121,6 +138,26 @@ function PlantaoPage() {
 
       {loading ? (
         <p className="text-sm text-muted-foreground">Carregando…</p>
+      ) : loadError ? (
+        <div
+          role="alert"
+          className="rounded-2xl border border-destructive/40 bg-destructive/5 p-8 text-center text-sm"
+        >
+          <AlertTriangle className="mx-auto mb-2 size-6 text-destructive" />
+          <p className="font-semibold text-destructive">
+            Não foi possível carregar os escalonamentos.
+          </p>
+          <p className="mt-1 text-muted-foreground">
+            Isso não significa que não há casos ativos. {loadError}
+          </p>
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="mt-4 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
+          >
+            Tentar de novo
+          </button>
+        </div>
       ) : items.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
           <CheckCircle2 className="mx-auto mb-2 size-6 text-emerald-500" />

@@ -457,6 +457,8 @@ function WaysToTalk() {
       title: "Converse com o Amigo IA",
       text: "Um assistente de inteligência artificial que pode ouvir você, ajudar a organizar seus pensamentos e pensar em próximos passos, sem julgamentos.",
       detail: "É uma IA — não é psicólogo e não substitui atendimento profissional.",
+      cta: "Conversar com a IA agora",
+      to: "/ia" as const,
     },
     {
       icon: <HeartHandshake className="size-6" />,
@@ -464,6 +466,8 @@ function WaysToTalk() {
       title: "Fale com um voluntário",
       text: "Se preferir conversar com uma pessoa, você pode solicitar acolhimento de um(a) voluntário(a) treinado(a) em escuta ativa.",
       detail: "A disponibilidade depende da presença de voluntários e da fila de atendimento.",
+      cta: "Falar com um voluntário",
+      to: "/conversar" as const,
     },
   ];
 
@@ -499,10 +503,10 @@ function WaysToTalk() {
               {option.detail}
             </p>
             <Link
-              to="/inicio"
+              to={option.to}
               className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
             >
-              Acessar o app <ArrowRight className="size-4" />
+              {option.cta} <ArrowRight className="size-4" />
             </Link>
           </article>
         ))}
@@ -541,7 +545,8 @@ function Origin() {
               Foi daí que veio a vontade de construir{" "}
               <strong className="text-foreground">um lugar simples, seguro e humano</strong>: um
               chat onde a sua identidade fica protegida por um apelido gerado pelo app, e do outro
-              lado tem sempre alguém treinado em escuta acolhedora, pronto para te ouvir com calma.
+              lado pode haver um voluntário treinado em escuta acolhedora, conforme a
+              disponibilidade.
             </p>
             <p className="text-foreground">
               É um projeto feito por gente que já precisou desabafar — para gente que precisa
@@ -624,8 +629,8 @@ function Mission() {
     },
     {
       icon: <Clock className="size-5" />,
-      title: "24 horas por dia",
-      text: "Voluntários se revezam para que você encontre acolhimento sempre que precisar.",
+      title: "Quando houver voluntário",
+      text: "O acolhimento humano depende da disponibilidade dos voluntários e da fila. Em emergência, ligue CVV 188 (24h) ou SAMU 192.",
     },
   ];
   return (
@@ -911,8 +916,8 @@ function HowTo() {
   const steps = [
     {
       n: "01",
-      title: "Crie sua conta",
-      text: "É rápido. Só precisamos de um e-mail — nada de nome real.",
+      title: "Entre como convidado ou crie conta",
+      text: "Como convidado, sem e-mail nem senha. Com conta, só precisamos de um e-mail — nada de nome real.",
     },
     {
       n: "02",
@@ -948,6 +953,7 @@ function HowTo() {
                   >
                     <Link
                       to="/auth"
+                      search={{ guest: true }}
                       className="btn-shine inline-flex items-center gap-2 rounded-xl bg-primary-foreground px-6 py-3 text-sm font-semibold text-primary transition hover:opacity-90"
                     >
                       Começar sem cadastro

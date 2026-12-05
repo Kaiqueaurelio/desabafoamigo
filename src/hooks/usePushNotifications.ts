@@ -43,6 +43,18 @@ export function usePushNotifications() {
   const [status, setStatus] = useState<PushStatus>("unsupported");
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(false);
+  // null = ainda verificando; false = servidor sem VAPID (não prometer push).
+  const [configured, setConfigured] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    getVapidPublicKey()
+      .then(({ publicKey }) => alive && setConfigured(Boolean(publicKey)))
+      .catch(() => alive && setConfigured(false));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -83,6 +95,10 @@ export function usePushNotifications() {
       const reg = await navigator.serviceWorker.register(SW_URL, { scope: "/" });
       await navigator.serviceWorker.ready;
       const { publicKey } = await getVapidPublicKey();
+      if (!publicKey) {
+        setConfigured(false);
+        return { ok: false as const, reason: "unconfigured" as const };
+      }
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {
         sub = await reg.pushManager.subscribe({
@@ -142,5 +158,5 @@ export function usePushNotifications() {
     return enable();
   }, [disable, enable]);
 
-  return { status, busy, preview, enable, disable, test, resubscribe };
+  return { status, busy, preview, configured, enable, disable, test, resubscribe };
 }

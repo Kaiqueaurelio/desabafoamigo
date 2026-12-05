@@ -11,7 +11,9 @@ const subscribeSchema = z.object({
 
 export const getVapidPublicKey = createServerFn({ method: "GET" }).handler(async () => {
   const key = process.env.VAPID_PUBLIC_KEY;
-  if (!key) throw new Error("VAPID_PUBLIC_KEY not configured");
+  // Sem o par completo o servidor não consegue enviar push; retornar null
+  // permite à interface esconder a promessa em vez de quebrar ao ativar.
+  if (!key || !process.env.VAPID_PRIVATE_KEY) return { publicKey: null };
   return { publicKey: key };
 });
 

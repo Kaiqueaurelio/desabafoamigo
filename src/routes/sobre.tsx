@@ -18,9 +18,9 @@ export const Route = createFileRoute("/sobre")({
         content:
           "Um projeto voluntário nascido da escuta. Saiba como e por que criamos o Desabafo Amigo.",
       },
-      { property: "og:url", content: "https://desabaoamigo.lovable.app/sobre" },
+      { property: "og:url", content: "https://desabafoamigo.lovable.app/sobre" },
     ],
-    links: [{ rel: "canonical", href: "https://desabaoamigo.lovable.app/sobre" }],
+    links: [{ rel: "canonical", href: "https://desabafoamigo.lovable.app/sobre" }],
   }),
 });
 
@@ -51,8 +51,10 @@ function SobrePage() {
       </p>
       <p className="mt-4 leading-relaxed text-foreground/80">
         Por isso o app funciona do jeito que funciona: seu apelido é gerado por nós, seu avatar é
-        aleatório, as mensagens somem depois que a conversa acaba, capturas de tela são bloqueadas
-        dos dois lados, e todos os voluntários passam por triagem e treinamento antes de atender.
+        aleatório, as mensagens de conversas encerradas são apagadas automaticamente após 7 dias,
+        capturas de tela são desestimuladas dos dois lados, e os voluntários passam por aprovação
+        antes de atender. Em situações de segurança, administradores podem ler e intervir numa
+        conversa — está explicado na página de Privacidade.
       </p>
 
       <div className="mt-12 grid gap-4 sm:grid-cols-3">
@@ -64,7 +66,7 @@ function SobrePage() {
         <Pilar
           icon={<Shield className="size-5" />}
           title="Privacidade radical"
-          desc="Identidade protegida, mensagens efêmeras, print bloqueado."
+          desc="Apelido gerado pelo app e mensagens apagadas 7 dias após o fim da conversa."
         />
         <Pilar
           icon={<Users className="size-5" />}

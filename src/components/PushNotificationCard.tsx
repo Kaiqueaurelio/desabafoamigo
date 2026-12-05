@@ -4,9 +4,11 @@ import { toast } from "sonner";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 
 export function PushNotificationCard() {
-  const { status, busy, preview, enable, disable, test } = usePushNotifications();
+  const { status, busy, preview, configured, enable, disable, test } = usePushNotifications();
   const [dismissed, setDismissed] = useState(false);
 
+  // Sem VAPID no servidor o push não funciona: não prometer nem mostrar o card.
+  if (configured !== true) return null;
   if (dismissed && status !== "granted") return null;
 
   async function handleEnable() {
@@ -20,6 +22,8 @@ export function PushNotificationCard() {
       toast.info("Notificações só funcionam no app publicado (não no preview).");
     } else if (r.reason === "unsupported") {
       toast.error("Seu navegador não suporta notificações push.");
+    } else if (r.reason === "unconfigured") {
+      toast.error("Notificações ainda não estão disponíveis neste app.");
     }
   }
 

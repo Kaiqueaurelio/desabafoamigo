@@ -36,8 +36,13 @@ import {
   ScrollText,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ensureAdminAal2 } from "@/lib/adminGuard";
 
 export const Route = createFileRoute("/admin/push")({
+  ssr: false,
+  beforeLoad: async () => {
+    await ensureAdminAal2();
+  },
   component: PushDiagnosticsPage,
 });
 

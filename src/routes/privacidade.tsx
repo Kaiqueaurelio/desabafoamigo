@@ -31,17 +31,17 @@ function PrivacyPage() {
     {
       icon: Lock,
       title: "Criptografia em trânsito",
-      body: "Toda comunicação usa HTTPS/TLS. Anexos ficam em bucket privado com URLs assinadas de curta duração (2 minutos).",
+      body: "Toda comunicação usa HTTPS/TLS (criptografia em trânsito). Anexos ficam em área privada com links temporários de curta duração (2 minutos). Isso não é criptografia de ponta a ponta.",
     },
     {
       icon: Clock,
       title: "Retenção mínima",
-      body: "Mensagens de conversas encerradas são apagadas automaticamente após 7 dias. Registros de incidentes de segurança após 90 dias.",
+      body: "Mensagens de conversas encerradas ficam no seu histórico e são apagadas automaticamente após 7 dias do encerramento. Registros de incidentes de segurança, após 90 dias. A memória opcional do Amigo IA é separada e você escolhe o prazo em Minha Privacidade.",
     },
     {
       icon: ShieldCheck,
-      title: "Controle de acesso rigoroso",
-      body: "Row Level Security no banco garante que apenas você e o voluntário da sua conversa podem ler as mensagens. Admins veem apenas metadados agregados.",
+      title: "Quem pode ler suas mensagens",
+      body: "No dia a dia, só você e o voluntário da sua conversa. Em situações de segurança — denúncia, risco alto ou plantão de crise — administradores podem ler e intervir na conversa para proteger as pessoas envolvidas. Não prometemos que ninguém da equipe jamais verá uma conversa.",
     },
     {
       icon: FileWarning,

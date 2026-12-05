@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { secureSignOut } from "@/lib/secureSignOut";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -34,7 +33,6 @@ import {
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
-import { OnboardingModal } from "@/components/OnboardingModal";
 import { RouteFade } from "@/components/RouteFade";
 import type { User } from "@supabase/supabase-js";
 import type { ReactNode } from "react";
@@ -456,7 +454,6 @@ export function AppShell({
         </nav>
       </div>
       {!isChatRoute && <EmergencyButton />}
-      <OnboardingModal />
     </div>
   );
 }

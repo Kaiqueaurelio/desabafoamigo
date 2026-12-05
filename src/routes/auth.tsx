@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { PasswordInput } from "@/components/PasswordInput";
@@ -9,11 +9,12 @@ import { getAuthErrorMessage, isNetworkError } from "@/lib/authErrors";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Entrar — Desabafo Amigo" }] }),
-  validateSearch: (s: Record<string, unknown>): { next?: string } => ({
+  validateSearch: (s: Record<string, unknown>): { next?: string; guest?: boolean } => ({
     next:
       typeof s.next === "string" && s.next.startsWith("/") && !s.next.startsWith("//")
         ? s.next
         : "",
+    guest: s.guest === true || s.guest === "1" || s.guest === "true",
   }),
   component: AuthPage,
 });
@@ -44,14 +45,17 @@ function decodeRemember(raw: string | null): RememberPayload | null {
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { next } = Route.useSearch();
-  const [mode, setMode] = useState<"signin" | "signup">("signup");
+  const { next, guest } = Route.useSearch();
+  const [mode, setMode] = useState<"signin" | "signup" | "recovery">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
   const [err, setErr] = useState("");
+  const [info, setInfo] = useState("");
   const [loading, setLoading] = useState(false);
   const [guestLoading, setGuestLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const guestStarted = useRef(false);
 
   // Carrega credenciais salvas (se houver) — apenas no cliente.
   useEffect(() => {
@@ -64,6 +68,32 @@ function AuthPage() {
       setMode("signin");
       setRemember(true);
     }
+  }, []);
+
+  // Sessão ativa não deve cair em "Criar conta"; link de recuperação abre a
+  // definição de nova senha; ?guest=1 entra direto pelo fluxo de convidado.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const isRecovery = window.location.hash.includes("type=recovery");
+    if (isRecovery) {
+      setMode("recovery");
+      return;
+    }
+    let alive = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      if (data.session) {
+        if (next) window.location.assign(next);
+        else navigate({ to: "/inicio" });
+      } else if (guest && !guestStarted.current) {
+        guestStarted.current = true;
+        void continueAsGuest();
+      }
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function signInWithNetworkRetry(normalizedEmail: string, normalizedPassword: string) {
@@ -125,13 +155,22 @@ function AuthPage() {
     setErr("");
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedPassword = password.replace(/^\s+|\s+$/g, "");
-    const parsed = schema.safeParse({ email: normalizedEmail, password: normalizedPassword });
+    const parsed =
+      mode === "recovery"
+        ? z.object({ password: schema.shape.password }).safeParse({ password: normalizedPassword })
+        : schema.safeParse({ email: normalizedEmail, password: normalizedPassword });
     if (!parsed.success) {
       setErr(parsed.error.issues[0].message);
       return;
     }
     setLoading(true);
     try {
+      if (mode === "recovery") {
+        const { error } = await supabase.auth.updateUser({ password: normalizedPassword });
+        if (error) throw error;
+        navigate({ to: "/inicio" });
+        return;
+      }
       if (mode === "signup") {
         const emailRedirectTo = next
           ? `${window.location.origin}${next}`
@@ -239,6 +278,32 @@ function AuthPage() {
     }
   }
 
+  async function forgotPassword() {
+    setErr("");
+    setInfo("");
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!z.string().email().safeParse(normalizedEmail).success) {
+      setErr("Digite seu e-mail acima para receber o link de recuperação.");
+      return;
+    }
+    setResetLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+        redirectTo: `${window.location.origin}/auth`,
+      });
+      if (error) throw error;
+      setInfo(
+        "Se este e-mail tiver conta, enviamos um link para você criar uma nova senha. Confira sua caixa de entrada.",
+      );
+    } catch (e) {
+      setErr(
+        getAuthErrorMessage(e, typeof navigator !== "undefined" ? navigator.onLine : undefined),
+      );
+    } finally {
+      setResetLoading(false);
+    }
+  }
+
   function persistRemember(mail: string) {
     if (typeof window === "undefined") return;
     if (remember) {
@@ -256,12 +321,14 @@ function AuthPage() {
           <span className="text-sm font-semibold text-primary">Desabafo Amigo</span>
         </Link>
         <h1 id="auth-title" className="text-2xl font-bold text-primary">
-          {mode === "signup" ? "Criar conta" : "Entrar"}
+          {mode === "signup" ? "Criar conta" : mode === "recovery" ? "Nova senha" : "Entrar"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "signup"
             ? "Cadastro gratuito. Nenhum nome pessoal é solicitado."
-            : "Bem-vindo de volta."}
+            : mode === "recovery"
+              ? "Escolha uma nova senha para a sua conta."
+              : "Bem-vindo de volta."}
         </p>
 
         {mode === "signup" && (
@@ -276,43 +343,69 @@ function AuthPage() {
         )}
 
         <form onSubmit={submit} aria-labelledby="auth-title" className="mt-5 space-y-3">
-          <Input
-            label="E-mail"
-            type="email"
-            name="email"
-            autoComplete="username"
-            value={email}
-            onChange={setEmail}
-            placeholder="voce@email.com"
-            required
-          />
+          {mode !== "recovery" && (
+            <Input
+              label="E-mail"
+              type="email"
+              name="email"
+              autoComplete="username"
+              value={email}
+              onChange={setEmail}
+              placeholder="voce@email.com"
+              required
+            />
+          )}
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground">Senha</span>
+            <span className="mb-1 block text-xs font-medium text-muted-foreground">
+              {mode === "recovery" ? "Nova senha" : "Senha"}
+            </span>
             <PasswordInput
               id="auth-password"
               name="password"
               value={password}
               onChange={setPassword}
               placeholder="••••••"
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              autoComplete={mode === "signin" ? "current-password" : "new-password"}
               required
             />
-          </label>
-          <label className="flex items-start gap-2 rounded-lg bg-brand-soft/60 p-2.5 text-xs text-muted-foreground">
-            <input
-              type="checkbox"
-              name="remember"
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-              className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--primary))]"
-            />
-            <span className="min-w-0">
-              <strong className="text-foreground">Lembrar de mim neste dispositivo</strong>
-              <span className="block text-[11px] opacity-80">
-                Salva somente seu e-mail neste dispositivo. A senha nunca é armazenada.
+            {mode !== "signin" && (
+              <span className="mt-1 block text-[11px] text-muted-foreground">
+                Mínimo de 6 caracteres.
               </span>
-            </span>
+            )}
           </label>
+          {mode === "signin" && (
+            <button
+              type="button"
+              onClick={() => void forgotPassword()}
+              disabled={resetLoading}
+              className="text-xs font-medium text-primary hover:underline disabled:opacity-60"
+            >
+              {resetLoading ? "Enviando link..." : "Esqueci minha senha"}
+            </button>
+          )}
+          {mode !== "recovery" && (
+            <label className="flex items-start gap-2 rounded-lg bg-brand-soft/60 p-2.5 text-xs text-muted-foreground">
+              <input
+                type="checkbox"
+                name="remember"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--primary))]"
+              />
+              <span className="min-w-0">
+                <strong className="text-foreground">Lembrar de mim neste dispositivo</strong>
+                <span className="block text-[11px] opacity-80">
+                  Salva somente seu e-mail neste dispositivo. A senha nunca é armazenada.
+                </span>
+              </span>
+            </label>
+          )}
+          {info && (
+            <p role="status" aria-live="polite" className="text-sm text-emerald-600">
+              {info}
+            </p>
+          )}
           {err && (
             <p role="alert" aria-live="polite" className="text-sm text-destructive">
               {err}
@@ -320,7 +413,13 @@ function AuthPage() {
           )}
 
           <button disabled={loading} type="submit" className="btn-primary w-full">
-            {loading ? "Enviando..." : mode === "signup" ? "Criar conta" : "Entrar"}
+            {loading
+              ? "Enviando..."
+              : mode === "signup"
+                ? "Criar conta"
+                : mode === "recovery"
+                  ? "Salvar nova senha"
+                  : "Entrar"}
           </button>
         </form>
 
@@ -341,13 +440,22 @@ function AuthPage() {
           Sem e-mail e sem senha. Você receberá um apelido automaticamente.
         </p>
 
-        <button
-          type="button"
-          onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
-          className="mt-4 w-full text-center text-sm text-muted-foreground hover:text-primary"
-        >
-          {mode === "signup" ? "Já tenho conta" : "Criar conta"}
-        </button>
+        {mode !== "recovery" && (
+          <button
+            type="button"
+            onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
+            className="mt-4 w-full text-center text-sm text-muted-foreground hover:text-primary"
+          >
+            {mode === "signup" ? "Já tenho conta" : "Criar conta"}
+          </button>
+        )}
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          Ao continuar, você concorda com a nossa{" "}
+          <Link to="/privacidade" className="text-primary hover:underline">
+            Política de Privacidade
+          </Link>
+          .
+        </p>
         <p className="mt-6 text-center text-xs text-muted-foreground">
           Quer ser voluntário(a)?{" "}
           <Link to="/pro/cadastro" className="text-primary hover:underline">

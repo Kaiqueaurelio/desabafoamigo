@@ -51,14 +51,18 @@ export function QueueNotifier({ count }: { count: number }) {
       onClick={toggle}
       className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium hover:bg-muted"
       aria-pressed={enabled}
-      title={enabled ? "Notificações ativas" : "Ativar notificações"}
+      title={
+        enabled
+          ? "Alertas ativos enquanto esta página estiver aberta"
+          : "Ativar alertas enquanto esta página estiver aberta"
+      }
     >
       {enabled ? (
         <Bell className="size-3.5 text-primary" />
       ) : (
         <BellOff className="size-3.5 text-muted-foreground" />
       )}
-      {enabled ? "Notificações ativas" : "Ativar notificações"}
+      {enabled ? "Alertas nesta página ativos" : "Alertas nesta página"}
     </button>
   );
 }
