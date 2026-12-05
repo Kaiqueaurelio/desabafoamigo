@@ -23,8 +23,7 @@ export default defineConfig(({ command }) => ({
       ? [
           {
             find: "cloudflare:workers",
-            replacement: new URL("./src/lib/cloudflare-workers-stub.ts", import.meta.url)
-              .pathname,
+            replacement: new URL("./src/lib/cloudflare-workers-stub.ts", import.meta.url).pathname,
           },
         ]
       : [],
@@ -58,6 +57,9 @@ export default defineConfig(({ command }) => ({
       registerType: "prompt",
       injectRegister: null,
       filename: "sw.js",
+      // Na Vercel, os arquivos públicos ficam em .vercel/output/static;
+      // sem isso, o service worker era gerado em dist/ e não era servido.
+      ...(isVercel ? { outDir: ".vercel/output/static" } : {}),
       devOptions: { enabled: false },
       includeAssets: [
         "favicon.png",
@@ -70,6 +72,7 @@ export default defineConfig(({ command }) => ({
       ],
       manifest: false,
       workbox: {
+        ...(isVercel ? { globDirectory: ".vercel/output/static" } : {}),
         navigateFallback: "/",
         navigateFallbackDenylist: [/^\/api\//, /^\/_serverFn\//, /^\/~oauth/],
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff,woff2}"],
