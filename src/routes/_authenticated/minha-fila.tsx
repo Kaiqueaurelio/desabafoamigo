@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Users, Clock, Loader2, RefreshCw, CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -70,27 +70,30 @@ function MinhaFila() {
     }
   }
 
-  async function load(soft = false) {
-    if (soft) setRefreshing(true);
-    else setLoading(true);
-    setError(null);
-    const { data, error } = await supabase.rpc("my_queue_position");
-    if (error) setError(error.message);
-    else {
-      const r = (Array.isArray(data) ? data[0] : data) as Row | null;
-      setRow(r);
-      if (r?.in_queue && initialAhead == null) setInitialAhead(r.ahead_of_me ?? 0);
-      if (!r?.in_queue) setInitialAhead(null);
-    }
-    setLoading(false);
-    setRefreshing(false);
-  }
+  const load = useCallback(
+    async (soft = false) => {
+      if (soft) setRefreshing(true);
+      else setLoading(true);
+      setError(null);
+      const { data, error } = await supabase.rpc("my_queue_position");
+      if (error) setError(error.message);
+      else {
+        const r = (Array.isArray(data) ? data[0] : data) as Row | null;
+        setRow(r);
+        if (r?.in_queue && initialAhead == null) setInitialAhead(r.ahead_of_me ?? 0);
+        if (!r?.in_queue) setInitialAhead(null);
+      }
+      setLoading(false);
+      setRefreshing(false);
+    },
+    [initialAhead],
+  );
 
   useEffect(() => {
-    load();
-    const t = setInterval(() => load(true), 15000);
+    void load();
+    const t = setInterval(() => void load(true), 15000);
     return () => clearInterval(t);
-  }, []);
+  }, [load]);
 
   return (
     <div className="mx-auto max-w-2xl p-4 sm:p-6">

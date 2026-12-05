@@ -28,7 +28,13 @@ import { createLiveVoiceAccess } from "@/lib/liveVoice.functions";
 import { assessRisk, type RiskLevel } from "@/lib/aiSafety";
 
 type VoiceMessage = { role: "user" | "assistant"; content: string };
-type Caption = { role: "user" | "assistant"; text: string; id: number; startMs: number; endMs: number };
+type Caption = {
+  role: "user" | "assistant";
+  text: string;
+  id: number;
+  startMs: number;
+  endMs: number;
+};
 type ActivityState = "idle" | "listening" | "thinking" | "speaking";
 type Props = {
   open: boolean;
@@ -140,7 +146,9 @@ export function EllaVoiceMode({
 
   async function startCall() {
     if (!consent) {
-      setLocalError("Autorize o processamento por IA nas configurações de privacidade para começar.");
+      setLocalError(
+        "Autorize o processamento por IA nas configurações de privacidade para começar.",
+      );
       return;
     }
     setRequestingAccess(true);
@@ -248,7 +256,14 @@ export function EllaVoiceMode({
               animate={
                 reduceMotion
                   ? undefined
-                  : { scale: activity === "speaking" ? [1, 1.07, 1] : activity === "thinking" ? [1, 0.96, 1] : 1 }
+                  : {
+                      scale:
+                        activity === "speaking"
+                          ? [1, 1.07, 1]
+                          : activity === "thinking"
+                            ? [1, 0.96, 1]
+                            : 1,
+                    }
               }
               transition={{ duration: 0.9, repeat: activity === "idle" ? 0 : Infinity }}
             >
@@ -283,7 +298,9 @@ export function EllaVoiceMode({
               ))
             ) : (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                {active ? "Sua fala e a resposta da Ella aparecerão aqui." : "Toque em iniciar e permita o microfone."}
+                {active
+                  ? "Sua fala e a resposta da Ella aparecerão aqui."
+                  : "Toque em iniciar e permita o microfone."}
               </p>
             )}
           </div>
@@ -305,14 +322,20 @@ export function EllaVoiceMode({
             >
               <p className="flex items-center gap-2 font-semibold">
                 <ShieldAlert className="h-4 w-4" />
-                {risk === "urgent" ? "Sua segurança vem primeiro." : "Apoio humano pode ajudar agora."}
+                {risk === "urgent"
+                  ? "Sua segurança vem primeiro."
+                  : "Apoio humano pode ajudar agora."}
               </p>
               <p className="mt-2 text-muted-foreground">
-                Não fique sozinho(a). Procure alguém de confiança. Em emergência médica, ligue 192; em perigo imediato, 190.
+                Não fique sozinho(a). Procure alguém de confiança. Em emergência médica, ligue 192;
+                em perigo imediato, 190.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" asChild>
-                  <a href="tel:188"><Phone className="mr-1 h-4 w-4" />CVV 188</a>
+                  <a href="tel:188">
+                    <Phone className="mr-1 h-4 w-4" />
+                    CVV 188
+                  </a>
                 </Button>
                 <Button size="sm" variant="outline" asChild>
                   <a href="tel:192">SAMU 192</a>
@@ -331,7 +354,11 @@ export function EllaVoiceMode({
           <div className="flex flex-wrap items-center justify-center gap-3">
             {canStart ? (
               <Button onClick={() => void startCall()} disabled={!consent || requestingAccess}>
-                {requestingAccess ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mic className="mr-2 h-4 w-4" />}
+                {requestingAccess ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Mic className="mr-2 h-4 w-4" />
+                )}
                 {voice.status === "closed" ? "Iniciar nova conversa" : "Iniciar conversa ao vivo"}
               </Button>
             ) : (
@@ -345,7 +372,11 @@ export function EllaVoiceMode({
                 >
                   {voice.muted ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                 </Button>
-                <Button variant="destructive" onClick={endCall} disabled={voice.status === "stopping"}>
+                <Button
+                  variant="destructive"
+                  onClick={endCall}
+                  disabled={voice.status === "stopping"}
+                >
                   <PhoneOff className="mr-2 h-4 w-4" />
                   Encerrar
                 </Button>
@@ -357,10 +388,16 @@ export function EllaVoiceMode({
             </Button>
           </div>
 
-          <audio ref={voice.audioRef} controls className="h-0 w-0 opacity-0" aria-label="Áudio da Ella" />
+          <audio
+            ref={voice.audioRef}
+            controls
+            className="h-0 w-0 opacity-0"
+            aria-label="Áudio da Ella"
+          />
           <p className="text-center text-xs text-muted-foreground">
-            Ella é uma IA de apoio emocional e não substitui ajuda profissional ou de emergência.
-            O microfone é desligado ao encerrar. {usageSeconds > 0 ? `Tempo de voz registrado: ${Math.round(usageSeconds)}s.` : ""}
+            Ella é uma IA de apoio emocional e não substitui ajuda profissional ou de emergência. O
+            microfone é desligado ao encerrar.{" "}
+            {usageSeconds > 0 ? `Tempo de voz registrado: ${Math.round(usageSeconds)}s.` : ""}
           </p>
         </div>
       </DialogContent>

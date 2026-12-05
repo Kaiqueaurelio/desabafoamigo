@@ -115,9 +115,6 @@ function Home() {
       <OnboardingTour />
 
       <VolunteerTrainingBanner />
-      <div className="mb-4">
-        <PushNotificationCard />
-      </div>
       <FollowUpPrompt />
 
       {/* Hero card */}
@@ -136,7 +133,7 @@ function Home() {
           )}
           <div className="min-w-0">
             <h1 className="truncate text-xl font-bold text-primary sm:text-2xl">
-              Olá, {alias || "amigo(a)"}
+              Olá{alias ? `, ${alias}` : ""}
             </h1>
             <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
               Apelido e avatar gerados pelo app para preservar sua identidade.
@@ -214,6 +211,10 @@ function Home() {
           </Link>
         </div>
       </section>
+
+      <div className="mt-6">
+        <PushNotificationCard />
+      </div>
 
       {/* Wellbeing band */}
       <section className="mt-6 grid gap-4 md:grid-cols-2">

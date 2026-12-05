@@ -7,6 +7,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       className="toaster group"
       containerAriaLabel="Notificações"
+      hotkey={[]}
       toastOptions={{
         classNames: {
           toast:

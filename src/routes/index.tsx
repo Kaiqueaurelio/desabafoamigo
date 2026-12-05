@@ -108,15 +108,7 @@ function Landing() {
   useSmoothAnchors();
   return (
     <div className="relative min-h-dvh overflow-hidden bg-background text-base leading-relaxed">
-      <a href="#conteudo" className="skip-link">
-        Pular para o conteúdo
-      </a>
-      <motion.div
-        className="relative z-10"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
-      >
+      <div className="relative z-10">
         <Header />
         <main id="conteudo" tabIndex={-1}>
           <Hero />
@@ -128,7 +120,7 @@ function Landing() {
           <HowTo />
         </main>
         <Footer />
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -258,7 +250,7 @@ function Hero() {
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.7 }}
+            transition={{ duration: 0.3 }}
             className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground"
           >
             Um espaço de acolhimento com duas possibilidades: converse com o Amigo IA ou peça para
@@ -267,7 +259,7 @@ function Hero() {
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.9, duration: 0.6 }}
+            transition={{ duration: 0.3 }}
             className="mt-8 flex flex-wrap gap-3"
           >
             <motion.div
@@ -470,13 +462,13 @@ function Mission() {
     },
     {
       icon: <CalendarClock className="size-5" />,
-      title: "Agendamento fácil",
-      text: "Reserve um horário com um(a) voluntário(a) disponível quando fizer sentido para você.",
+      title: "Fila e conversas",
+      text: "Entre na fila para falar com um voluntário ou veja suas conversas anteriores.",
     },
     {
       icon: <Mic className="size-5" />,
       title: "Texto, imagem e áudio",
-      text: "Se preferir gravar um áudio ou enviar uma foto, o app suporta com segurança.",
+      text: "Nas conversas que permitem anexos, você pode enviar áudio ou imagem.",
     },
     {
       icon: <Lock className="size-5" />,

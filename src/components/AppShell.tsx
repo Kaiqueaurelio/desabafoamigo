@@ -433,7 +433,7 @@ export function AppShell({
 
         <main
           key={pathname}
-          className="min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto pb-4 md:pb-6"
+          className="min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto pb-28 md:pb-6"
         >
           {user.is_anonymous && (
             <div className="border-b border-primary/15 bg-brand-soft/70 px-3 py-3 sm:px-6">
@@ -465,7 +465,7 @@ export function AppShell({
           {[
             { to: "/inicio", label: "Início", icon: Home },
             { to: "/ia", label: "Amigo IA", icon: Bot },
-            { to: "/conversar", label: "Pessoa", icon: HeartHandshake },
+            { to: "/conversar", label: "Voluntário", icon: HeartHandshake },
             { to: "/apoio", label: "Relaxar", icon: BookOpen },
           ].map((it) => {
             const active = isActive(it.to);

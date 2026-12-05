@@ -39,6 +39,21 @@ function NotFoundComponent() {
         <Link to="/" className="mt-6 inline-block btn-primary">
           Voltar ao início
         </Link>
+        <p className="mt-6 text-sm text-muted-foreground">
+          Em emergência: CVV{" "}
+          <a className="font-semibold text-primary" href="tel:188">
+            188
+          </a>
+          , SAMU{" "}
+          <a className="font-semibold text-primary" href="tel:192">
+            192
+          </a>
+          , Polícia{" "}
+          <a className="font-semibold text-primary" href="tel:190">
+            190
+          </a>
+          .
+        </p>
       </div>
     </div>
   );

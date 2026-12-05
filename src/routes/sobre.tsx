@@ -73,7 +73,7 @@ function SobrePage() {
         <h2 className="text-xl font-semibold text-foreground">O que nós NÃO somos</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Não somos serviço de psicologia, psiquiatria ou medicina. Não substituímos terapia nem
-          atendimento clínico. Em situações de risco à vida, oriente-se ao <strong>CVV 188</strong>
+          atendimento clínico. Em situações de risco à vida, oriente-se ao <strong>CVV 188</strong>{" "}
           (24h, gratuito) ou ao SAMU 192.
         </p>
       </div>

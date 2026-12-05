@@ -147,7 +147,7 @@ function RespirarPage() {
     if (!running) return;
     setRemaining(technique.phases[0].seconds);
     setPhaseIdx(0);
-  }, [running, techId]);
+  }, [running, technique]);
 
   useEffect(() => {
     if (!running || done) return;

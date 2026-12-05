@@ -1,5 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
-import { DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_PUBLISHABLE_KEY } from "@/integrations/supabase/public-config";
+import {
+  DEFAULT_SUPABASE_URL,
+  DEFAULT_SUPABASE_PUBLISHABLE_KEY,
+} from "@/integrations/supabase/public-config";
 const BUCKET = "library-media";
 /**
  * Retorna URL assinada (1h) para um caminho no bucket privado library-media.
@@ -19,7 +22,7 @@ export async function libraryMediaUrl(
 export async function uploadLibraryFile(
   file: File,
   kind: "audio" | "image",
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
 ): Promise<string> {
   const ext = file.name.split(".").pop() ?? (kind === "audio" ? "mp3" : "jpg");
   const path = `${kind}/${crypto.randomUUID()}.${ext}`;
@@ -42,7 +45,7 @@ export async function uploadLibraryFile(
       "Tus-Resumable": "1.0.0",
       "Upload-Length": String(file.size),
       "Upload-Metadata": `bucketName ${btoa(BUCKET)},objectName ${btoa(path)},contentType ${btoa(
-        file.type || (kind === "audio" ? "audio/mpeg" : "image/jpeg")
+        file.type || (kind === "audio" ? "audio/mpeg" : "image/jpeg"),
       )},cacheControl ${btoa("3600")}`,
       apikey: apiKey,
       Authorization: `Bearer ${sessionData.session.access_token}`,

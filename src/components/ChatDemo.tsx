@@ -20,8 +20,8 @@ const SCRIPT: Msg[] = [
 ];
 
 export function ChatDemo() {
-  const [visible, setVisible] = useState<number>(0);
-  const [typing, setTyping] = useState<"me" | "peer" | null>("peer");
+  const [visible, setVisible] = useState<number>(2);
+  const [typing, setTyping] = useState<"me" | "peer" | null>(null);
 
   useEffect(() => {
     let cancelled = false;

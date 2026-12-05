@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { KeyRound, Trash2, Loader2, ShieldCheck, Plus } from "lucide-react";
 import { isPasskeySupported, registerPasskey } from "@/lib/passkeys";
 import { deleteMyPasskey, listMyPasskeys } from "@/lib/passkeys.functions";
@@ -22,7 +22,7 @@ export function PasskeyManager({ scope }: { scope: "admin" | "pro" | "user" }) {
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     setLoading(true);
     try {
       const { credentials } = await listMyPasskeys();
@@ -30,11 +30,11 @@ export function PasskeyManager({ scope }: { scope: "admin" | "pro" | "user" }) {
     } finally {
       setLoading(false);
     }
-  }
+  }, [scope]);
 
   useEffect(() => {
-    refresh();
-  }, [scope]);
+    void refresh();
+  }, [refresh]);
 
   async function add() {
     setError(null);

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ShieldCheck, User, Target, RefreshCw } from "lucide-react";
 import { getMyAuditTrail, type AuditItem } from "@/lib/audit.functions";
 
@@ -29,7 +29,7 @@ function TransparenciaPage() {
   const [items, setItems] = useState<AuditItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     try {
       const data = await fetchFn();
@@ -37,11 +37,11 @@ function TransparenciaPage() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [fetchFn]);
 
   useEffect(() => {
-    load();
-  }, []);
+    void load();
+  }, [load]);
 
   return (
     <div className="mx-auto max-w-2xl px-6 py-10">

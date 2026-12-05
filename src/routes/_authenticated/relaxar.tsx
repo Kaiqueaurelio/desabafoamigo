@@ -158,7 +158,7 @@ function RelaxarPage() {
     return () => {
       cancelled = true;
     };
-  }, [current?.id]);
+  }, [current]);
 
   // Autoplay after URL is ready
   useEffect(() => {
@@ -259,7 +259,7 @@ function RelaxarPage() {
         <div>
           <h1 className="text-2xl font-bold text-primary">Relaxar & respirar</h1>
           <p className="text-sm text-muted-foreground">
-            Áudios, frases e imagens para desacelerar quando o dia pesa.
+            Áudios e frases para desacelerar quando o dia pesa.
           </p>
         </div>
       </header>
@@ -269,7 +269,9 @@ function RelaxarPage() {
       </div>
 
       <div className="mt-6 flex gap-2">
-        {(["audios", "frases", "imagens"] as Tab[]).map((t) => {
+        {(
+          ["audios", "frases", ...(loading || images.length > 0 ? ["imagens" as Tab] : [])] as Tab[]
+        ).map((t) => {
           const Icon = t === "audios" ? Headphones : t === "frases" ? Quote : ImageIcon;
           return (
             <button
@@ -294,9 +296,13 @@ function RelaxarPage() {
         </div>
       ) : tab === "audios" ? (
         <section className="mt-6 space-y-4">
-          <CategoryPills value={audioCat} onChange={setAudioCat} options={AUDIO_CATEGORIES} />
+          <CategoryPills
+            value={audioCat}
+            onChange={setAudioCat}
+            options={AUDIO_CATEGORIES.filter((c) => audios.some((a) => a.category === c.id))}
+          />
           {filteredAudios.length === 0 ? (
-            <EmptyBox text="Ainda sem áudios nesta categoria. Volte em breve — nossa curadoria está crescendo." />
+            <EmptyBox text="Nenhum áudio nesta categoria." />
           ) : (
             <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
               {filteredAudios.map((a, i) => (
@@ -317,7 +323,11 @@ function RelaxarPage() {
         </section>
       ) : tab === "frases" ? (
         <section className="mt-6 space-y-4">
-          <CategoryPills value={phraseCat} onChange={setPhraseCat} options={PHRASE_CATEGORIES} />
+          <CategoryPills
+            value={phraseCat}
+            onChange={setPhraseCat}
+            options={PHRASE_CATEGORIES.filter((c) => phrases.some((p) => p.category === c.id))}
+          />
           {filteredPhrases.length === 0 ? (
             <EmptyBox text="Sem frases nesta categoria." />
           ) : (
@@ -336,7 +346,11 @@ function RelaxarPage() {
         </section>
       ) : (
         <section className="mt-6 space-y-4">
-          <CategoryPills value={imageCat} onChange={setImageCat} options={IMAGE_CATEGORIES} />
+          <CategoryPills
+            value={imageCat}
+            onChange={setImageCat}
+            options={IMAGE_CATEGORIES.filter((c) => images.some((i) => i.category === c.id))}
+          />
           {filteredImages.length === 0 ? (
             <EmptyBox text="Sem imagens nesta categoria." />
           ) : (
