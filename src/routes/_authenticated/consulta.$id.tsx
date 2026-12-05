@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 import {
   Send,
   ArrowLeft,
@@ -166,8 +167,8 @@ function Consulta() {
       setNotesDraft(a.professional_notes ?? "");
 
       const peerId = a.patient_id === u.user.id ? a.professional_id : a.patient_id;
-      const { data: peerVol } = await supabase
-        .from("volunteers")
+      const { data: peerVol } = await withPendingDatabaseTypes(supabase)
+        .from("volunteer_public_profiles")
         .select("full_name, specialty")
         .eq("user_id", peerId)
         .maybeSingle();

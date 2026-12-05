@@ -7,13 +7,48 @@ import { Sparkles } from "lucide-react";
 import { z } from "zod";
 import { getAuthErrorMessage, isNetworkError } from "@/lib/authErrors";
 
+// Só aceita caminho interno seguro como destino pós-login. Rejeita URL
+// absoluta, "//host", "/\host", barra invertida e caracteres de controle
+// (inclusive codificados), que navegadores podem resolver para outro host.
+function hasUnsafePathChars(value: string): boolean {
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    if (char === "\\" || code <= 0x1f || code === 0x7f) return true;
+  }
+  return false;
+}
+
+function safeNextPath(value: unknown): string {
+  if (typeof value !== "string" || value.length === 0 || value.length > 2048) return "";
+  if (!value.startsWith("/") || value.startsWith("//")) return "";
+  if (hasUnsafePathChars(value)) return "";
+  let decoded = value;
+  try {
+    for (let i = 0; i < 3; i++) {
+      const nextDecoded = decodeURIComponent(decoded);
+      if (nextDecoded === decoded) break;
+      decoded = nextDecoded;
+    }
+  } catch {
+    return "";
+  }
+  if (!decoded.startsWith("/") || decoded.startsWith("//") || hasUnsafePathChars(decoded)) {
+    return "";
+  }
+  try {
+    const parsed = new URL(value, "https://desabafoamigo.invalid");
+    if (parsed.origin !== "https://desabafoamigo.invalid") return "";
+    if (!parsed.pathname.startsWith("/") || parsed.pathname.startsWith("//")) return "";
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return "";
+  }
+}
+
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Entrar — Desabafo Amigo" }] }),
   validateSearch: (s: Record<string, unknown>): { next?: string; guest?: boolean } => ({
-    next:
-      typeof s.next === "string" && s.next.startsWith("/") && !s.next.startsWith("//")
-        ? s.next
-        : "",
+    next: safeNextPath(s.next),
     guest: s.guest === true || s.guest === "1" || s.guest === "true",
   }),
   component: AuthPage,

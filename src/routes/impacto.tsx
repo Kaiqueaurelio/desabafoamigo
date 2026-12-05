@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 import { Logo } from "@/components/Logo";
 
 export const Route = createFileRoute("/impacto")({
@@ -32,10 +33,9 @@ function ImpactoPage() {
     (async () => {
       const [c, v, m] = await Promise.all([
         supabase.from("appointments").select("id", { count: "exact", head: true }),
-        supabase
-          .from("volunteers")
-          .select("id", { count: "exact", head: true })
-          .eq("approval_status", "approved"),
+        withPendingDatabaseTypes(supabase)
+          .from("volunteer_public_profiles")
+          .select("user_id", { count: "exact", head: true }),
         supabase.from("mood_entries").select("id", { count: "exact", head: true }),
       ]);
       if (c.error || v.error || m.error || c.count == null || v.count == null || m.count == null) {

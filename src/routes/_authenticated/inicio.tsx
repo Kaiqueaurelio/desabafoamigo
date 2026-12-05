@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 import {
   CalendarClock,
   Users,
@@ -60,8 +61,8 @@ function Home() {
     const rows = (data ?? []) as Appt[];
     const ids = Array.from(new Set(rows.map((a) => a.professional_id)));
     if (ids.length) {
-      const { data: pros } = await supabase
-        .from("volunteers")
+      const { data: pros } = await withPendingDatabaseTypes(supabase)
+        .from("volunteer_public_profiles")
         .select("user_id, full_name, specialty")
         .in("user_id", ids);
       const map: Record<string, string> = {};

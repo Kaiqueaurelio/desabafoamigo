@@ -1,9 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
 
 // Contracts from checked-in migrations, not a claim that they are deployed.
 type PendingDatabase = Omit<Database, "public"> & {
-  public: Omit<Database["public"], "Tables" | "Functions"> & {
+  public: Omit<Database["public"], "Tables" | "Views" | "Functions"> & {
     Tables: Database["public"]["Tables"] & {
       ai_user_memory: {
         Row: { user_id: string; memory_summary: string; expires_at: string; updated_at: string };
@@ -22,7 +22,43 @@ type PendingDatabase = Omit<Database, "public"> & {
         Relationships: [];
       };
     };
+    Views: Database["public"]["Views"] & {
+      volunteer_public_profiles: {
+        Row: {
+          user_id: string;
+          display_alias: string;
+          full_name: string | null;
+          specialty: string | null;
+          bio: string | null;
+          photo_url: string | null;
+          status: Database["public"]["Enums"]["volunteer_status"];
+          available_slots: Json;
+          approval_status: Database["public"]["Enums"]["volunteer_approval"];
+        };
+        Relationships: [];
+      };
+      volunteer_training_modules_public: {
+        Row: {
+          id: string;
+          slug: string;
+          title: string;
+          summary: string;
+          content: string;
+          quiz: Json;
+          min_score: number;
+          sort_order: number;
+          active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Relationships: [];
+      };
+    };
     Functions: Database["public"]["Functions"] & {
+      submit_volunteer_training_quiz: {
+        Args: { _module_id: string; _answers: number[] };
+        Returns: { score: number; passed: boolean; min_score: number }[];
+      };
       claim_queue_entry: {
         Args: { _queue_id: string };
         Returns: { user_id: string; appointment_id: string; conversation_id: string }[];

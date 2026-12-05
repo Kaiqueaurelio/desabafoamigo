@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
+import { enforceRateLimit } from "./rate-limit";
 
 const TTS_FUNCTION_ID =
   process.env.NVIDIA_TTS_FUNCTION_ID || "877104f7-e885-42b9-8de8-f6e4c6303969";
@@ -34,13 +36,17 @@ async function resolveBrazilianVoice(apiKey: string): Promise<string> {
 
 export const synthesizeEllaSpeech = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((data: { consent: boolean; text: string }) => {
-    if (data?.consent !== true) throw new Error("É necessário consentimento para gerar áudio.");
-    const text = typeof data.text === "string" ? data.text.trim().slice(0, 1200) : "";
-    if (!text) throw new Error("Texto vazio para síntese.");
-    return { text };
-  })
-  .handler(async ({ data }) => {
+  .validator(
+    z
+      .object({
+        consent: z.boolean().refine((v) => v === true, { message: "Consentimento necessário." }),
+        text: z.string().min(1).max(2000),
+      })
+      .transform((data) => ({ text: data.text.trim().slice(0, 1200) }))
+      .refine((data) => data.text.length > 0, { message: "Texto vazio para síntese." }),
+  )
+  .handler(async ({ data, context }) => {
+    enforceRateLimit(context, "voice-tts", { limit: 30, anonymousLimit: 5 });
     const apiKey = process.env.NVIDIA_API_KEY_VOICE || process.env.NVIDIA_API_KEY;
     if (!apiKey)
       throw new Error("Configure NVIDIA_API_KEY_VOICE no servidor para ativar a voz NVIDIA.");

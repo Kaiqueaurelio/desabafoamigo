@@ -15,6 +15,36 @@ export type PushPayload = {
   data?: Record<string, unknown>;
 };
 
+// Defesa em profundidade: mesmo que uma subscription antiga/forjada esteja
+// no banco, o servidor só faz POST para provedores de Web Push conhecidos,
+// via HTTPS. Endpoint fora da lista é desativado sem nenhuma requisição.
+const PUSH_PROVIDER_HOSTS = new Set([
+  "fcm.googleapis.com",
+  "updates.push.services.mozilla.com",
+  "web.push.apple.com",
+]);
+const PUSH_PROVIDER_SUFFIXES = [
+  ".push.services.mozilla.com",
+  ".notify.windows.com",
+  ".wns.windows.com",
+];
+const MAX_SUBSCRIPTIONS_PER_SEND = 5;
+
+function isAllowedPushEndpoint(endpoint: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" || url.username || url.password) return false;
+  if (url.port && url.port !== "443") return false;
+  const host = url.hostname.toLowerCase();
+  return (
+    PUSH_PROVIDER_HOSTS.has(host) || PUSH_PROVIDER_SUFFIXES.some((suffix) => host.endsWith(suffix))
+  );
+}
+
 let configured = false;
 function ensureConfigured() {
   if (configured) return;
@@ -39,14 +69,25 @@ export async function sendPushToUser(
     .eq("active", true);
   if (error || !subs || subs.length === 0) return { sent: 0, failed: 0 };
 
+  const allowedSubs = subs
+    .filter((s: { endpoint: string }) => isAllowedPushEndpoint(s.endpoint))
+    .slice(0, MAX_SUBSCRIPTIONS_PER_SEND);
+  const blockedIds = subs
+    .filter((s: { endpoint: string }) => !isAllowedPushEndpoint(s.endpoint))
+    .map((s: { id: string }) => s.id);
+  if (blockedIds.length) {
+    await supabaseAdmin.from("push_subscriptions").update({ active: false }).in("id", blockedIds);
+  }
+  if (allowedSubs.length === 0) return { sent: 0, failed: blockedIds.length };
+
   let sent = 0;
-  let failed = 0;
+  let failed = blockedIds.length;
   const staleIds: string[] = [];
   const jsonPayload = JSON.stringify(payload);
   const logRows: Array<Record<string, unknown>> = [];
 
   await Promise.all(
-    subs.map(async (s: { id: string; endpoint: string; p256dh: string; auth: string }) => {
+    allowedSubs.map(async (s: { id: string; endpoint: string; p256dh: string; auth: string }) => {
       const host = safeHost(s.endpoint);
       const tail = s.endpoint.slice(-12);
       try {

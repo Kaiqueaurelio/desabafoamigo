@@ -1,9 +1,10 @@
-import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { ShieldCheck, Loader2 } from "lucide-react";
+import { checkMfaLock, recordMfaAttempt, formatLockMessage } from "@/lib/mfaRateLimit";
 
 export const Route = createFileRoute("/admin/mfa")({
   ssr: false,
@@ -22,28 +23,42 @@ export const Route = createFileRoute("/admin/mfa")({
   component: AdminMfa,
 });
 
+type Mode = "loading" | "enroll" | "challenge";
+
 function AdminMfa() {
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
+  const [mode, setMode] = useState<Mode>("loading");
   const [factorId, setFactorId] = useState<string | null>(null);
+  const [challengeId, setChallengeId] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [already, setAlready] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        // Se já tem fator verificado, apenas informa (não re-inscreve)
-        const { data: list } = await supabase.auth.mfa.listFactors();
-        const verified = (list?.totp ?? []).filter((f) => f.status === "verified");
-        if (verified.length > 0) {
-          setAlready(true);
-          setLoading(false);
+        const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aal?.currentLevel === "aal2") {
+          navigate({ to: "/admin" });
           return;
         }
-        // Remove fatores não verificados órfãos para evitar erro de duplicidade
+        const lock = await checkMfaLock("admin");
+        if (lock.locked) setError(formatLockMessage(lock.remainingSeconds));
+        const { data: list, error: listError } = await supabase.auth.mfa.listFactors();
+        if (listError) throw listError;
+        const verified = (list?.totp ?? []).filter((f) => f.status === "verified");
+        if (verified.length > 0) {
+          const factor = verified[0];
+          const { data: ch, error: chErr } = await supabase.auth.mfa.challenge({
+            factorId: factor.id,
+          });
+          if (chErr) throw chErr;
+          setFactorId(factor.id);
+          setChallengeId(ch.id);
+          setMode("challenge");
+          return;
+        }
         for (const f of list?.totp ?? []) {
           if (f.status !== "verified") await supabase.auth.mfa.unenroll({ factorId: f.id });
         }
@@ -54,13 +69,13 @@ function AdminMfa() {
         if (error) throw error;
         setFactorId(data.id);
         setSecret(data.totp.secret);
+        setMode("enroll");
       } catch (err) {
         setError(err instanceof Error ? err.message : "Falha ao iniciar MFA.");
-      } finally {
-        setLoading(false);
+        setMode("enroll");
       }
     })();
-  }, []);
+  }, [navigate]);
 
   async function verify(e: React.FormEvent) {
     e.preventDefault();
@@ -68,14 +83,35 @@ function AdminMfa() {
     setBusy(true);
     setError(null);
     try {
-      const { data: ch, error: chErr } = await supabase.auth.mfa.challenge({ factorId });
-      if (chErr) throw chErr;
+      const lock = await checkMfaLock("admin");
+      if (lock.locked) {
+        setError(formatLockMessage(lock.remainingSeconds));
+        return;
+      }
+      let chId = challengeId;
+      if (!chId) {
+        const { data: ch, error: chErr } = await supabase.auth.mfa.challenge({ factorId });
+        if (chErr) throw chErr;
+        chId = ch.id;
+        setChallengeId(chId);
+      }
       const { error: vErr } = await supabase.auth.mfa.verify({
         factorId,
-        challengeId: ch.id,
+        challengeId: chId,
         code: code.trim(),
       });
-      if (vErr) throw vErr;
+      if (vErr) {
+        await recordMfaAttempt("admin", false);
+        setChallengeId(null);
+        const after = await checkMfaLock("admin");
+        setError(
+          after.locked
+            ? formatLockMessage(after.remainingSeconds)
+            : `Código inválido. Tentativas restantes: ${Math.max(0, 5 - after.failedCount)}.`,
+        );
+        return;
+      }
+      await recordMfaAttempt("admin", true);
       navigate({ to: "/admin" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Código inválido.");
@@ -93,38 +129,35 @@ function AdminMfa() {
             <ShieldCheck className="h-5 w-5" /> Verificação em duas etapas
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Obrigatória para acessar o painel administrativo.
+            {mode === "challenge"
+              ? "Digite o código do seu app autenticador para continuar."
+              : "Obrigatória para acessar o painel administrativo."}
           </p>
         </div>
 
-        {loading ? (
+        {mode === "loading" ? (
           <div className="flex justify-center py-10">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
-        ) : already ? (
-          <div className="space-y-4 text-center">
-            <p className="text-sm text-foreground">
-              Sua conta já tem 2FA ativo. Faça login novamente para validar o código.
-            </p>
-            <Link to="/admin/login" className="btn-primary inline-block w-full">
-              Ir para o login
-            </Link>
-          </div>
         ) : (
           <div className="space-y-5">
-            <ol className="list-decimal space-y-2 pl-5 text-sm text-foreground">
-              <li>Abra um app autenticador (Google Authenticator, Authy, 1Password…).</li>
-              <li>Copie a chave abaixo e adicione manualmente no app autenticador.</li>
-              <li>Digite o código de 6 dígitos gerado pelo app.</li>
-            </ol>
-
-            {secret && (
-              <div className="rounded-lg border border-border bg-muted p-3">
-                <p className="mb-1 text-xs font-medium text-muted-foreground">Chave manual</p>
-                <code className="block select-all break-all text-sm text-foreground">{secret}</code>
-              </div>
+            {mode === "enroll" && (
+              <>
+                <ol className="list-decimal space-y-2 pl-5 text-sm text-foreground">
+                  <li>Abra um app autenticador (Google Authenticator, Authy, 1Password…).</li>
+                  <li>Copie a chave abaixo e adicione manualmente no app autenticador.</li>
+                  <li>Digite o código de 6 dígitos gerado pelo app.</li>
+                </ol>
+                {secret && (
+                  <div className="rounded-lg border border-border bg-muted p-3">
+                    <p className="mb-1 text-xs font-medium text-muted-foreground">Chave manual</p>
+                    <code className="block select-all break-all text-sm text-foreground">
+                      {secret}
+                    </code>
+                  </div>
+                )}
+              </>
             )}
-
             <form onSubmit={verify} className="space-y-3">
               <label htmlFor="code" className="block text-sm font-medium text-foreground">
                 Código de 6 dígitos
@@ -134,6 +167,7 @@ function AdminMfa() {
                 inputMode="numeric"
                 pattern="[0-9]*"
                 autoComplete="one-time-code"
+                autoFocus
                 maxLength={6}
                 required
                 value={code}
@@ -143,10 +177,10 @@ function AdminMfa() {
               {error && <p className="text-sm text-destructive">{error}</p>}
               <button
                 type="submit"
-                disabled={busy || code.length !== 6}
+                disabled={busy || code.length !== 6 || !factorId}
                 className="btn-primary w-full"
               >
-                {busy ? "Validando…" : "Ativar e entrar"}
+                {busy ? "Validando…" : mode === "challenge" ? "Entrar" : "Ativar e entrar"}
               </button>
             </form>
           </div>

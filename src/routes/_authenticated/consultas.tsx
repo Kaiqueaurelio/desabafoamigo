@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 
 export const Route = createFileRoute("/_authenticated/consultas")({
   component: History,
@@ -50,8 +51,8 @@ function History() {
         setAppts((data ?? []) as Appt[]);
         const ids = Array.from(new Set((data ?? []).map((a) => a.professional_id)));
         if (ids.length) {
-          const { data: pros, error: prosError } = await supabase
-            .from("volunteers")
+          const { data: pros, error: prosError } = await withPendingDatabaseTypes(supabase)
+            .from("volunteer_public_profiles")
             .select("user_id, full_name")
             .in("user_id", ids);
           if (prosError) throw prosError;

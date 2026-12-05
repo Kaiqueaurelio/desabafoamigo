@@ -2,6 +2,8 @@ import { withPendingDatabaseTypes } from "./pending-database-types";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assessRisk, parseAiJson, FALLBACK_REPLY } from "./aiSafety";
+import { z } from "zod";
+import { enforceRateLimit } from "./rate-limit";
 
 type Msg = { role: "user" | "assistant"; content: string };
 type AiAttachment = {
@@ -10,6 +12,11 @@ type AiAttachment = {
   name: string;
   dataUrl: string;
 };
+
+const MAX_ATTACHMENTS = 5;
+const MAX_ATTACHMENT_DATA_URL = 8_000_000;
+const MAX_TOTAL_ATTACHMENT_DATA_URL = 12_000_000;
+const MAX_VOICE_DATA_URL = 12_000_000;
 
 const SYSTEM = `Você é Ella Ribeiro, a assistente virtual de acolhimento emocional do Desabafo Amigo. Seu nome de apresentação é Ella Ribeiro; deixe claro quando necessário que você é uma inteligência artificial. Você é uma inteligência artificial, não é psicólogo, não possui registro profissional e não realiza psicoterapia. Nunca se apresente como profissional de saúde, nunca finja ser humano e nunca sugira que a pessoa está recebendo uma consulta. Seu papel é oferecer escuta, reflexão e informação geral de apoio emocional, sem substituir acompanhamento psicológico ou médico.
 
@@ -57,52 +64,62 @@ Responda APENAS em JSON válido: {"reply":"texto","severity":0-3,"memorySummary"
 export const aiChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator(
-    (d: {
-      consent?: boolean;
-      rememberContext?: boolean;
-      retentionDays?: number;
-      messages: Msg[];
-      attachments?: AiAttachment[];
-    }) => {
-      if (d?.consent !== true) {
-        throw new Error("É necessário consentimento para processar mensagens com IA.");
-      }
-      const attachments = Array.isArray(d?.attachments) ? d.attachments.slice(0, 5) : [];
-      const totalAttachmentSize = attachments.reduce(
-        (total, attachment) =>
-          total + (typeof attachment.dataUrl === "string" ? attachment.dataUrl.length : 0),
-        0,
-      );
-      if (totalAttachmentSize > 58_000_000) {
-        throw new Error("Os anexos ultrapassam o limite total permitido.");
-      }
-      for (const a of attachments) {
-        if (
-          !["image", "audio", "video-frame"].includes(a.kind) ||
-          typeof a.dataUrl !== "string" ||
-          !/^data:(image\/(jpeg|png|webp)|audio\/[a-z0-9.+-]+)(;[^,;]*)*;base64,/i.test(
-            a.dataUrl,
-          ) ||
-          a.dataUrl.length > 56_000_000
-        ) {
-          throw new Error("Anexo inválido ou muito grande.");
-        }
-      }
-      return {
-        messages: (Array.isArray(d?.messages) ? d.messages : [])
-          .slice(-16)
-          .filter(
-            (m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string",
+    z
+      .object({
+        consent: z.boolean().refine((v) => v === true, {
+          message: "É necessário consentimento para processar mensagens com IA.",
+        }),
+        rememberContext: z.boolean().optional(),
+        retentionDays: z.union([z.literal(0), z.literal(7), z.literal(30)]).optional(),
+        messages: z
+          .array(
+            z.object({
+              role: z.enum(["user", "assistant"]),
+              content: z.string().max(10_000),
+            }),
           )
+          .max(32),
+        attachments: z
+          .array(
+            z.object({
+              kind: z.enum(["image", "audio", "video-frame"]),
+              mimeType: z.string().max(100),
+              name: z.string().max(160),
+              dataUrl: z.string().max(MAX_ATTACHMENT_DATA_URL),
+            }),
+          )
+          .max(MAX_ATTACHMENTS)
+          .optional(),
+      })
+      .superRefine((d, ctx) => {
+        const attachments = d.attachments ?? [];
+        const total = attachments.reduce((sum, a) => sum + a.dataUrl.length, 0);
+        if (total > MAX_TOTAL_ATTACHMENT_DATA_URL) {
+          ctx.addIssue({
+            code: "custom",
+            message: "Os anexos ultrapassam o limite total permitido.",
+          });
+        }
+        for (const a of attachments) {
+          if (
+            !/^data:(image\/(jpeg|png|webp)|audio\/[a-z0-9.+-]+)(;[^,;]*)*;base64,/i.test(a.dataUrl)
+          ) {
+            ctx.addIssue({ code: "custom", message: "Anexo inválido ou muito grande." });
+          }
+        }
+      })
+      .transform((d) => ({
+        messages: d.messages
+          .slice(-16)
           .map((m) => ({ role: m.role, content: m.content.slice(0, 1800) })),
-        attachments,
+        attachments: d.attachments ?? [],
         rememberContext:
-          d?.rememberContext === true && (d?.retentionDays === 7 || d?.retentionDays === 30),
-        retentionDays: d?.retentionDays === 30 ? 30 : 7,
-      };
-    },
+          d.rememberContext === true && (d.retentionDays === 7 || d.retentionDays === 30),
+        retentionDays: d.retentionDays === 30 ? 30 : 7,
+      })),
   )
   .handler(async ({ data, context }) => {
+    enforceRateLimit(context, "ai-chat", { limit: 30, anonymousLimit: 10 });
     const last = [...data.messages].reverse().find((m) => m.role === "user")?.content ?? "";
     if (!last.trim() && data.attachments.length === 0) {
       throw new Error("Mensagem vazia");
@@ -251,17 +268,19 @@ export const aiChat = createServerFn({ method: "POST" })
 /** Transcreve uma gravação de voz (estilo ChatGPT) usando a IA do Lovable. */
 export const transcribeVoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { dataUrl: string; name?: string }) => {
-    if (
-      typeof d?.dataUrl !== "string" ||
-      !/^data:audio\/[a-z0-9.+-]+(;[^,]*)?,/i.test(d.dataUrl) ||
-      d.dataUrl.length > 56_000_000
-    ) {
-      throw new Error("Áudio inválido ou muito longo.");
-    }
-    return { dataUrl: d.dataUrl, name: typeof d.name === "string" ? d.name.slice(0, 80) : "" };
-  })
-  .handler(async ({ data }) => {
+  .validator(
+    z
+      .object({
+        dataUrl: z.string().max(MAX_VOICE_DATA_URL),
+        name: z.string().max(160).optional(),
+      })
+      .refine((d) => /^data:audio\/[a-z0-9.+-]+(;[^,]*)?,/i.test(d.dataUrl), {
+        message: "Áudio inválido ou muito longo.",
+      })
+      .transform((d) => ({ dataUrl: d.dataUrl, name: d.name?.slice(0, 80) ?? "" })),
+  )
+  .handler(async ({ data, context }) => {
+    enforceRateLimit(context, "voice-transcription", { limit: 20, anonymousLimit: 5 });
     const { getServerEnv } = await import("./server-env");
     const apiKey = getServerEnv("LOVABLE_API_KEY");
     if (!apiKey) throw new Error("Transcrição indisponível no momento.");

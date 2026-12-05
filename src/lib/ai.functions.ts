@@ -1,14 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { detectRisk } from "./riskWords";
+import { z } from "zod";
+import { enforceRateLimit } from "./rate-limit";
+
+const uuidInput = z.object({ conversationId: z.string().uuid() });
+const messageInput = z.object({ messageId: z.string().uuid() });
 
 export type Segment = { start: number; end: number; text: string };
 
 // ===== Onda 2: Classificação de risco por IA =====
 export const classifyRisk = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { text: string }) => d)
-  .handler(async ({ data }) => {
+  .validator(z.object({ text: z.string().max(4000) }))
+  .handler(async ({ data, context }) => {
+    enforceRateLimit(context, "ai-classify-risk", { limit: 60, anonymousLimit: 20 });
     const text = (data.text ?? "").slice(0, 2000).trim();
     if (!text) return { severity: 0, reason: "", suggestion: "" };
 
@@ -49,8 +55,9 @@ export const classifyRisk = createServerFn({ method: "POST" })
 // ===== Onda 2: Sugestões de resposta empáticas =====
 export const suggestReplies = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { conversationId: string }) => d)
+  .validator(uuidInput)
   .handler(async ({ data, context }) => {
+    enforceRateLimit(context, "ai-suggest-replies", { limit: 30, anonymousLimit: 3 });
     const { supabase, userId } = context;
     const { data: conv } = await supabase
       .from("conversations")
@@ -129,13 +136,18 @@ export const suggestReplies = createServerFn({ method: "POST" })
 type TriageTurn = { role: "user" | "assistant"; content: string };
 export const triageStep = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { history: TriageTurn[] }) => ({
-    history: (Array.isArray(d?.history) ? d.history : [])
-      .slice(-10)
-      .filter((h) => (h.role === "user" || h.role === "assistant") && typeof h.content === "string")
-      .map((h) => ({ role: h.role, content: h.content.slice(0, 1000) })),
-  }))
-  .handler(async ({ data }) => {
+  .validator(
+    z.object({
+      history: z
+        .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000) }))
+        .max(20)
+        .transform((history) =>
+          history.slice(-10).map((h) => ({ role: h.role, content: h.content.slice(0, 1000) })),
+        ),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    enforceRateLimit(context, "ai-triage", { limit: 30, anonymousLimit: 10 });
     const history = data.history;
     const userText = history
       .filter((h) => h.role === "user")
@@ -198,8 +210,9 @@ Responda SEMPRE JSON: {"reply":"...","done":boolean,"topic":"...opcional...","ur
 
 export const transcribeMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { messageId: string }) => d)
+  .validator(messageInput)
   .handler(async ({ data, context }) => {
+    enforceRateLimit(context, "ai-transcribe-message", { limit: 20, anonymousLimit: 5 });
     const { supabase } = context;
     const { data: msg, error } = await supabase
       .from("messages")
@@ -240,8 +253,17 @@ export const transcribeMessage = createServerFn({ method: "POST" })
 
 export const translateMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { messageId: string; targetLang: string }) => d)
+  .validator(
+    messageInput.extend({
+      targetLang: z
+        .string()
+        .refine((v) => ["pt-BR", "en", "es", "fr", "de", "it", "ja", "zh", "ar"].includes(v), {
+          message: "Idioma inválido.",
+        }),
+    }),
+  )
   .handler(async ({ data, context }) => {
+    enforceRateLimit(context, "ai-translate-message", { limit: 60, anonymousLimit: 10 });
     const { supabase } = context;
     const { data: msg } = await supabase
       .from("messages")
@@ -325,8 +347,9 @@ export const translateMessage = createServerFn({ method: "POST" })
 
 export const summarizeConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { conversationId: string }) => d)
+  .validator(uuidInput)
   .handler(async ({ data, context }) => {
+    enforceRateLimit(context, "ai-summarize", { limit: 20, anonymousLimit: 5 });
     const { supabase } = context;
     const { data: conv } = await supabase
       .from("conversations")
@@ -338,7 +361,8 @@ export const summarizeConversation = createServerFn({ method: "POST" })
       .from("messages")
       .select("sender_id, content, transcription")
       .eq("conversation_id", data.conversationId)
-      .order("created_at");
+      .order("created_at", { ascending: false })
+      .limit(200);
     // Redação básica de PII antes de enviar ao modelo
     const redactPII = (s: string) =>
       s
@@ -348,7 +372,8 @@ export const summarizeConversation = createServerFn({ method: "POST" })
         .replace(/\b(?:\+?55\s?)?\(?\d{2}\)?\s?9?\d{4}-?\d{4}\b/g, "[TELEFONE]")
         .replace(/\b\d{5}-?\d{3}\b/g, "[CEP]")
         .replace(/\bhttps?:\/\/\S+/g, "[LINK]");
-    const lines = (msgs ?? [])
+    const lines = [...(msgs ?? [])]
+      .reverse()
       .map((m) => {
         const who = m.sender_id === conv.user_id ? "Usuário" : "Voluntário";
         return `${who}: ${redactPII(m.content ?? m.transcription ?? "(anexo)")}`;

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { withPendingDatabaseTypes } from "./pending-database-types";
 
 // ---------- TRAINING ----------
 
@@ -13,61 +14,15 @@ export const submitQuiz = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data) => submitQuizSchema.parse(data))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-
-    const { data: mod, error: modErr } = await supabase
-      .from("volunteer_training_modules")
-      .select("id, quiz, min_score")
-      .eq("id", data.moduleId)
-      .eq("active", true)
-      .maybeSingle();
-
-    if (modErr) throw new Error(modErr.message);
-    if (!mod) throw new Error("Módulo não encontrado.");
-
-    const quiz = (mod.quiz ?? []) as { answer: number }[];
-    if (!Array.isArray(quiz) || quiz.length === 0) {
-      throw new Error("Módulo sem quiz configurado.");
-    }
-    if (data.answers.length !== quiz.length) {
-      throw new Error("Número de respostas não bate com o quiz.");
-    }
-
-    let correct = 0;
-    quiz.forEach((q, i) => {
-      if (q.answer === data.answers[i]) correct++;
-    });
-    const score = Math.round((correct / quiz.length) * 100);
-    const passed = score >= (mod.min_score ?? 80);
-
-    const { data: existing } = await supabase
-      .from("volunteer_training_progress")
-      .select("id, attempts")
-      .eq("user_id", userId)
-      .eq("module_id", data.moduleId)
-      .maybeSingle();
-
-    const payload = {
-      user_id: userId,
-      module_id: data.moduleId,
-      quiz_score: score,
-      passed,
-      attempts: (existing?.attempts ?? 0) + 1,
-      completed_at: passed ? new Date().toISOString() : null,
-    };
-
-    if (existing?.id) {
-      const { error } = await supabase
-        .from("volunteer_training_progress")
-        .update(payload)
-        .eq("id", existing.id);
-      if (error) throw new Error(error.message);
-    } else {
-      const { error } = await supabase.from("volunteer_training_progress").insert(payload);
-      if (error) throw new Error(error.message);
-    }
-
-    return { score, passed, minScore: mod.min_score ?? 80 };
+    const { supabase } = context;
+    const { data: rows, error } = await withPendingDatabaseTypes(supabase).rpc(
+      "submit_volunteer_training_quiz",
+      { _module_id: data.moduleId, _answers: data.answers },
+    );
+    if (error) throw new Error(error.message);
+    const row = rows?.[0];
+    if (!row) throw new Error("Não foi possível corrigir o quiz.");
+    return { score: row.score, passed: row.passed, minScore: row.min_score };
   });
 
 // ---------- FOLLOW-UP ----------

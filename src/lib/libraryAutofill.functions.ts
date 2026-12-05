@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
+import { enforceRateLimit } from "./rate-limit";
 
 type Kind = "audio" | "image" | "phrase";
 
@@ -9,8 +11,26 @@ const PHRASE_CATS = ["acolhimento", "coragem", "autocuidado", "motivacao", "resp
 
 export const autofillLibraryMedia = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { kind: Kind; storagePath?: string; filename?: string; phraseText?: string }) => d)
+  .validator(
+    z.object({
+      kind: z.enum(["audio", "image", "phrase"]),
+      storagePath: z
+        .string()
+        .max(500)
+        .regex(/^(?!\/|.*\.\.)[A-Za-z0-9._/-]+$/)
+        .optional(),
+      filename: z.string().max(200).optional(),
+      phraseText: z.string().max(2000).optional(),
+    }),
+  )
   .handler(async ({ data, context }) => {
+    enforceRateLimit(context, "library-autofill", { limit: 30, anonymousLimit: 1 });
+    if (context.isAnonymous) throw new Error("Forbidden");
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (roleError || !isAdmin) throw new Error("Forbidden");
     const { supabase } = context;
     const { chatCompletion, transcribeAudio } = await import("./ai-gateway.server");
 
@@ -102,9 +122,10 @@ export const autofillLibraryMedia = createServerFn({ method: "POST" })
     // image
     const res = await fetch(signed.signedUrl);
     const buf = new Uint8Array(await res.arrayBuffer());
+    if (buf.byteLength > 6_000_000) throw new Error("Imagem muito grande para catalogação.");
     const mime = res.headers.get("content-type") ?? "image/jpeg";
-    // limit ~4MB to keep request light
-    const b64 = bufferToBase64(buf.subarray(0, 4_000_000));
+    if (!/^image\/(jpeg|png|webp)$/i.test(mime)) throw new Error("Formato de imagem inválido.");
+    const b64 = bufferToBase64(buf);
     const dataUrl = `data:${mime};base64,${b64}`;
 
     const raw = await chatCompletion({

@@ -1,15 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
+import { enforceRateLimit } from "./rate-limit";
 
 export const createLiveVoiceAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((data: { consent?: boolean }) => {
-    if (data?.consent !== true) {
-      throw new Error("É necessário consentir com o processamento por IA para usar a voz ao vivo.");
-    }
-    return { consent: true as const };
-  })
+  .validator(
+    z.object({
+      consent: z.boolean().refine((v) => v === true, { message: "Consentimento necessário." }),
+    }),
+  )
   .handler(async ({ context }) => {
+    enforceRateLimit(context, "live-voice", { limit: 10, anonymousLimit: 2 });
     const [{ getServerEnv }, { createLiveVoiceTicket }] = await Promise.all([
       import("./server-env"),
       import("./live-voice-auth"),

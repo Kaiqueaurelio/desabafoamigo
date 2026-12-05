@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 import { GraduationCap, ArrowRight } from "lucide-react";
 
 export function VolunteerTrainingBanner() {
@@ -22,8 +23,8 @@ export function VolunteerTrainingBanner() {
       if (vol.training_completed_at) return;
 
       const [{ count: total }, { data: passed }] = await Promise.all([
-        supabase
-          .from("volunteer_training_modules")
+        withPendingDatabaseTypes(supabase)
+          .from("volunteer_training_modules_public")
           .select("id", { count: "exact", head: true })
           .eq("active", true),
         supabase

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 import { useServerFn } from "@tanstack/react-start";
 import { submitQuiz } from "@/lib/training.functions";
 import { GraduationCap, CheckCircle2, Circle, Loader2, ArrowLeft, RefreshCw } from "lucide-react";
@@ -11,7 +12,7 @@ export const Route = createFileRoute("/_authenticated/pro/treinamento")({
   component: TrainingPage,
 });
 
-type QuizQ = { q: string; options: string[]; answer: number };
+type QuizQ = { q: string; options: string[] };
 type Module = {
   id: string;
   slug: string;
@@ -41,9 +42,9 @@ function TrainingPage() {
 
   async function load() {
     setLoading(true);
-    const { data: mods } = await supabase
-      .from("volunteer_training_modules")
-      .select("*")
+    const { data: mods } = await withPendingDatabaseTypes(supabase)
+      .from("volunteer_training_modules_public")
+      .select("id, slug, title, summary, content, quiz, min_score, sort_order")
       .eq("active", true)
       .order("sort_order", { ascending: true });
     setModules((mods ?? []) as unknown as Module[]);
