@@ -853,7 +853,7 @@ function Footer() {
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 py-4 text-xs text-muted-foreground md:flex-row">
-          <p>© {new Date().getFullYear()} Desabafo Amigo. </p>
+          <p>{`© ${new Date().getFullYear()} Desabafo Amigo.`}</p>
           <Link to="/admin/login" className="hover:text-primary">
             Admin
           </Link>

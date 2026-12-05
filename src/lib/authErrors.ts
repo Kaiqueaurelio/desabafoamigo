@@ -33,5 +33,16 @@ export function getAuthErrorMessage(error: unknown, isOnline?: boolean): string 
     return "Não foi possível conectar ao serviço de login. Verifique sua conexão e tente novamente. Se a internet estiver funcionando, tente novamente em instantes.";
   }
 
+  const message = readErrorMessage(error).toLowerCase();
+  if (message.includes("rate limit") || message.includes("too many requests")) {
+    return "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.";
+  }
+  if (message.includes("redirect") || message.includes("not allowed")) {
+    return "O link de recuperação não está liberado para este endereço. Avise a equipe do Desabafo Amigo.";
+  }
+  if (message.includes("sending") || message.includes("smtp") || message.includes("email")) {
+    return "Não foi possível enviar o e-mail agora. Tente novamente em alguns minutos.";
+  }
+
   return "Não foi possível concluir seu acesso. Confira seus dados e tente novamente.";
 }
