@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build-dev:
-        name: Lint, test and build (development)
+    name: Lint, test and build (development)
     runs-on: ubuntu-latest
     env:
       VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
