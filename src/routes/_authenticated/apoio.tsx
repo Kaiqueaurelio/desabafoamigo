@@ -42,7 +42,7 @@ const TIPS = [
   },
   {
     icon: HeartPulse,
-    title: "Grounding 5-4-3-2-1",
+    title: "Aterramento 5-4-3-2-1",
     body: "5 coisas que vê, 4 que toca, 3 que ouve, 2 que cheira, 1 que sente.",
   },
   {
@@ -99,6 +99,7 @@ function Apoio() {
   const [phrases, setPhrases] = useState<Phrase[]>([]);
   const [images, setImages] = useState<ImgRow[]>([]);
   const [imgUrls, setImgUrls] = useState<Record<string, string>>({});
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -118,8 +119,17 @@ function Apoio() {
         }),
       );
       setImgUrls(urls);
+      setLoaded(true);
     })();
   }, []);
+
+  const visibleBlocks = BLOCKS.filter((block) => {
+    if (!loaded) return true;
+    if (block.id === "audios") return audios.length > 0;
+    if (block.id === "frases") return phrases.length > 0;
+    if (block.id === "imagens") return images.length > 0;
+    return true;
+  });
 
   return (
     <div className="relative min-h-full w-full max-w-full overflow-x-clip bg-gradient-to-b from-background via-background to-[#0a0f1c]">
@@ -140,7 +150,7 @@ function Apoio() {
               Central de Apoio
             </h1>
             <p className="mt-1 text-sm text-muted-foreground sm:text-lg">
-              Tudo em um só lugar para te acolher agora.
+              Técnicas, áudios, frases e contatos de emergência.
             </p>
           </div>
         </header>
@@ -152,7 +162,7 @@ function Apoio() {
         >
           {/* Mobile: grade fixa para não gerar rolagem lateral. Desktop: grid glass. */}
           <div className="grid w-full max-w-full grid-cols-2 gap-2 pb-2 sm:grid-cols-3 sm:gap-4 sm:pb-0 md:grid-cols-5">
-            {BLOCKS.map((b) => {
+            {visibleBlocks.map((b) => {
               const active = tab === b.id;
               const isEmergency = b.tone === "rose";
               const base =
@@ -266,7 +276,7 @@ function Apoio() {
           <TabsContent value="audios" className="mt-6 focus-visible:ring-0 sm:mt-10">
             <SectionHeader title="Áudios para relaxar" to="/relaxar" cta="Abrir player completo" />
             {audios.length === 0 ? (
-              <EmptyMsg text="Em breve teremos novos áudios por aqui." />
+              <EmptyMsg text="Nenhum áudio disponível no momento." />
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                 {audios.map((a) => (
@@ -297,7 +307,7 @@ function Apoio() {
           <TabsContent value="frases" className="mt-6 focus-visible:ring-0 sm:mt-10">
             <SectionHeader title="Frases de acolhimento" />
             {phrases.length === 0 ? (
-              <EmptyMsg text="Novas frases estão chegando." />
+              <EmptyMsg text="Nenhuma frase disponível no momento." />
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                 {phrases.map((p) => (
@@ -324,7 +334,7 @@ function Apoio() {
           <TabsContent value="imagens" className="mt-6 focus-visible:ring-0 sm:mt-10">
             <SectionHeader title="Imagens para se acalmar" />
             {images.length === 0 ? (
-              <EmptyMsg text="Novas imagens em breve." />
+              <EmptyMsg text="Nenhuma imagem disponível no momento." />
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
                 {images.map((im) => (

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { MessageSquareHeart, ChevronDown, Settings2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-/** Templates de acolhimento (globais + pessoais do voluntário). */
+/** Frases prontas de acolhimento (globais + pessoais do voluntário). */
 const GLOBAL: { group: string; items: string[] }[] = [
   {
     group: "Abertura",
@@ -68,7 +68,7 @@ export function QuickTemplates({ onPick }: { onPick: (text: string) => void }) {
         onClick={() => setOpen((o) => !o)}
         className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted"
         aria-expanded={open}
-        aria-label="Templates de acolhimento"
+        aria-label="Frases prontas de acolhimento"
       >
         <MessageSquareHeart className="size-3.5 text-primary" aria-hidden />
         Templates

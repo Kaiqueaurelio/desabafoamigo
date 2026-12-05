@@ -236,7 +236,7 @@ function Instant() {
             </p>
 
             <div className="mx-auto mt-6 max-w-sm rounded-2xl border border-border bg-background/60 p-4 text-left">
-              <p className="text-sm font-semibold text-foreground">Enquanto espera, respire 🌿</p>
+              <p className="text-sm font-semibold text-foreground">Enquanto espera, respire</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Uma pausa curta ajuda a organizar o que você quer contar. Toque para começar.
               </p>

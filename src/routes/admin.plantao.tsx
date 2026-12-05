@@ -74,7 +74,7 @@ function PlantaoPage() {
                 "Notification" in window &&
                 Notification.permission === "granted"
               ) {
-                new Notification("🚨 Novo escalonamento de crise", {
+                new Notification("Novo escalonamento de crise", {
                   body: "Uma conversa foi marcada como risco alto.",
                 });
               }

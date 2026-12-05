@@ -1,39 +1,26 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
 import { ChatDemo } from "@/components/ChatDemo";
-import { PageIntro } from "@/components/PageIntro";
-import { TestimonialsCarousel } from "@/components/TestimonialsCarousel";
-import { InfinityFlow } from "@/components/Watermark";
-import { ScrollProgress, SpotlightBinder, WordReveal } from "@/components/LandingFX";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import {
-  MotionStagger,
-  MotionItem,
-  MagneticWrap,
-  Parallax,
-  MarqueeRow,
-  useSmoothAnchors,
-} from "@/components/LandingMotion";
+import { MotionStagger, MotionItem, useSmoothAnchors } from "@/components/LandingMotion";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import {
   MessageSquareText,
+  Bot,
   CalendarClock,
   HeartHandshake,
-  Sparkles,
   Shield,
   Ear,
   Users,
-  Quote,
   ArrowRight,
   Lock,
   Clock,
   Mic,
-  Infinity as InfinityIcon,
   ChevronDown,
   Plus,
   ChevronRight,
@@ -44,7 +31,6 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { avatarUrl } from "@/lib/avatar";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -53,13 +39,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Um espaço confiável para conversar por mensagem com voluntários treinados em escuta acolhedora. Seu apelido é gerado pelo app — sua identidade fica protegida.",
+          "Um espaço confiável para conversar por mensagem com voluntários aprovados pela equipe. Seu apelido é gerado pelo app — sua identidade fica protegida.",
       },
       { property: "og:title", content: "Desabafo Amigo — sua voz merece ser ouvida" },
       {
         property: "og:description",
         content:
-          "Um espaço confiável para conversar por mensagem com voluntários treinados em escuta acolhedora. Seu apelido é gerado pelo app — sua identidade fica protegida.",
+          "Um espaço confiável para conversar por mensagem com voluntários aprovados pela equipe. Seu apelido é gerado pelo app — sua identidade fica protegida.",
       },
     ],
   }),
@@ -122,9 +108,6 @@ function Landing() {
   useSmoothAnchors();
   return (
     <div className="relative min-h-dvh overflow-hidden bg-background text-base leading-relaxed">
-      <PageIntro />
-      <ScrollProgress />
-      <SpotlightBinder />
       <a href="#conteudo" className="skip-link">
         Pular para o conteúdo
       </a>
@@ -138,13 +121,9 @@ function Landing() {
         <main id="conteudo" tabIndex={-1}>
           <Hero />
           <WaysToTalk />
-          <InfinityBand />
           <Origin />
-          <InfinityBand reverse />
           <Mission />
           <Journey />
-          <Voices />
-          <Testimonials />
           <FAQ />
           <HowTo />
         </main>
@@ -154,93 +133,12 @@ function Landing() {
   );
 }
 
-function InfinityBand({ reverse = false }: { reverse?: boolean }) {
-  const phrase = ["Escuta sem fim", "∞", "Acolhimento contínuo", "∞", "Sua voz importa", "∞"];
-  const group = [...phrase, ...phrase, ...phrase];
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const groupRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    const firstGroup = groupRef.current;
-    if (!track || !firstGroup) return;
-
-    let raf = 0;
-    let last = performance.now();
-    let loopWidth = Math.max(1, firstGroup.scrollWidth);
-    let x = reverse ? -loopWidth : 0;
-    const speed = 42; // pixels por segundo para um movimento sempre suave
-
-    const measure = () => {
-      loopWidth = Math.max(1, firstGroup.scrollWidth);
-      if (!reverse && x <= -loopWidth) x = x % loopWidth;
-      if (reverse && (x >= 0 || x < -loopWidth)) x = -loopWidth + (Math.abs(x) % loopWidth);
-    };
-
-    const resizeObserver =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-    resizeObserver?.observe(firstGroup);
-    window.addEventListener("resize", measure, { passive: true });
-    measure();
-
-    const tick = (now: number) => {
-      const dt = (now - last) / 1000;
-      last = now;
-      x += (reverse ? 1 : -1) * speed * dt;
-      if (!reverse && x <= -loopWidth) x += loopWidth;
-      if (reverse && x >= 0) x -= loopWidth;
-      track.style.transform = `translate3d(${x}px,0,0)`;
-      raf = requestAnimationFrame(tick);
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      resizeObserver?.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [reverse]);
-
-  const renderGroup = (groupIndex: number) => (
-    <div
-      ref={groupIndex === 0 ? groupRef : undefined}
-      className="flex shrink-0 items-center whitespace-nowrap px-3"
-      aria-hidden={groupIndex > 0}
-    >
-      {group.map((word, i) => (
-        <span
-          key={`${groupIndex}-${word}-${i}`}
-          className={`mx-3 text-sm font-semibold uppercase tracking-widest md:mx-5 ${
-            word === "∞" ? "text-brand-green/80" : "text-primary/75"
-          }`}
-        >
-          {word}
-        </span>
-      ))}
-    </div>
-  );
-
-  return (
-    <section
-      className="relative overflow-hidden border-y border-border/50 bg-brand-soft/40 py-6"
-      aria-label="Escuta sem fim, acolhimento contínuo, sua voz importa"
-      style={{ maskImage: "linear-gradient(90deg, transparent, black 8%, black 92%, transparent)" }}
-    >
-      <div ref={trackRef} className="flex w-max will-change-transform" data-force-motion="true">
-        {renderGroup(0)}
-        {renderGroup(1)}
-      </div>
-    </section>
-  );
-}
-
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const links = [
     { href: "#origem", label: "Nossa história" },
     { href: "#missao", label: "Como ajudamos" },
-    { href: "#jornada", label: "Sua jornada" },
-    { href: "#depoimentos", label: "Depoimentos" },
+    { href: "#jornada", label: "Como funciona" },
     { href: "#faq", label: "Dúvidas" },
   ];
 
@@ -279,7 +177,7 @@ function Header() {
             to="/inicio"
             className="btn-primary !min-h-10 !px-3 !py-2 text-xs sm:!px-4 sm:text-sm"
           >
-            Começar grátis
+            Entrar
           </Link>
           <button
             type="button"
@@ -341,19 +239,6 @@ function Hero() {
 
   return (
     <section className="relative isolate">
-      <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
-        <motion.div
-          style={{ y: orb1Y }}
-          className="absolute -top-40 -left-20 size-[520px] rounded-full bg-brand-sky/20 blur-3xl animate-blob"
-        />
-        <motion.div
-          style={{ y: orb2Y }}
-          className="absolute top-20 -right-20 size-[520px] rounded-full bg-brand-green/15 blur-3xl animate-blob animation-delay-2000"
-        />
-        <InfinityFlow className="absolute inset-x-0 top-10 h-[420px] w-full opacity-70" />
-        <div className="absolute inset-0 bg-gradient-to-b from-brand-soft/60 via-background/70 to-background" />
-      </div>
-
       <motion.div
         style={{ scale: heroScale, opacity: heroOpacity }}
         className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-16 md:grid-cols-2 md:py-24"
@@ -365,17 +250,10 @@ function Hero() {
             transition={{ duration: 0.6, ease: "easeOut" }}
             className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-xs font-medium text-brand-green shadow-sm backdrop-blur"
           >
-            <InfinityIcon className="size-3.5 animate-spin-slow" /> Escuta acolhedora sem fim
+            Escuta por mensagens, com apelido no app
           </motion.span>
           <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-primary sm:text-5xl md:text-6xl">
-            <WordReveal text="Sua voz merece" />{" "}
-            <span
-              className="bg-gradient-to-r from-brand-green via-brand-sky to-brand-green bg-clip-text text-transparent animate-gradient-shift"
-              style={{ backgroundSize: "200% auto" }}
-            >
-              <WordReveal text="ser ouvida" delay={280} />
-            </span>
-            .
+            Sua voz merece ser ouvida.
           </h1>
           <motion.p
             initial={{ opacity: 0, y: 12 }}
@@ -384,7 +262,7 @@ function Hero() {
             className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground"
           >
             Um espaço de acolhimento com duas possibilidades: converse com o Amigo IA ou peça para
-            falar com um(a) voluntário(a) treinado(a). Você escolhe como começar.
+            falar com um voluntário aprovado pela equipe. Você escolhe como começar.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -392,22 +270,17 @@ function Hero() {
             transition={{ delay: 0.9, duration: 0.6 }}
             className="mt-8 flex flex-wrap gap-3"
           >
-            <MagneticWrap>
-              <motion.div
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: "spring", stiffness: 300, damping: 18 }}
-              >
-                <Link
-                  to="/inicio"
-                  className="btn-primary btn-shine inline-flex items-center gap-2 group"
-                >
-                  <MessageSquareText className="size-5" />
-                  Começar agora
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </motion.div>
-            </MagneticWrap>
+            <motion.div
+              whileHover={{ scale: 1.04 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: "spring", stiffness: 300, damping: 18 }}
+            >
+              <Link to="/inicio" className="btn-primary inline-flex items-center gap-2 group">
+                <MessageSquareText className="size-5" />
+                Começar agora
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </motion.div>
             <a
               href="#origem"
               className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-primary transition hover:bg-muted hover:-translate-y-0.5"
@@ -420,7 +293,7 @@ function Hero() {
             {[
               { k: "No seu tempo", v: "Sem pressão" },
               { k: "Acolhimento", v: "Com respeito" },
-              { k: "Gratuito", v: "Para começar" },
+              { k: "Sem custo", v: "Para usar" },
             ].map((s) => (
               <MotionItem
                 key={s.v}
@@ -433,17 +306,15 @@ function Hero() {
           </MotionStagger>
         </div>
 
-        <Parallax offset={40}>
-          <motion.div
-            initial={{ opacity: 0, y: 24, rotateX: 8 }}
-            animate={{ opacity: 1, y: 0, rotateX: 0 }}
-            transition={{ delay: 0.3, duration: 0.9, ease: [0.22, 0.9, 0.28, 1] }}
-            whileHover={{ rotateY: 2, rotateX: -2, scale: 1.01 }}
-            style={{ transformPerspective: 1000 }}
-          >
-            <ChatDemo />
-          </motion.div>
-        </Parallax>
+        <motion.div
+          initial={{ opacity: 0, y: 24, rotateX: 8 }}
+          animate={{ opacity: 1, y: 0, rotateX: 0 }}
+          transition={{ delay: 0.3, duration: 0.9, ease: [0.22, 0.9, 0.28, 1] }}
+          whileHover={{ rotateY: 2, rotateX: -2, scale: 1.01 }}
+          style={{ transformPerspective: 1000 }}
+        >
+          <ChatDemo />
+        </motion.div>
       </motion.div>
     </section>
   );
@@ -452,7 +323,7 @@ function Hero() {
 function WaysToTalk() {
   const options = [
     {
-      icon: <Sparkles className="size-6" />,
+      icon: <Bot className="size-6" />,
       eyebrow: "Disponível no app",
       title: "Converse com o Amigo IA",
       text: "Um assistente de inteligência artificial que pode ouvir você, ajudar a organizar seus pensamentos e pensar em próximos passos, sem julgamentos.",
@@ -464,7 +335,7 @@ function WaysToTalk() {
       icon: <HeartHandshake className="size-6" />,
       eyebrow: "Acolhimento humano",
       title: "Fale com um voluntário",
-      text: "Se preferir conversar com uma pessoa, você pode solicitar acolhimento de um(a) voluntário(a) treinado(a) em escuta ativa.",
+      text: "Se preferir conversar com uma pessoa, você pode solicitar acolhimento de um voluntário aprovado pela equipe.",
       detail: "A disponibilidade depende da presença de voluntários e da fila de atendimento.",
       cta: "Falar com um voluntário",
       to: "/conversar" as const,
@@ -523,7 +394,9 @@ function Origin() {
           <span className="text-xs font-semibold uppercase tracking-widest text-brand-green">
             Nossa origem
           </span>
-          <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">A semente da mudança</h2>
+          <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">
+            Por que o Desabafo Amigo existe
+          </h2>
         </div>
       </Reveal>
 
@@ -531,26 +404,9 @@ function Origin() {
         <Reveal>
           <div className="space-y-5 text-[15px] leading-relaxed text-muted-foreground">
             <p>
-              O <strong className="text-foreground">Desabafo Amigo</strong> nasceu de uma observação
-              simples e ao mesmo tempo urgente:{" "}
-              <strong className="text-foreground">muita gente só precisa ser ouvida</strong>. Não
-              com pressa, não com conselhos apressados — apenas com presença.
-            </p>
-            <p>
-              Vimos pessoas próximas engolindo o cansaço, a ansiedade e a tristeza porque não sabiam
-              onde falar sem medo de julgamento, sem se expor e sem pagar por isso. Ligações caras,
-              filas de espera longas, formulários que assustam.
-            </p>
-            <p>
-              Foi daí que veio a vontade de construir{" "}
-              <strong className="text-foreground">um lugar simples, seguro e humano</strong>: um
-              chat onde a sua identidade fica protegida por um apelido gerado pelo app, e do outro
-              lado pode haver um voluntário treinado em escuta acolhedora, conforme a
-              disponibilidade.
-            </p>
-            <p className="text-foreground">
-              É um projeto feito por gente que já precisou desabafar — para gente que precisa
-              desabafar.
+              O <strong className="text-foreground">Desabafo Amigo</strong> foi criado para oferecer
+              um espaço de conversa por mensagens para quem precisa desabafar, com apelido no app e
+              limites claros sobre o que o serviço faz.
             </p>
           </div>
         </Reveal>
@@ -569,12 +425,12 @@ function Origin() {
             },
             {
               icon: <Users className="size-5" />,
-              title: "Voluntários treinados",
-              text: "Pessoas capacitadas em acolhimento, verificadas pela equipe.",
+              title: "Voluntários aprovados",
+              text: "Cadastro revisado pela equipe e trilha de preparação no app.",
             },
             {
               icon: <HeartHandshake className="size-5" />,
-              title: "Acesso gratuito",
+              title: "Sem custo",
               text: "Comece a explorar o espaço de acolhimento sem custo para iniciar.",
             },
           ].map((c) => (
@@ -603,7 +459,7 @@ function OriginCard({ icon, title, text }: { icon: React.ReactNode; title: strin
 function Mission() {
   const items = [
     {
-      icon: <Sparkles className="size-5" />,
+      icon: <Shield className="size-5" />,
       title: "Apelido no app",
       text: "Você recebe um apelido e avatar únicos, gerados automaticamente para preservar sua identidade.",
     },
@@ -624,8 +480,8 @@ function Mission() {
     },
     {
       icon: <Lock className="size-5" />,
-      title: "Seguro por padrão",
-      text: "Conversas protegidas por criptografia em trânsito e políticas rigorosas de acesso.",
+      title: "Privacidade explicada",
+      text: "HTTPS, apelido no app e regras de acesso descritas na Política de Privacidade.",
     },
     {
       icon: <Clock className="size-5" />,
@@ -658,10 +514,10 @@ function Mission() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 0.9, 0.28, 1] }}
-            className="mt-3 bg-gradient-to-r from-primary via-brand-sky to-brand-green bg-clip-text text-3xl font-bold text-transparent md:text-4xl"
+            className="mt-3 text-3xl font-bold text-primary md:text-4xl"
             style={{ backgroundSize: "200% 200%" }}
           >
-            <WordReveal text="Unindo vozes, criando acolhimento" />
+            O que você encontra aqui
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
@@ -670,8 +526,7 @@ function Mission() {
             transition={{ duration: 0.6, delay: 0.35 }}
             className="mt-4 text-muted-foreground"
           >
-            Tudo o que construímos existe para tornar o desabafo mais leve, mais seguro e mais
-            humano.
+            Recursos do app, sem promessas além do que ele realmente oferece.
           </motion.p>
           <motion.div
             aria-hidden
@@ -711,12 +566,12 @@ function Journey() {
     {
       icon: <Compass className="size-5" />,
       title: "Chegada",
-      text: "Você entra e recebe um apelido único. Ninguém sabe quem você é fora daqui.",
+      text: "Você entra e recebe um apelido único. Outros usuários veem seu apelido; evite compartilhar dados que identifiquem você.",
     },
     {
       icon: <MessageSquareText className="size-5" />,
       title: "Primeiro fôlego",
-      text: "Escolha um horário ou entre na fila. Um(a) voluntário(a) treinado(a) te recebe.",
+      text: "Escolha um horário ou entre na fila. Um voluntário aprovado pode aceitar a conversa, conforme a disponibilidade.",
     },
     {
       icon: <Ear className="size-5" />,
@@ -736,18 +591,13 @@ function Journey() {
   ];
   return (
     <section id="jornada" className="relative py-20 md:py-28">
-      <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
-        <InfinityFlow className="absolute inset-x-0 top-0 h-full w-full opacity-40" />
-      </div>
       <div className="mx-auto max-w-6xl px-6">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
             <span className="text-xs font-semibold uppercase tracking-widest text-brand-green">
-              Sua jornada aqui
+              Como funciona aqui
             </span>
-            <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">
-              Uma linha contínua de acolhimento
-            </h2>
+            <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">Como funciona</h2>
           </div>
         </Reveal>
 
@@ -778,66 +628,6 @@ function Journey() {
             </Reveal>
           ))}
         </ol>
-      </div>
-    </section>
-  );
-}
-
-function Voices() {
-  return <InfinityBand />;
-}
-
-function Testimonials() {
-  const items = [
-    {
-      name: "Lua Serena 214",
-      role: "Amiga acolhida",
-      text: "Consegui falar de coisas que nunca tinha falado com ninguém. Ser ouvida sem julgamento mudou meu dia.",
-    },
-    {
-      name: "Nuvem Azul 087",
-      role: "Amigo acolhido",
-      text: "Estava num momento pesado e o app me ajudou a respirar. O apelido me deu coragem pra ser sincero.",
-    },
-    {
-      name: "Sol Manso 512",
-      role: "Voluntária treinada",
-      text: "É lindo poder oferecer um pouco do meu tempo pra ouvir alguém. Todo mundo merece ser escutado.",
-    },
-    {
-      name: "Rio Calmo 331",
-      role: "Amigo acolhido",
-      text: "Nunca me imaginei conversando com um estranho, mas o clima aqui é diferente. Me senti seguro.",
-    },
-    {
-      name: "Aurora Doce 706",
-      role: "Voluntária treinada",
-      text: "Adoro saber que existe um lugar assim. Cada conversa muda um pouco a gente também.",
-    },
-    {
-      name: "Prado Livre 158",
-      role: "Amiga acolhida",
-      text: "A respiração guiada me salvou de uma crise à noite. Obrigada por existir.",
-    },
-  ];
-  return (
-    <section id="depoimentos" className="mx-auto max-w-6xl px-6 py-20 md:py-28">
-      <Reveal>
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-brand-green">
-            O poder da sua voz
-          </span>
-          <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">
-            Histórias de quem já foi ouvido
-          </h2>
-          <p className="mt-4 text-muted-foreground">
-            Nomes preservados por apelidos gerados pelo app — as histórias são reais.
-          </p>
-        </div>
-      </Reveal>
-
-      <div className="group mt-14 px-2 md:px-8">
-        <TestimonialsCarousel items={items} interval={5000} />
       </div>
     </section>
   );
@@ -927,7 +717,7 @@ function HowTo() {
     {
       n: "03",
       title: "Comece a conversar",
-      text: "Escolha um(a) voluntário(a) disponível e desabafe no seu tempo.",
+      text: "Escolha conversar com a IA ou entrar na fila para falar com um voluntário.",
     },
   ];
   return (
@@ -937,30 +727,27 @@ function HowTo() {
           <div className="grid gap-10 md:grid-cols-2 md:items-center">
             <div>
               <span className="text-xs font-semibold uppercase tracking-widest text-primary-foreground/70">
-                Comece sua jornada
+                Como começar
               </span>
-              <h2 className="mt-3 text-3xl font-bold md:text-4xl">Faça parte desta comunidade</h2>
+              <h2 className="mt-3 text-3xl font-bold md:text-4xl">Entre no seu ritmo</h2>
               <p className="mt-4 max-w-md text-primary-foreground/80">
-                Três passos simples separam você de uma conversa acolhedora. Sem burocracia, sem
-                exposição.
+                Você pode começar como convidado ou criar uma conta para manter o acesso.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <MagneticWrap>
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.97 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 18 }}
+                <motion.div
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 18 }}
+                >
+                  <Link
+                    to="/auth"
+                    search={{ guest: true }}
+                    className="inline-flex items-center gap-2 rounded-xl bg-primary-foreground px-6 py-3 text-sm font-semibold text-primary transition hover:opacity-90"
                   >
-                    <Link
-                      to="/auth"
-                      search={{ guest: true }}
-                      className="btn-shine inline-flex items-center gap-2 rounded-xl bg-primary-foreground px-6 py-3 text-sm font-semibold text-primary transition hover:opacity-90"
-                    >
-                      Começar sem cadastro
-                      <ArrowRight className="size-4" />
-                    </Link>
-                  </motion.div>
-                </MagneticWrap>
+                    Começar sem cadastro
+                    <ArrowRight className="size-4" />
+                  </Link>
+                </motion.div>
                 <motion.div
                   whileHover={{ y: -2 }}
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
@@ -1011,8 +798,9 @@ function Footer() {
             <span className="text-base font-semibold text-primary">Desabafo Amigo</span>
           </div>
           <p className="mt-3 max-w-xs text-xs text-muted-foreground">
-            Um espaço de escuta acolhedora com voluntários treinados. Não oferecemos atendimento
-            psicológico, psiquiátrico ou médico, e não temos vínculo com esses profissionais.
+            Um espaço de escuta acolhedora com voluntários aprovados pela equipe. Não oferecemos
+            atendimento psicológico, psiquiátrico ou médico, e não temos vínculo com esses
+            profissionais.
           </p>
         </div>
         <div className="text-sm">
@@ -1033,13 +821,7 @@ function Footer() {
             <li>
               <a href="#jornada" className="hover:text-primary inline-flex items-center gap-1">
                 <ChevronRight className="size-3" aria-hidden />
-                Sua jornada
-              </a>
-            </li>
-            <li>
-              <a href="#depoimentos" className="hover:text-primary inline-flex items-center gap-1">
-                <ChevronRight className="size-3" aria-hidden />
-                Depoimentos
+                Como funciona
               </a>
             </li>
             <li>
@@ -1079,7 +861,7 @@ function Footer() {
       </div>
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 py-4 text-xs text-muted-foreground md:flex-row">
-          <p>© {new Date().getFullYear()} Desabafo Amigo. Feito com cuidado.</p>
+          <p>© {new Date().getFullYear()} Desabafo Amigo. </p>
           <Link to="/admin/login" className="hover:text-primary">
             Admin
           </Link>

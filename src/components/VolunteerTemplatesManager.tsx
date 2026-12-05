@@ -65,7 +65,8 @@ export function VolunteerTemplatesManager() {
         <h2 className="text-lg font-semibold text-foreground">Meus modelos rápidos</h2>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
-        Crie frases que você usa com frequência. Aparecem no menu "Templates" durante a conversa.
+        Crie frases que você usa com frequência. Aparecem no menu "Frases prontas" durante a
+        conversa.
       </p>
 
       <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_1fr]">

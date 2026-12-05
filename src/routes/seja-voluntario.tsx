@@ -11,27 +11,27 @@ export const Route = createFileRoute("/seja-voluntario")({
       {
         name: "description",
         content:
-          "Ajude a ouvir quem mais precisa. Cadastre-se como voluntário do Desabafo Amigo e receba treinamento antes de atender.",
+          "Cadastre-se como voluntário do Desabafo Amigo. A inscrição passa por revisão e há uma trilha de preparação no app.",
       },
       { property: "og:title", content: "Seja voluntário(a) — Desabafo Amigo" },
-      { property: "og:url", content: "https://desabaoamigo.lovable.app/seja-voluntario" },
+      { property: "og:url", content: "https://desabafoamigo.lovable.app/seja-voluntario" },
     ],
-    links: [{ rel: "canonical", href: "https://desabaoamigo.lovable.app/seja-voluntario" }],
+    links: [{ rel: "canonical", href: "https://desabafoamigo.lovable.app/seja-voluntario" }],
   }),
 });
 
 const FAQS = [
   {
     q: "Preciso ter formação em psicologia?",
-    a: "Não. Buscamos pessoas empáticas e disponíveis. Todo voluntário passa por triagem, treinamento em escuta ativa e recebe apoio contínuo de moderadores.",
+    a: "Não. O cadastro pede formação/experiência, biografia e motivação. A equipe revisa a inscrição e o app tem uma trilha de preparação.",
   },
   {
     q: "Quanto tempo preciso doar?",
-    a: "Você define. Sugerimos pelo menos 3 conversas por semana, mas você entra e sai da fila quando puder.",
+    a: "Você entra na fila quando puder. Não há uma escala fixa no cadastro.",
   },
   {
     q: "Como funciona a aprovação?",
-    a: "Você preenche o formulário, um administrador revisa manualmente sua inscrição e responde por e-mail. Só depois da aprovação e do treinamento você começa a atender.",
+    a: "Você preenche o formulário e a equipe revisa a inscrição. A aprovação depende também da conclusão da trilha de preparação no app.",
   },
   {
     q: "Vou saber quem estou atendendo?",
@@ -39,23 +39,7 @@ const FAQS = [
   },
   {
     q: "E se eu me sentir sobrecarregado(a)?",
-    a: "Existe um botão de encerrar a qualquer momento e um canal direto com moderadores. Cuidar de você vem primeiro.",
-  },
-];
-
-const DEPOIMENTOS = [
-  {
-    nome: "Voluntária desde 2024",
-    texto: "Nunca imaginei o quanto ouvir alguém uma vez por semana mudaria também a minha vida.",
-  },
-  {
-    nome: "Voluntário há 8 meses",
-    texto:
-      "É simples, é seguro e faz diferença de verdade. Recomendo a qualquer pessoa com um tempinho.",
-  },
-  {
-    nome: "Voluntária há 1 ano",
-    texto: "O treinamento me deu ferramentas que uso até fora do app, com família e amigos.",
+    a: "Você pode sair da fila e encerrar atendimentos pelos controles do app. Se não estiver bem, não assuma uma conversa.",
   },
 ];
 
@@ -69,22 +53,22 @@ function SejaVoluntario() {
         </Link>
       </div>
 
-      <h1 className="text-4xl font-bold text-primary">Ouvir também transforma quem ouve</h1>
+      <h1 className="text-4xl font-bold text-primary">Seja voluntário</h1>
       <p className="mt-4 max-w-2xl text-lg text-foreground/80">
-        Uma hora do seu dia pode ser o motivo de alguém acordar melhor amanhã. Nosso time acolhe
-        voluntários com empatia, disponibilidade e vontade de ajudar.
+        Voluntários aprovados oferecem escuta por mensagens, dentro dos limites do serviço e da
+        disponibilidade de cada pessoa.
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <Bloco
           icon={<Heart className="size-5" />}
           title="Sem custo"
-          desc="Você doa tempo. Nós doamos treinamento."
+          desc="A participação é voluntária."
         />
         <Bloco
           icon={<GraduationCap className="size-5" />}
-          title="Treinamento antes"
-          desc="Escuta ativa, limites, protocolos de risco."
+          title="Preparação no app"
+          desc="Módulos e questionários antes da aprovação."
         />
         <Bloco
           icon={<Clock className="size-5" />}
@@ -104,18 +88,6 @@ function SejaVoluntario() {
           Conhecer o projeto
         </Link>
       </div>
-
-      <section className="mt-16">
-        <h2 className="text-2xl font-semibold text-foreground">O que dizem quem já ouve</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          {DEPOIMENTOS.map((d) => (
-            <blockquote key={d.nome} className="rounded-2xl border border-border bg-card p-5">
-              <p className="text-sm italic text-foreground/80">"{d.texto}"</p>
-              <footer className="mt-3 text-xs text-muted-foreground">— {d.nome}</footer>
-            </blockquote>
-          ))}
-        </div>
-      </section>
 
       <section className="mt-16">
         <h2 className="text-2xl font-semibold text-foreground">Perguntas frequentes</h2>

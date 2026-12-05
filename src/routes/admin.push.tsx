@@ -205,7 +205,7 @@ function PushDiagnosticsPage() {
               />
             </div>
             <div className="flex items-center justify-between">
-              <span>Subject</span>
+              <span>Contato VAPID</span>
               <StatusPill
                 ok={!!cfg?.subjectValid}
                 warn={!!cfg?.hasSubject && !cfg?.subjectValid}
@@ -307,11 +307,11 @@ function PushDiagnosticsPage() {
               <span className="font-semibold text-rose-600">{overview?.last24h.failed ?? 0}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span>410 Gone</span>
+              <span>Inscrições expiradas (410)</span>
               <span className="font-semibold">{overview?.last24h.gone ?? 0}</span>
             </div>
             <div className="flex items-center justify-between">
-              <span>404 Not Found</span>
+              <span>Inscrições não encontradas (404)</span>
               <span className="font-semibold">{overview?.last24h.notFound ?? 0}</span>
             </div>
             <Button

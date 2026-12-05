@@ -229,6 +229,8 @@ export function AmbientSounds() {
     return () => window.removeEventListener("keydown", onKey);
   }, [toggleMute]);
 
+  const anyVolume = Object.values(volumes).some((value) => value > 0);
+
   return (
     <section
       aria-label="Sons ambientais"
@@ -264,9 +266,13 @@ export function AmbientSounds() {
           ) : (
             <Volume2 className="size-3.5" aria-hidden="true" />
           )}
-          <span aria-hidden="true">{muted ? "Mudo" : "Som"}</span>
+          <span aria-hidden="true">{muted ? "Mudo" : anyVolume ? "Som" : "Sem som"}</span>
           <span className="sr-only">
-            {muted ? "Sons ambientais silenciados" : "Sons ambientais ativos"}
+            {muted
+              ? "Sons ambientais silenciados"
+              : anyVolume
+                ? "Sons ambientais ativos"
+                : "Nenhum som ambiental selecionado"}
           </span>
           <kbd
             className="ml-1 hidden rounded bg-black/30 px-1 text-[9px] tracking-widest text-slate-400 sm:inline"

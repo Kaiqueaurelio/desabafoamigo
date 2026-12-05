@@ -24,9 +24,9 @@ const ORG_JSONLD = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Desabafo Amigo",
-  url: "https://desabaoamigo.lovable.app",
-  logo: "https://desabaoamigo.lovable.app/favicon.png",
-  description: "Escuta acolhedora anônima por voluntários treinados, via mensagens de texto.",
+  url: "https://desabafoamigo.lovable.app",
+  logo: "https://desabafoamigo.lovable.app/favicon.png",
+  description: "Escuta acolhedora por voluntários aprovados, via mensagens de texto.",
   sameAs: [],
 });
 
@@ -90,14 +90,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Um espaço confiável para conversar por mensagem com voluntários treinados em escuta acolhedora. Seu apelido é gerado pelo app — sua identidade fica protegida.",
+          "Um espaço confiável para conversar por mensagem com voluntários aprovados pela equipe. Seu apelido é gerado pelo app — sua identidade fica protegida.",
       },
       { name: "theme-color", content: "#0F2A47" },
       { property: "og:title", content: "Desabafo Amigo — sua voz merece ser ouvida" },
       {
         property: "og:description",
         content:
-          "Um espaço confiável para conversar por mensagem com voluntários treinados em escuta acolhedora. Seu apelido é gerado pelo app — sua identidade fica protegida.",
+          "Um espaço confiável para conversar por mensagem com voluntários aprovados pela equipe. Seu apelido é gerado pelo app — sua identidade fica protegida.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -113,17 +113,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "twitter:description",
         content:
-          "Um espaço confiável para conversar por mensagem com voluntários treinados em escuta acolhedora. Seu apelido é gerado pelo app — sua identidade fica protegida.",
+          "Um espaço confiável para conversar por mensagem com voluntários aprovados pela equipe. Seu apelido é gerado pelo app — sua identidade fica protegida.",
       },
       {
         property: "og:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/4474fd7c-b298-4d57-981c-07e48bc5070a/id-preview-889889cc--ce27e131-caf6-49a0-96ff-b49e0b0eee10.lovable.app-1783809047965.png",
+        content: "https://desabafoamigo.lovable.app/favicon.png",
       },
       {
         name: "twitter:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/4474fd7c-b298-4d57-981c-07e48bc5070a/id-preview-889889cc--ce27e131-caf6-49a0-96ff-b49e0b0eee10.lovable.app-1783809047965.png",
+        content: "https://desabafoamigo.lovable.app/favicon.png",
       },
     ],
     links: [

@@ -88,7 +88,7 @@ function ProSignup() {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-brand-soft px-4">
         <div className="max-w-md rounded-3xl bg-card p-8 text-center shadow-[var(--shadow-calm)]">
-          <h1 className="text-xl font-semibold text-primary">Cadastro enviado ✅</h1>
+          <h1 className="text-xl font-semibold text-primary">Cadastro enviado</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Sua inscrição foi enviada para análise. Você será notificado por e-mail quando for
             aprovado.

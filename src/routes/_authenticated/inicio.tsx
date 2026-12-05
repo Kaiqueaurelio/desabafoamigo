@@ -6,7 +6,6 @@ import {
   Users,
   NotebookPen,
   BookOpen,
-  Flame,
   Volume2,
   Loader2,
   ChevronDown,
@@ -24,7 +23,6 @@ import { ComfortPhrase } from "@/components/ComfortPhrase";
 import { FollowUpPrompt } from "@/components/FollowUpPrompt";
 import { VolunteerTrainingBanner } from "@/components/VolunteerTrainingBanner";
 import { PushNotificationCard } from "@/components/PushNotificationCard";
-import { loadStreak } from "@/lib/streak";
 
 export const Route = createFileRoute("/_authenticated/inicio")({
   component: Home,
@@ -46,7 +44,6 @@ function Home() {
   const [names, setNames] = useState<Record<string, string>>({});
   const [alias, setAlias] = useState<string>("");
   const [me, setMe] = useState<string>("");
-  const [streak, setStreak] = useState<number>(0);
   const [visible, setVisible] = useState<number>(0);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
   const [hasMore, setHasMore] = useState<boolean>(false);
@@ -84,9 +81,6 @@ function Home() {
         return;
       }
       setMe(u.user.id);
-      loadStreak(u.user.id)
-        .then(setStreak)
-        .catch(() => {});
 
       const { data: prof } = await supabase
         .from("profiles")
@@ -132,7 +126,7 @@ function Home() {
           aria-hidden
           className="pointer-events-none absolute right-0 top-0 size-32 rounded-full bg-primary/10 blur-3xl sm:size-56"
         />
-        <div className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 sm:gap-5">
+        <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 sm:gap-5">
           {alias && (
             <img
               src={avatarUrl(alias, 128)}
@@ -142,24 +136,12 @@ function Home() {
           )}
           <div className="min-w-0">
             <h1 className="truncate text-xl font-bold text-primary sm:text-2xl">
-              Olá, {alias || "amigo(a)"} <span aria-hidden>👋</span>
+              Olá, {alias || "amigo(a)"}
             </h1>
             <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
               Apelido e avatar gerados pelo app para preservar sua identidade.
             </p>
           </div>
-          {streak > 0 && (
-            <div
-              className="hidden shrink-0 items-center gap-2 rounded-2xl border border-border/60 bg-card/70 px-3 py-2 backdrop-blur sm:flex"
-              title={`${streak} dia(s) seguidos de cuidado`}
-            >
-              <Flame className="size-4 text-orange-500" aria-hidden />
-              <div className="leading-tight">
-                <p className="text-lg font-bold text-foreground">{streak}</p>
-                <p className="text-[10px] text-muted-foreground">dia{streak > 1 ? "s" : ""}</p>
-              </div>
-            </div>
-          )}
         </div>
         <div className="relative mt-5">
           <ComfortPhrase />
@@ -395,7 +377,7 @@ function Home() {
       </section>
 
       <p className="mt-10 rounded-2xl bg-brand-soft/60 p-4 text-xs text-muted-foreground">
-        O Desabafo Amigo oferece <strong>escuta acolhedora por voluntários treinados</strong>. Não é
+        O Desabafo Amigo oferece <strong>escuta acolhedora por voluntários aprovados</strong>. Não é
         um serviço de psicologia, psiquiatria ou medicina, e não temos vínculo com esses
         profissionais.
       </p>

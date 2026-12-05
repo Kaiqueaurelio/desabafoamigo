@@ -53,10 +53,8 @@ Para testar rotas autenticadas no Playwright, configure `E2E_AUTH_STORAGE_STATE`
 
 ## Demonstração do Hackathon
 
-- Rota pública: `/hackathon`
 - Roteiro, fala de 3 minutos, perguntas da banca e checklist: [docs/HACKATHON_PLAYBOOK.md](docs/HACKATHON_PLAYBOOK.md)
 
-A demonstração usa cenários e indicadores fictícios. Não confunda a simulação com dados de produção, atendimentos reais ou resultados clínicos.
 
 ## Segurança, privacidade e limites conhecidos
 

@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /_authenticated
 Disallow: /pro
 
-Sitemap: https://desabaoamigo.lovable.app/sitemap.xml
+Sitemap: https://desabafoamigo.lovable.app/sitemap.xml

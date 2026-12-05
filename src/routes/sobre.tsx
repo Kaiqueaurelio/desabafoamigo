@@ -10,13 +10,12 @@ export const Route = createFileRoute("/sobre")({
       {
         name: "description",
         content:
-          "Conheça a história do Desabafo Amigo: um espaço nascido do desejo de ouvir sem julgamento e acolher quem precisa ser escutado.",
+          "Conheça o Desabafo Amigo: conversa por mensagens com IA ou voluntários aprovados, com apelido no app.",
       },
       { property: "og:title", content: "Sobre — Desabafo Amigo" },
       {
         property: "og:description",
-        content:
-          "Um projeto voluntário nascido da escuta. Saiba como e por que criamos o Desabafo Amigo.",
+        content: "Como o Desabafo Amigo funciona e quais são seus limites.",
       },
       { property: "og:url", content: "https://desabafoamigo.lovable.app/sobre" },
     ],
@@ -36,18 +35,13 @@ function SobrePage() {
 
       <h1 className="text-4xl font-bold text-primary">Nossa história</h1>
       <p className="mt-4 text-lg leading-relaxed text-foreground/90">
-        O Desabafo Amigo nasceu de uma inquietação simples:{" "}
-        <strong>
-          quantas pessoas ao nosso redor precisam ser ouvidas e não têm para quem ligar?
-        </strong>{" "}
-        Amigos que somem, famílias que julgam, terapias que nem todo mundo pode pagar. Ficava sempre
-        aquela lacuna: a pessoa quer conversar, mas não quer expor o rosto, o nome, a vida inteira.
+        O Desabafo Amigo é um espaço de conversa por mensagens para quem precisa desabafar. Você
+        pode falar com a Ella Ribeiro, uma inteligência artificial de apoio, ou entrar na fila para
+        conversar com um voluntário aprovado, conforme a disponibilidade.
       </p>
       <p className="mt-4 leading-relaxed text-foreground/80">
-        Começamos como um grupo pequeno de voluntários trocando mensagens com quem estava passando
-        por um momento difícil. Cresceu no boca a boca. Percebemos que faltava uma coisa central:
-        <strong> confiança</strong>. A pessoa precisa saber que pode desabafar sem virar screenshot
-        em grupo de WhatsApp, sem ser reconhecida, sem ter sua história vazando por aí.
+        O serviço não é atendimento psicológico, psiquiátrico ou médico e não substitui ajuda
+        profissional ou de emergência.
       </p>
       <p className="mt-4 leading-relaxed text-foreground/80">
         Por isso o app funciona do jeito que funciona: seu apelido é gerado por nós, seu avatar é
@@ -65,13 +59,13 @@ function SobrePage() {
         />
         <Pilar
           icon={<Shield className="size-5" />}
-          title="Privacidade radical"
+          title="Privacidade explicada"
           desc="Apelido gerado pelo app e mensagens apagadas 7 dias após o fim da conversa."
         />
         <Pilar
           icon={<Users className="size-5" />}
-          title="Voluntariado sério"
-          desc="Todo voluntário é aprovado e treinado antes de atender."
+          title="Voluntários aprovados"
+          desc="Cadastro revisado e trilha de preparação no app."
         />
       </div>
 

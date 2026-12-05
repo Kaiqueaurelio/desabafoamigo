@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as HackathonRouteImport } from './routes/hackathon'
 import { Route as ImpactoRouteImport } from './routes/impacto'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as OfflineRouteImport } from './routes/offline'
@@ -77,11 +76,6 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HackathonRoute = HackathonRouteImport.update({
-  id: '/hackathon',
-  path: '/hackathon',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ImpactoRoute = ImpactoRouteImport.update({
@@ -353,7 +347,6 @@ const ApiPublicHooksDailyMaintenanceRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/hackathon': typeof HackathonRoute
   '/impacto': typeof ImpactoRoute
   '/mcp': typeof McpRoute
   '/offline': typeof OfflineRoute
@@ -409,7 +402,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/hackathon': typeof HackathonRoute
   '/impacto': typeof ImpactoRoute
   '/mcp': typeof McpRoute
   '/offline': typeof OfflineRoute
@@ -467,7 +459,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/hackathon': typeof HackathonRoute
   '/impacto': typeof ImpactoRoute
   '/mcp': typeof McpRoute
   '/offline': typeof OfflineRoute
@@ -525,7 +516,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
-    | '/hackathon'
     | '/impacto'
     | '/mcp'
     | '/offline'
@@ -581,7 +571,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
-    | '/hackathon'
     | '/impacto'
     | '/mcp'
     | '/offline'
@@ -638,7 +627,6 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
-    | '/hackathon'
     | '/impacto'
     | '/mcp'
     | '/offline'
@@ -696,7 +684,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
-  HackathonRoute: typeof HackathonRoute
   ImpactoRoute: typeof ImpactoRoute
   McpRoute: typeof McpRoute
   OfflineRoute: typeof OfflineRoute
@@ -750,13 +737,6 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/hackathon': {
-      id: '/hackathon'
-      path: '/hackathon'
-      fullPath: '/hackathon'
-      preLoaderRoute: typeof HackathonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/impacto': {
@@ -1174,7 +1154,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
-  HackathonRoute: HackathonRoute,
   ImpactoRoute: ImpactoRoute,
   McpRoute: McpRoute,
   OfflineRoute: OfflineRoute,

@@ -132,7 +132,7 @@ function Diario() {
         <h2 className="mb-3 text-lg font-semibold text-foreground">Seus registros</h2>
         {entries.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            Ainda não há registros. Comece agora ☝️
+            Ainda não há registros. Comece com um registro
           </p>
         ) : (
           <ul className="space-y-2">

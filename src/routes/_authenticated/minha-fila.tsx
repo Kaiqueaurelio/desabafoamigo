@@ -60,7 +60,7 @@ function MinhaFila() {
     setCancelling(true);
     try {
       await cancelFn({ data: { queueId: row.queue_id } });
-      toast.success("Você saiu da fila. Volte quando quiser conversar. 💛");
+      toast.success("Você saiu da fila. Volte quando quiser conversar.");
       setConfirmOpen(false);
       await load(true);
     } catch (e) {

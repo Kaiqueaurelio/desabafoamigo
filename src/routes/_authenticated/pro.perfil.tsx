@@ -44,7 +44,7 @@ function ProProfile() {
       if (!u.user) throw new Error("Sessão expirada");
       const { error } = await supabase.from("volunteers").update(form).eq("user_id", u.user.id);
       if (error) throw error;
-      setMsg("Perfil atualizado ✔");
+      setMsg("Perfil atualizado");
     } catch (e) {
       setMsg(e instanceof Error ? e.message : "Erro");
     } finally {

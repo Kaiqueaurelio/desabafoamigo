@@ -175,7 +175,7 @@ function UsuariosPage() {
           <div>
             <h1 className="text-xl font-semibold text-foreground">Controle de acesso</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Somente administradores podem alterar patentes. Voluntários atendem a fila;
+              Somente administradores podem alterar permissões. Voluntários atendem a fila;
               administradores fazem tudo isso e gerenciam conteúdo.
             </p>
           </div>
@@ -302,7 +302,7 @@ function UsuariosPage() {
           </div>
 
           <p className="text-[11px] text-muted-foreground">
-            As patentes são aplicadas no servidor por políticas de acesso (RLS). Alterações são
+            As permissões são aplicadas no servidor por políticas de acesso (RLS). Alterações são
             registradas no log de auditoria.
           </p>
         </div>

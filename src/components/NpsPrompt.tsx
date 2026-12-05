@@ -28,7 +28,7 @@ export function NpsPrompt({
       return;
     }
     setSent(true);
-    toast.success("Obrigado pelo feedback 💜");
+    toast.success("Obrigado pelo feedback");
     onDone?.();
   }
 

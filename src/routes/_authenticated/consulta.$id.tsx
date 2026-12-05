@@ -534,7 +534,7 @@ function Consulta() {
         {isPro && peerSummary && (peerSummary.summary || peerSummary.technical_details) && (
           <div className="min-w-0 shrink-0 break-words border-b border-border bg-brand-soft/40 px-4 py-2 text-xs text-foreground">
             <p className="font-semibold text-primary">
-              🌱 Retornante · {peerSummary.sessions_count} conversa(s) anterior(es)
+              Retornante · {peerSummary.sessions_count} conversa(s) anterior(es)
             </p>
             {peerSummary.summary && <p className="mt-1">{peerSummary.summary}</p>}
             {peerSummary.technical_details && (

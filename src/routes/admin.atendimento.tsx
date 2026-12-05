@@ -241,7 +241,7 @@ function AdminAtendimento() {
           </div>
           {queue.length === 0 ? (
             <p className="rounded-lg bg-background/50 p-4 text-center text-xs text-muted-foreground">
-              Ninguém aguardando no momento. 💛
+              Ninguém aguardando no momento.
             </p>
           ) : (
             <ul className="space-y-2">

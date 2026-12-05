@@ -178,7 +178,7 @@ function ObservabilityPage() {
             <div className="rounded-2xl border border-border bg-card p-4">
               <p className="mb-3 text-sm font-semibold text-foreground">Últimos eventos</p>
               {errors.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Sem erros no período. 🎉</p>
+                <p className="text-sm text-muted-foreground">Sem erros no período.</p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">

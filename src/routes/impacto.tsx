@@ -60,7 +60,7 @@ function ImpactoPage() {
 
       <h1 className="text-4xl font-bold text-primary">Impacto em números</h1>
       <p className="mt-3 max-w-2xl text-foreground/80">
-        Nada aqui identifica nenhuma pessoa. São contagens agregadas, atualizadas em tempo real.
+        Nada aqui identifica nenhuma pessoa. São contagens agregadas do banco de dados do app.
       </p>
 
       {nums === null && !failed ? (
@@ -82,8 +82,7 @@ function ImpactoPage() {
             <Kpi valor={nums.humor} label="check-ins de humor" />
           </div>
           <p className="mt-10 rounded-2xl bg-brand-soft p-5 text-sm text-muted-foreground">
-            Cada número acima representa uma pessoa que escolheu falar sobre o que sente — e outra
-            que se dispôs a ouvir. Obrigado por fazer parte.
+            Os números são contagens agregadas e não identificam nenhuma pessoa.
           </p>
         </>
       )}

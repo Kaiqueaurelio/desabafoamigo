@@ -49,7 +49,7 @@ const TECHNIQUES: Technique[] = [
     id: "478",
     name: "Respiração 4-7-8",
     tag: "Para dormir e acalmar",
-    desc: "Inspire por 4s, segure 7s e solte 8s. Ativa o parassimpático e reduz a ansiedade.",
+    desc: "Inspire por 4s, segure 7s e solte 8s. Ritmo lento, com pausa entre inspirar e soltar.",
     color: "from-sky-500/30 to-blue-500/10",
     ring: "rgba(56,189,248,0.55)",
     phases: [
@@ -62,7 +62,7 @@ const TECHNIQUES: Technique[] = [
     id: "box",
     name: "Respiração quadrada",
     tag: "Foco e clareza",
-    desc: "4s inspira, 4s segura, 4s solta, 4s pausa. Usada por atletas e forças especiais.",
+    desc: "4s inspira, 4s segura, 4s solta, 4s pausa. Tempos iguais para inspirar, segurar, soltar e pausar.",
     color: "from-emerald-500/30 to-teal-500/10",
     ring: "rgba(16,185,129,0.55)",
     phases: [
@@ -76,7 +76,7 @@ const TECHNIQUES: Technique[] = [
     id: "coerencia",
     name: "Coerência cardíaca",
     tag: "Equilíbrio emocional",
-    desc: "5s inspirando, 5s expirando. Sincroniza coração e respiração em ~6 ciclos por minuto.",
+    desc: "5s inspirando, 5s expirando. Cerca de seis ciclos por minuto.",
     color: "from-amber-500/30 to-rose-500/10",
     ring: "rgba(251,113,133,0.55)",
     phases: [
@@ -236,7 +236,7 @@ function RespirarPage() {
             aria-label={sound ? "Silenciar sons" : "Ativar sons"}
           >
             {sound ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
-            {sound ? "Som ligado" : "Silencioso"}
+            {sound ? "Sons das fases ligados" : "Sons das fases desligados"}
           </button>
         </div>
 
