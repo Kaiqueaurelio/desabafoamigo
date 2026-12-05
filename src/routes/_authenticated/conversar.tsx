@@ -132,41 +132,56 @@ function Instant() {
             <HeartHandshake className="size-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-primary">Conversar agora</h1>
+            <h1 className="text-xl font-bold text-primary">Falar com pessoa</h1>
             <p className="break-words text-xs text-muted-foreground">
-              Você será conectado(a) a um(a) voluntário(a) disponível.
+              Entre na fila para conversar com um voluntário. O tempo de espera depende de quem
+              estiver disponível; sua posição aparece depois de entrar.
             </p>
           </div>
         </div>
 
         {!queueId ? (
           mode === "choose" ? (
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-3">
               <button
-                onClick={() => setMode("triage")}
-                className="group rounded-2xl border border-border bg-brand-soft/40 p-4 text-left transition hover:border-primary hover:bg-brand-soft"
+                type="button"
+                onClick={() => void start()}
+                disabled={busy}
+                className="btn-primary w-full whitespace-normal text-center"
               >
-                <div className="flex items-center gap-2 text-primary">
-                  <Sparkles className="size-5" />
-                  <p className="text-sm font-semibold">Ajuda de um assistente IA</p>
-                </div>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Um bate-papo curto (2–4 perguntas) para preparar o(a) voluntário(a) e reduzir a
-                  espera.
-                </p>
+                {busy ? "Entrando na fila..." : "Entrar na fila agora"}
               </button>
-              <button
-                onClick={() => setMode("manual")}
-                className="group rounded-2xl border border-border bg-card p-4 text-left transition hover:border-primary"
-              >
-                <div className="flex items-center gap-2 text-foreground">
-                  <Pencil className="size-5" />
-                  <p className="text-sm font-semibold">Escrever eu mesmo(a)</p>
-                </div>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Prefiro descrever com minhas próprias palavras.
-                </p>
-              </button>
+              {err && <p className="text-sm text-destructive">{err}</p>}
+              <p className="text-center text-xs text-muted-foreground">
+                Se preferir, conte um pouco antes para ajudar quem vai te atender:
+              </p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <button
+                  onClick={() => setMode("triage")}
+                  className="group rounded-2xl border border-border bg-brand-soft/40 p-4 text-left transition hover:border-primary hover:bg-brand-soft"
+                >
+                  <div className="flex items-center gap-2 text-primary">
+                    <Sparkles className="size-5" />
+                    <p className="text-sm font-semibold">Ajuda de um assistente IA</p>
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Um bate-papo curto (2–4 perguntas) para preparar o(a) voluntário(a) e reduzir a
+                    espera.
+                  </p>
+                </button>
+                <button
+                  onClick={() => setMode("manual")}
+                  className="group rounded-2xl border border-border bg-card p-4 text-left transition hover:border-primary"
+                >
+                  <div className="flex items-center gap-2 text-foreground">
+                    <Pencil className="size-5" />
+                    <p className="text-sm font-semibold">Escrever eu mesmo(a)</p>
+                  </div>
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Prefiro descrever com minhas próprias palavras.
+                  </p>
+                </button>
+              </div>
             </div>
           ) : mode === "triage" ? (
             <TriageBot

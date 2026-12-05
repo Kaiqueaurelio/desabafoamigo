@@ -17,7 +17,6 @@ import {
   NotebookPen,
   BookOpen,
   Settings,
-  Wind,
   Bot,
   PanelLeftClose,
   PanelLeftOpen,
@@ -62,38 +61,73 @@ export function AppShell({
   }, [pathname]);
 
   useEffect(() => {
+    let cancelled = false;
     (async () => {
-      const { data } = await supabase
+      const metadataName =
+        typeof user.user_metadata?.display_name === "string"
+          ? user.user_metadata.display_name
+          : typeof user.user_metadata?.name === "string"
+            ? user.user_metadata.name
+            : "";
+      if (metadataName && !cancelled) setAlias(metadataName);
+
+      const { data, error } = await supabase
         .from("profiles")
         .select("display_name")
         .eq("user_id", user.id)
         .maybeSingle();
-      setAlias(data?.display_name ?? "");
+      if (!cancelled && !error && data?.display_name) setAlias(data.display_name);
     })();
-  }, [user.id]);
+    return () => {
+      cancelled = true;
+    };
+  }, [user.id, user.user_metadata]);
+
+  const aliasLabel = alias || (user.is_anonymous ? "Visitante" : "Seu apelido");
 
   async function signOut() {
     await secureSignOut();
     navigate({ to: "/auth" });
   }
 
+  // Menu principal enxuto: respiração fica dentro de Apoio e privacidade
+  // dentro de Configurações, sem destinos duplicados.
   const patientNav = [
     { to: "/inicio", label: "Início", icon: Home },
     { to: "/ia", label: "Amigo IA", icon: Bot },
-    { to: "/conversar", label: "Conversar agora", icon: HeartHandshake },
-    { to: "/respirar", label: "Respire comigo", icon: Wind, highlight: true },
+    { to: "/conversar", label: "Falar com pessoa", icon: HeartHandshake },
     { to: "/consultas", label: "Minhas conversas", icon: CalendarClock },
     { to: "/diario", label: "Meu diário", icon: NotebookPen },
-    { to: "/apoio", label: "Apoio", icon: BookOpen },
-    { to: "/minha-privacidade", label: "Minha Privacidade", icon: Settings },
+    { to: "/apoio", label: "Relaxar e apoio", icon: BookOpen },
     { to: "/configuracoes", label: "Configurações", icon: Settings },
   ] as const;
 
   const proNav = [
     { to: "/pro/fila", label: "Fila de escuta", icon: Users },
-    { to: "/pro", label: "Minhas conversas", icon: CalendarClock },
+    { to: "/pro", label: "Agenda de atendimentos", icon: CalendarClock },
     { to: "/pro/perfil", label: "Meu perfil", icon: UserCog },
   ] as const;
+
+  const isActive = (to: string) => {
+    if (to === "/pro") return pathname === "/pro";
+    if (to === "/apoio")
+      return ["/apoio", "/relaxar", "/respirar"].some(
+        (path) => pathname === path || pathname.startsWith(path + "/"),
+      );
+    if (to === "/configuracoes")
+      return [
+        "/configuracoes",
+        "/minha-privacidade",
+        "/meus-dados",
+        "/transparencia",
+        "/plano-seguranca",
+      ].some((path) => pathname === path || pathname.startsWith(path + "/"));
+    if (to === "/conversar")
+      return (
+        pathname === "/conversar" || pathname === "/minha-fila" || pathname.startsWith("/consulta/")
+      );
+    return pathname === to || pathname.startsWith(to + "/");
+  };
 
   return (
     <div className="flex h-dvh min-h-0 w-full max-w-full overflow-hidden bg-background">
@@ -137,8 +171,8 @@ export function AppShell({
                   to={it.to}
                   label={it.label}
                   icon={it.icon}
-                  active={pathname.startsWith(it.to)}
-                  highlight={"highlight" in it && it.highlight}
+                  active={isActive(it.to)}
+                  highlight={false}
                 />
               ))}
             </NavGroup>
@@ -150,7 +184,7 @@ export function AppShell({
                     to={it.to}
                     label={it.label}
                     icon={it.icon}
-                    active={pathname === it.to || pathname.startsWith(it.to + "/")}
+                    active={isActive(it.to)}
                   />
                 ))}
               </NavGroup>
@@ -176,7 +210,7 @@ export function AppShell({
                 />
               )}
               <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-foreground">{alias || "..."}</p>
+                <p className="truncate text-xs font-medium text-foreground">{aliasLabel}</p>
                 <p className="truncate text-[10px] text-muted-foreground">Apelido do app</p>
               </div>
             </div>
@@ -226,7 +260,7 @@ export function AppShell({
 
             <div className="mt-2 flex flex-col items-center gap-1">
               {patientNav.slice(0, 5).map((it) => {
-                const active = pathname.startsWith(it.to);
+                const active = isActive(it.to);
                 return (
                   <Tooltip key={it.to}>
                     <TooltipTrigger asChild>
@@ -302,7 +336,7 @@ export function AppShell({
               <nav aria-label="Navegação" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
                 <MobileNavGroup title="Meu espaço">
                   {patientNav.map((it) => {
-                    const active = pathname.startsWith(it.to);
+                    const active = isActive(it.to);
                     return (
                       <MobileNavItem
                         key={it.to}
@@ -310,7 +344,7 @@ export function AppShell({
                         label={it.label}
                         Icon={it.icon}
                         active={active}
-                        highlight={"highlight" in it && it.highlight}
+                        highlight={false}
                       />
                     );
                   })}
@@ -319,7 +353,7 @@ export function AppShell({
                 {isPro && (
                   <MobileNavGroup title="Voluntário(a)">
                     {proNav.map((it) => {
-                      const active = pathname === it.to || pathname.startsWith(it.to + "/");
+                      const active = isActive(it.to);
                       return (
                         <MobileNavItem
                           key={it.to}
@@ -355,7 +389,7 @@ export function AppShell({
                     />
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-foreground">{alias || "..."}</p>
+                    <p className="truncate text-sm font-medium text-foreground">{aliasLabel}</p>
                     <p className="truncate text-[11px] text-muted-foreground">Apelido do app</p>
                   </div>
                   <SheetClose asChild>
@@ -431,10 +465,10 @@ export function AppShell({
           {[
             { to: "/inicio", label: "Início", icon: Home },
             { to: "/ia", label: "Amigo IA", icon: Bot },
-            { to: "/conversar", label: "Voluntário", icon: HeartHandshake },
-            { to: "/apoio", label: "Apoio", icon: BookOpen },
+            { to: "/conversar", label: "Pessoa", icon: HeartHandshake },
+            { to: "/apoio", label: "Relaxar", icon: BookOpen },
           ].map((it) => {
-            const active = pathname.startsWith(it.to);
+            const active = isActive(it.to);
             return (
               <Link
                 key={it.to}
@@ -443,10 +477,7 @@ export function AppShell({
                 aria-label={it.label}
                 className={`interactive relative flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[10px] ${active ? "nav-active-tab" : "text-muted-foreground hover:text-foreground"}`}
               >
-                <it.icon
-                  aria-hidden
-                  className={`size-5 ${it.to === "/respirar" && !active ? "text-sky-500" : ""}`}
-                />
+                <it.icon aria-hidden className="size-5" />
                 <span className={active ? "font-semibold" : undefined}>{it.label}</span>
               </Link>
             );
