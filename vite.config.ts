@@ -5,7 +5,12 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 import { VitePWA } from "vite-plugin-pwa";
+import { nitro } from "nitro/vite";
 import { liveVoiceDev } from "./live-vite-plugin.ts";
+
+// Na Vercel, o TanStack Start usa o plugin Nitro; nos demais ambientes
+// (Lovable/Cloudflare e dev local), mantém o plugin da Cloudflare.
+const isVercel = !!process.env.VERCEL;
 
 // Dev-only: forward server secrets from the sandbox environment into the
 // local Worker runtime, which does not inherit process.env. Never applied to
@@ -13,20 +18,38 @@ import { liveVoiceDev } from "./live-vite-plugin.ts";
 const DEV_SECRET_NAMES = ["NVIDIA_API_KEY", "NVIDIA_API_KEY_ASR", "LOVABLE_API_KEY"];
 
 export default defineConfig(({ command }) => ({
+  resolve: {
+    alias: isVercel
+      ? [
+          {
+            find: "cloudflare:workers",
+            replacement: new URL("./src/lib/cloudflare-workers-stub.ts", import.meta.url)
+              .pathname,
+          },
+        ]
+      : [],
+  },
   plugins: [
-    liveVoiceDev(),
-    cloudflare({
-      viteEnvironment: { name: "ssr" },
-      ...(command === "serve"
-        ? {
-            config: {
-              vars: Object.fromEntries(
-                DEV_SECRET_NAMES.filter((n) => process.env[n]).map((n) => [n, process.env[n]!]),
-              ),
-            },
-          }
-        : {}),
-    }),
+    ...(isVercel ? [nitro()] : [liveVoiceDev()]),
+    ...(isVercel
+      ? []
+      : [
+          cloudflare({
+            viteEnvironment: { name: "ssr" },
+            ...(command === "serve"
+              ? {
+                  config: {
+                    vars: Object.fromEntries(
+                      DEV_SECRET_NAMES.filter((n) => process.env[n]).map((n) => [
+                        n,
+                        process.env[n]!,
+                      ]),
+                    ),
+                  },
+                }
+              : {}),
+          }),
+        ]),
     tanstackStart({ server: { entry: "server" } }),
     react(),
     tailwindcss(),
