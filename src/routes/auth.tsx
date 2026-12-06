@@ -91,6 +91,7 @@ function AuthPage() {
   const [guestLoading, setGuestLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
   const guestStarted = useRef(false);
+  const recoveryStarted = useRef(false);
 
   // Carrega credenciais salvas (se houver) — apenas no cliente.
   useEffect(() => {
@@ -109,14 +110,39 @@ function AuthPage() {
   // definição de nova senha; ?guest=1 entra direto pelo fluxo de convidado.
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const isRecovery = window.location.hash.includes("type=recovery");
+
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const searchParams = new URLSearchParams(window.location.search);
+    const authError = hashParams.get("error") ?? searchParams.get("error");
+    const isRecovery =
+      hashParams.get("type") === "recovery" || searchParams.get("type") === "recovery";
+
+    if (authError) {
+      // Supabase returns expired/invalid recovery links with error params.
+      // Show a safe, specific message instead of silently opening signup.
+      setMode("signin");
+      setErr("Este link expirou ou já foi usado. Solicite um novo link de recuperação.");
+      return;
+    }
     if (isRecovery) {
+      recoveryStarted.current = true;
       setMode("recovery");
       return;
     }
+
     let alive = true;
+    // Depending on the Auth flow/configuration, Supabase may finish parsing
+    // the recovery URL after this component mounts and emit this event
+    // instead of leaving type=recovery in the hash.
+    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+      if (alive && event === "PASSWORD_RECOVERY") {
+        recoveryStarted.current = true;
+        setMode("recovery");
+      }
+    });
+
     void supabase.auth.getSession().then(({ data }) => {
-      if (!alive) return;
+      if (!alive || recoveryStarted.current) return;
       if (data.session) {
         if (next) window.location.assign(next);
         else navigate({ to: "/inicio" });
@@ -127,6 +153,7 @@ function AuthPage() {
     });
     return () => {
       alive = false;
+      authListener.subscription.unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -201,6 +228,12 @@ function AuthPage() {
     setLoading(true);
     try {
       if (mode === "recovery") {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError || !sessionData.session) {
+          setMode("signin");
+          setErr("Este link expirou ou já foi usado. Solicite um novo link de recuperação.");
+          return;
+        }
         const { error } = await supabase.auth.updateUser({ password: normalizedPassword });
         if (error) throw error;
         navigate({ to: "/inicio" });

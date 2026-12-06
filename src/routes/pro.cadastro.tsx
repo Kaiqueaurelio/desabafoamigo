@@ -173,7 +173,6 @@ function ProSignup() {
           </button>
         </form>
       </div>
-      <style>{`.inp{width:100%;border-radius:0.5rem;border:1px solid var(--color-border);background:var(--color-background);padding:0.5rem 0.75rem;font-size:0.875rem;outline:none}.inp:focus{border-color:var(--color-primary);box-shadow:0 0 0 2px color-mix(in oklch,var(--color-ring) 40%,transparent)}`}</style>
     </main>
   );
 }

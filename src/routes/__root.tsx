@@ -117,13 +117,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "referrer", content: "no-referrer" },
-      {
-        httpEquiv: "Content-Security-Policy",
-        content:
-          "default-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data: https://fonts.gstatic.com https://fonts.cdnfonts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.cdnfonts.com; script-src 'self' 'unsafe-inline' 'unsafe-eval'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.dicebear.com https://*.lovable.app https://*.lovable.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
-      },
-      { httpEquiv: "X-Content-Type-Options", content: "nosniff" },
-      { httpEquiv: "Permissions-Policy", content: "camera=(), microphone=(self), geolocation=()" },
+      // CSP and the other security headers are emitted as real response
+      // headers by src/start.ts middleware (with a per-response script nonce). A meta
+      // CSP cannot express frame-ancestors/reporting and previously forced
+      // unsafe-inline/unsafe-eval allowances.
       { name: "twitter:title", content: "Desabafo Amigo — sua voz merece ser ouvida" },
       {
         name: "twitter:description",

@@ -25,3 +25,35 @@ The old credential remains in Git history even though it is no longer needed by 
 - The Supabase Security Advisor could not be read with the connected account's current permissions.
 - The Lovable Security scan findings could not be loaded because the workspace had exhausted its credits.
 - Do not mark the security scan as clean based on this repository review alone.
+
+## Remaining hardening prepared locally (2026-12-05)
+
+- Security headers are emitted by request middleware in `src/start.ts` (and by `src/server.ts` where that entry is used): CSP with a per-response
+  script nonce (no script `unsafe-inline`/`unsafe-eval`), HSTS on HTTPS,
+  `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy: no-referrer`,
+  restrictive `Permissions-Policy`, and COOP. Inline `<style>` elements used
+  by volunteer forms were moved to the global stylesheet. React style
+  attributes remain allowed through the narrower `style-src-attr` directive.
+- `20261206010000_storage_bucket_hardening.sql` versions the three private
+  buckets (`consultation-files`, `library-media`, `lgpd-exports`) with size
+  and MIME limits. It still has to be applied through the authorized
+  Supabase/Lovable migration process; preparing it in Git does not change
+  production buckets.
+- Password recovery code now recognizes `PASSWORD_RECOVERY` events and
+  expired/invalid-link error parameters. The app sends
+  `redirectTo: <origin>/auth`. Production still depends on external Auth
+  configuration: Site URL and the exact `/auth` redirect URL must be allowed
+  for every deployed origin (Lovable and Vercel), and SMTP/email rate limits
+  must permit delivery. `supabase/config.toml` currently contains only the
+  project id, so those settings are not versioned here.
+- The maintenance endpoint fails closed without `CRON_SECRET`. The same
+  secret still has to be configured in the hosting environment
+  (Lovable/Cloudflare and/or Vercel) and in whichever scheduler calls the
+  endpoint. Never commit its value.
+- Dependency audit was retried with `bun audit`, but the npm registry
+  advisory endpoint returned HTTP 403, so no dependency was upgraded blindly.
+  Re-run the audit when registry access works and apply only compatible
+  patch/minor fixes after tests.
+- The seeded-admin rotation migration was not applied in this round and no
+  administrator password was changed. Until the owner authorizes rotation,
+  treat the historical credential as compromised and keep MFA/AAL2 enforced.

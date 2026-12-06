@@ -172,11 +172,11 @@ async function processRequest(
       push("nps_responses", payload.nps_responses);
       push("user_summaries", payload.user_summaries);
       body = sections.join("\n\n");
-      contentType = "text/csv; charset=utf-8";
+      contentType = "text/csv";
       ext = "csv";
     } else {
       body = JSON.stringify(payload, null, 2);
-      contentType = "application/json; charset=utf-8";
+      contentType = "application/json";
       ext = "json";
     }
 

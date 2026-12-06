@@ -19,11 +19,44 @@ export async function libraryMediaUrl(
   return data.signedUrl;
 }
 
+const LIBRARY_MIME_TYPES: Record<"audio" | "image", ReadonlySet<string>> = {
+  audio: new Set([
+    "audio/mpeg",
+    "audio/mp4",
+    "audio/x-m4a",
+    "audio/wav",
+    "audio/x-wav",
+    "audio/ogg",
+    "audio/webm",
+    "audio/aac",
+    "audio/flac",
+  ]),
+  image: new Set([
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "image/avif",
+    "image/heic",
+    "image/heif",
+  ]),
+};
+
 export async function uploadLibraryFile(
   file: File,
   kind: "audio" | "image",
   onProgress?: (percent: number) => void,
 ): Promise<string> {
+  if (file.size > 50 * 1024 * 1024) {
+    throw new Error("Arquivo muito grande. O limite é 50 MB.");
+  }
+  if (!LIBRARY_MIME_TYPES[kind].has(file.type)) {
+    throw new Error(
+      kind === "audio"
+        ? "Formato de áudio não suportado. Use MP3, M4A, WAV, OGG, WebM, AAC ou FLAC."
+        : "Formato de imagem não suportado. Use JPG, PNG, WebP, GIF, AVIF ou HEIC.",
+    );
+  }
   const ext = file.name.split(".").pop() ?? (kind === "audio" ? "mp3" : "jpg");
   const path = `${kind}/${crypto.randomUUID()}.${ext}`;
 
