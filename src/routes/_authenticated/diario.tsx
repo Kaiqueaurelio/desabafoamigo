@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { MoodCheckIn } from "@/components/MoodCheckIn";
 import { NotebookPen, Trash2, Sparkles } from "lucide-react";
 import { todaysPrompt } from "@/lib/journalPrompts";
 
@@ -11,6 +10,13 @@ export const Route = createFileRoute("/_authenticated/diario")({
 
 type Entry = { id: string; mood: number; note: string | null; created_at: string };
 const EMOJIS = ["", "😢", "😕", "😐", "🙂", "😊"];
+const MOODS = [
+  { value: 1, emoji: "😢", label: "Muito mal" },
+  { value: 2, emoji: "😕", label: "Mal" },
+  { value: 3, emoji: "😐", label: "Neutro" },
+  { value: 4, emoji: "🙂", label: "Bem" },
+  { value: 5, emoji: "😊", label: "Muito bem" },
+] as const;
 
 function Diario() {
   const [me, setMe] = useState<string>("");
@@ -18,6 +24,7 @@ function Diario() {
   const [text, setText] = useState("");
   const [mood, setMood] = useState<number>(3);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
   const prompt = useMemo(() => todaysPrompt(), []);
 
   async function load(userId: string) {
@@ -41,9 +48,17 @@ function Diario() {
 
   async function saveJournal(e: React.FormEvent) {
     e.preventDefault();
-    if (!text.trim() || !me) return;
+    if (!me || saving) return;
     setSaving(true);
-    await supabase.from("mood_entries").insert({ user_id: me, mood, note: text.trim() });
+    setError("");
+    const { error: insertError } = await supabase
+      .from("mood_entries")
+      .insert({ user_id: me, mood, note: text.trim() || null });
+    if (insertError) {
+      setError("Não foi possível guardar agora. Tente novamente.");
+      setSaving(false);
+      return;
+    }
     setText("");
     setMood(3);
     await load(me);
@@ -70,16 +85,10 @@ function Diario() {
         </div>
       </div>
 
-      {me && (
-        <div className="mt-6">
-          <MoodCheckIn userId={me} />
-        </div>
-      )}
-
-      <form onSubmit={saveJournal} className="mt-4 rounded-2xl border border-border bg-card p-5">
-        <h3 className="text-sm font-semibold text-foreground">Só desabafar</h3>
+      <form onSubmit={saveJournal} className="mt-6 rounded-2xl border border-border bg-card p-5">
+        <h3 className="text-sm font-semibold text-foreground">Como você está agora?</h3>
         <p className="text-xs text-muted-foreground">
-          Escreva livremente o que está sentindo. É só para você.
+          Escolha um humor e, se quiser, escreva livremente. É só para você.
         </p>
         <div className="mt-3 flex items-start gap-2 rounded-xl border border-primary/20 bg-brand-soft/40 p-3">
           <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
@@ -98,16 +107,24 @@ function Diario() {
           </div>
         </div>
 
-        <div className="mt-3 flex gap-2">
-          {[1, 2, 3, 4, 5].map((n) => (
+        <div className="mt-4 grid grid-cols-5 gap-2" role="group" aria-label="Escolher humor">
+          {MOODS.map((option) => (
             <button
-              key={n}
+              key={option.value}
               type="button"
-              onClick={() => setMood(n)}
-              aria-label={`Humor ${n}`}
-              className={`grid size-10 place-items-center rounded-xl border text-xl transition ${mood === n ? "border-primary bg-brand-soft" : "border-border"}`}
+              onClick={() => setMood(option.value)}
+              aria-label={option.label}
+              aria-pressed={mood === option.value}
+              className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-xs transition ${
+                mood === option.value
+                  ? "border-primary bg-brand-soft"
+                  : "border-border bg-background hover:border-primary/40"
+              }`}
             >
-              {EMOJIS[n]}
+              <span className="text-2xl" aria-hidden>
+                {option.emoji}
+              </span>
+              <span className="text-muted-foreground">{option.label}</span>
             </button>
           ))}
         </div>
@@ -119,12 +136,13 @@ function Diario() {
           placeholder="O que está passando pela sua cabeça hoje?"
           className="mt-3 w-full resize-none rounded-lg border border-border bg-background p-3 text-sm outline-none focus:border-primary"
         />
-        <button
-          type="submit"
-          disabled={saving || !text.trim()}
-          className="btn-primary mt-3 text-sm"
-        >
-          {saving ? "Salvando..." : "Guardar no diário"}
+        {error && (
+          <p className="mt-3 text-sm text-destructive" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" disabled={saving || !me} className="btn-primary mt-3 text-sm">
+          {saving ? "Salvando..." : text.trim() ? "Guardar no diário" : "Registrar humor"}
         </button>
       </form>
 

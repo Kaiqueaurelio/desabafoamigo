@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ensureProAal2 } from "@/lib/proGuard";
 import { VolunteerTemplatesManager } from "@/components/VolunteerTemplatesManager";
+import { VolunteerAvailability } from "@/components/VolunteerAvailability";
 
 export const Route = createFileRoute("/_authenticated/pro/perfil")({
   beforeLoad: async ({ context }) => {
@@ -59,7 +60,11 @@ function ProProfile() {
         Essas informações aparecem para quem busca uma conversa.
       </p>
 
-      <div className="mt-6 space-y-4 rounded-2xl border border-border bg-card p-6">
+      <div className="mt-6">
+        <VolunteerAvailability />
+      </div>
+
+      <div className="space-y-4 rounded-2xl border border-border bg-card p-6">
         <Field label="Nome exibido">
           <input
             value={form.full_name}

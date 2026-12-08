@@ -36,9 +36,9 @@ The old credential remains in Git history even though it is no longer needed by 
   attributes remain allowed through the narrower `style-src-attr` directive.
 - `20261206010000_storage_bucket_hardening.sql` versions the three private
   buckets (`consultation-files`, `library-media`, `lgpd-exports`) with size
-  and MIME limits. It still has to be applied through the authorized
-  Supabase/Lovable migration process; preparing it in Git does not change
-  production buckets.
+  and MIME limits. It was applied to production on 2026-12-08. Lovable warned
+  that direct SQL is not recorded as a Drizzle migration; if a later Lovable
+  migration fails because an object already exists, contact Lovable support.
 - Password recovery code now recognizes `PASSWORD_RECOVERY` events and
   expired/invalid-link error parameters. The app sends
   `redirectTo: <origin>/auth`. Production still depends on external Auth
@@ -46,10 +46,11 @@ The old credential remains in Git history even though it is no longer needed by 
   for every deployed origin (Lovable and Vercel), and SMTP/email rate limits
   must permit delivery. `supabase/config.toml` currently contains only the
   project id, so those settings are not versioned here.
-- The maintenance endpoint fails closed without `CRON_SECRET`. The same
-  secret still has to be configured in the hosting environment
-  (Lovable/Cloudflare and/or Vercel) and in whichever scheduler calls the
-  endpoint. Never commit its value.
+- The maintenance endpoint fails closed without `CRON_SECRET` and remains an
+  operator-only path. Production pg_cron was changed on 2026-12-08 to call
+  `public.run_daily_maintenance()` directly, so scheduled maintenance no
+  longer depends on the public endpoint, a hosting secret, or a service-role
+  key. Never commit a `CRON_SECRET` value if the endpoint is enabled manually.
 - Dependency audit was retried with `bun audit`, but the npm registry
   advisory endpoint returned HTTP 403, so no dependency was upgraded blindly.
   Re-run the audit when registry access works and apply only compatible

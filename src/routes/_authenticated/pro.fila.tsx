@@ -10,6 +10,8 @@ import { QueueNotifier } from "@/components/QueueNotifier";
 import { QueueSkeleton } from "@/components/QueueSkeleton";
 import { WellbeingCard } from "@/components/WellbeingCard";
 import { registerConversationStart } from "@/lib/volunteerWellbeing";
+import { VolunteerAvailability } from "@/components/VolunteerAvailability";
+import { setOwnVolunteerStatus } from "@/lib/volunteerAvailability";
 
 export const Route = createFileRoute("/_authenticated/pro/fila")({
   beforeLoad: async ({ context }) => {
@@ -91,6 +93,7 @@ function Fila() {
     setBusy(id);
     try {
       const { appointmentId } = await match({ data: { queueId: id } });
+      await setOwnVolunteerStatus("busy").catch(() => undefined);
       if (registerConversationStart()) setShowPause(true);
       navigate({ to: "/consulta/$id", params: { id: appointmentId } });
     } catch (e) {
@@ -111,6 +114,8 @@ function Fila() {
         </div>
         <QueueNotifier count={rows.length} />
       </div>
+
+      <VolunteerAvailability />
 
       <WellbeingCard visible={showPause} onClose={() => setShowPause(false)} />
 

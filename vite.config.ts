@@ -18,6 +18,10 @@ const isVercel = !!process.env.VERCEL;
 const DEV_SECRET_NAMES = ["NVIDIA_API_KEY", "NVIDIA_API_KEY_ASR", "LOVABLE_API_KEY"];
 
 export default defineConfig(({ command }) => ({
+  build: {
+    // Production source maps expose implementation details and inflate deploys.
+    sourcemap: false,
+  },
   resolve: {
     alias: isVercel
       ? [

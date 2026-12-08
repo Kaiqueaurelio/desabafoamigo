@@ -131,7 +131,7 @@ function Metricas() {
             />
             <Card
               icon={<Activity className="size-5" />}
-              label="Voluntários online"
+              label="Voluntários disponíveis"
               value={s.activeVolunteers}
               accent
             />
