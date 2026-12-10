@@ -36,11 +36,11 @@ function AdminLogin() {
     setLoading(true);
     try {
       const normalizedEmail = email.trim().toLowerCase();
-      const normalizedPassword = password.trim();
+      const exactPassword = password;
       await supabase.auth.signOut();
       const { data, error } = await supabase.auth.signInWithPassword({
         email: normalizedEmail,
-        password: normalizedPassword,
+        password: exactPassword,
       });
       if (error) throw error;
       const { data: roles } = await supabase
@@ -65,14 +65,14 @@ function AdminLogin() {
     setLoading(true);
     try {
       const normalizedEmail = email.trim().toLowerCase();
-      const normalizedPassword = password.trim();
-      if (!normalizedEmail || !normalizedPassword) {
+      const exactPassword = password;
+      if (!normalizedEmail || !exactPassword) {
         throw new Error("Digite e-mail e senha antes de usar a chave de acesso.");
       }
       await supabase.auth.signOut();
       const { data, error } = await supabase.auth.signInWithPassword({
         email: normalizedEmail,
-        password: normalizedPassword,
+        password: exactPassword,
       });
       if (error) throw error;
       const { data: roles } = await supabase

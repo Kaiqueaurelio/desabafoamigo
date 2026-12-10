@@ -1,6 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import {
+  passkeyAuthOptionsSchema,
+  passkeyAuthVerifySchema,
+  passkeyRegisterOptionsSchema,
+  passkeyRegisterVerifySchema,
+  passkeyTokenSchema,
+} from "@/lib/server-input-schemas";
 
 // ------- Sign a short-lived token so the client can present passkey-verification to guards
 async function signToken(payload: Record<string, unknown>): Promise<string> {
@@ -45,7 +52,7 @@ async function verifyToken(token: string): Promise<Record<string, unknown> | nul
 
 export const passkeyRegisterOptions = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { scope?: "admin" | "pro" | "user"; deviceName?: string }) => d)
+  .validator((data: unknown) => passkeyRegisterOptionsSchema.parse(data))
   .handler(async () => {
     throw new Error(
       "Chaves de acesso estão temporariamente indisponíveis. Use senha + código de 6 dígitos.",
@@ -54,7 +61,7 @@ export const passkeyRegisterOptions = createServerFn({ method: "POST" })
 
 export const passkeyRegisterVerify = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { response: unknown; scope?: string; deviceName?: string }) => d)
+  .validator((data: unknown) => passkeyRegisterVerifySchema.parse(data))
   .handler(async () => {
     throw new Error(
       "Chaves de acesso estão temporariamente indisponíveis. Use senha + código de 6 dígitos.",
@@ -64,7 +71,7 @@ export const passkeyRegisterVerify = createServerFn({ method: "POST" })
 // --------------------------------------------------------------- Authentication (login)
 
 export const passkeyAuthOptions = createServerFn({ method: "POST" })
-  .validator((d: { email?: string; scope?: "admin" | "pro" | "user" }) => d)
+  .validator((data: unknown) => passkeyAuthOptionsSchema.parse(data))
   .handler(async () => {
     throw new Error(
       "Chaves de acesso estão temporariamente indisponíveis. Use senha + código de 6 dígitos.",
@@ -72,7 +79,7 @@ export const passkeyAuthOptions = createServerFn({ method: "POST" })
   });
 
 export const passkeyAuthVerify = createServerFn({ method: "POST" })
-  .validator((d: { response: unknown; email?: string; scope?: string }) => d)
+  .validator((data: unknown) => passkeyAuthVerifySchema.parse(data))
   .handler(async () => {
     throw new Error(
       "Chaves de acesso estão temporariamente indisponíveis. Use senha + código de 6 dígitos.",
@@ -82,7 +89,7 @@ export const passkeyAuthVerify = createServerFn({ method: "POST" })
 // -------------------------------------------------- Server-side guard for the token
 export const passkeyTokenValid = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { token: string; scope?: string }) => d)
+  .validator((data: unknown) => passkeyTokenSchema.parse(data))
   .handler(async ({ data, context }) => {
     const payload = await verifyToken(data.token);
     if (!payload) return { valid: false as const };

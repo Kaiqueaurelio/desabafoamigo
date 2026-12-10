@@ -58,3 +58,11 @@ The old credential remains in Git history even though it is no longer needed by 
 - The seeded-admin rotation migration was not applied in this round and no
   administrator password was changed. Until the owner authorizes rotation,
   treat the historical credential as compromised and keep MFA/AAL2 enforced.
+- Quick code batch on 2026-12-09: passkey registration/login UI is no longer
+  offered while server support is unavailable; passwords are treated as exact
+  secrets and are not trimmed; queue/passkey server inputs use strict Zod
+  schemas; avatars are generated locally as SVG data URIs instead of sending
+  display names/user ids to DiceBear; and
+  `20261210000000_revoke_guard_function_execute.sql` removes direct API-role
+  EXECUTE access from trigger-only `guard_*` functions. The administrator
+  password was not changed.

@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ensureAdminAal2 } from "@/lib/adminGuard";
-import { PasskeyManager } from "@/components/PasskeyManager";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, KeyRound } from "lucide-react";
 
 export const Route = createFileRoute("/admin/passkeys")({
   ssr: false,
@@ -20,15 +19,18 @@ function AdminPasskeys() {
       >
         <ArrowLeft className="h-4 w-4" /> Voltar ao painel
       </Link>
-      <div>
-        <h1 className="text-2xl font-semibold text-primary">Chaves de acesso (passkeys)</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Cadastre a biometria do seu dispositivo (Windows Hello, Touch ID, Face ID, Android) ou uma
-          chave física para entrar sem precisar digitar o código de 6 dígitos toda hora. A sessão
-          com passkey vale por 8 horas.
-        </p>
+      <div className="rounded-2xl border border-border bg-card p-6">
+        <div className="flex items-start gap-3">
+          <KeyRound className="mt-0.5 h-5 w-5 text-primary" />
+          <div>
+            <h1 className="text-xl font-semibold text-primary">Chaves de acesso indisponíveis</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              O cadastro e o login por passkey ainda não estão ativos no servidor. Para manter a
+              conta protegida, continue usando senha e o código de 6 dígitos.
+            </p>
+          </div>
+        </div>
       </div>
-      <PasskeyManager scope="admin" />
     </main>
   );
 }

@@ -158,11 +158,11 @@ function AuthPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function signInWithNetworkRetry(normalizedEmail: string, normalizedPassword: string) {
+  async function signInWithNetworkRetry(normalizedEmail: string, exactPassword: string) {
     const request = () =>
       supabase.auth.signInWithPassword({
         email: normalizedEmail,
-        password: normalizedPassword,
+        password: exactPassword,
       });
 
     try {
@@ -178,8 +178,8 @@ function AuthPage() {
     return request();
   }
 
-  async function signInAndRoute(normalizedEmail: string, normalizedPassword: string) {
-    const { data, error } = await signInWithNetworkRetry(normalizedEmail, normalizedPassword);
+  async function signInAndRoute(normalizedEmail: string, exactPassword: string) {
+    const { data, error } = await signInWithNetworkRetry(normalizedEmail, exactPassword);
     if (error) throw error;
 
     const userId = data.user?.id;
@@ -216,11 +216,11 @@ function AuthPage() {
     e.preventDefault();
     setErr("");
     const normalizedEmail = email.trim().toLowerCase();
-    const normalizedPassword = password.replace(/^\s+|\s+$/g, "");
+    const exactPassword = password;
     const parsed =
       mode === "recovery"
-        ? z.object({ password: schema.shape.password }).safeParse({ password: normalizedPassword })
-        : schema.safeParse({ email: normalizedEmail, password: normalizedPassword });
+        ? z.object({ password: schema.shape.password }).safeParse({ password: exactPassword })
+        : schema.safeParse({ email: normalizedEmail, password: exactPassword });
     if (!parsed.success) {
       setErr(parsed.error.issues[0].message);
       return;
@@ -234,7 +234,7 @@ function AuthPage() {
           setErr("Este link expirou ou já foi usado. Solicite um novo link de recuperação.");
           return;
         }
-        const { error } = await supabase.auth.updateUser({ password: normalizedPassword });
+        const { error } = await supabase.auth.updateUser({ password: exactPassword });
         if (error) throw error;
         navigate({ to: "/inicio" });
         return;
@@ -245,7 +245,7 @@ function AuthPage() {
           : `${window.location.origin}/inicio`;
         const { error } = await supabase.auth.signUp({
           email: normalizedEmail,
-          password: normalizedPassword,
+          password: exactPassword,
           options: { emailRedirectTo },
         });
         if (error) {
@@ -255,14 +255,14 @@ function AuthPage() {
             lower.includes("user_already_exists") ||
             lower.includes("already been registered")
           ) {
-            await signInAndRoute(normalizedEmail, normalizedPassword);
+            await signInAndRoute(normalizedEmail, exactPassword);
             persistRemember(normalizedEmail);
             return;
           }
         }
         if (error) throw error;
       } else {
-        await signInAndRoute(normalizedEmail, normalizedPassword);
+        await signInAndRoute(normalizedEmail, exactPassword);
         persistRemember(normalizedEmail);
         return;
       }

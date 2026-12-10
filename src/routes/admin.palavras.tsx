@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ensureAdminAal2 } from "@/lib/adminGuard";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -127,7 +128,6 @@ function BlockedWordsPage() {
 export const Route = createFileRoute("/admin/palavras")({
   ssr: false,
   beforeLoad: async () => {
-    const { ensureAdminAal2 } = await import("@/lib/adminGuard");
     await ensureAdminAal2();
   },
   component: BlockedWordsPage,

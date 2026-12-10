@@ -18,7 +18,6 @@ import {
   Ban,
   Activity,
   BookHeart,
-  KeyRound,
   Users,
   Palette,
   LayoutDashboard,
@@ -94,7 +93,6 @@ const groups: {
     label: "Sistema",
     items: [
       { to: "/admin/auditoria", label: "Log de auditoria", icon: ScrollText },
-      { to: "/admin/passkeys", label: "Chaves de acesso", icon: KeyRound },
       { to: "/admin/push", label: "Diagnóstico de push", icon: BellRing },
       { to: "/admin/aparencia", label: "Aparência", icon: Palette },
     ],

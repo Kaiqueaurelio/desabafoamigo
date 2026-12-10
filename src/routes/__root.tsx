@@ -15,7 +15,7 @@ import { PwaUpdatePrompt } from "@/components/PwaUpdatePrompt";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { recoverAppFromRootError } from "@/lib/pwa-register";
+import { recoverAppFromRootError, registerPwa } from "@/lib/pwa-register";
 import { supabase } from "@/integrations/supabase/client";
 import { applyA11yPrefs, loadA11yPrefs } from "@/lib/a11y";
 import { applyTheme, loadTheme, watchSystemTheme } from "@/lib/theme";
@@ -194,9 +194,9 @@ function RootComponent() {
     void import("@/lib/errorTracking")
       .then((m) => m.installErrorTracking())
       .catch((error) => console.warn("[App] Rastreamento de erros indisponível:", error));
-    void import("@/lib/pwa-register")
-      .then((m) => m.registerPwa())
-      .catch((error) => console.warn("[App] Registro offline indisponível:", error));
+    void registerPwa().catch((error) =>
+      console.warn("[App] Registro offline indisponível:", error),
+    );
 
     // A indisponibilidade do Supabase não pode impedir a página pública ou o login
     // de serem renderizados. As operações autenticadas tratam a falha em seus próprios fluxos.

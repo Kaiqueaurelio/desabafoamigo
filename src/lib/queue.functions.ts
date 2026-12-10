@@ -1,16 +1,14 @@
 import { withPendingDatabaseTypes } from "./pending-database-types";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { queueEnqueueSchema, queueIdSchema } from "@/lib/server-input-schemas";
 
 export const enqueueMe = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator(
-    (d: { topic: string; urgency?: "low" | "medium" | "high"; preferredLang?: string }) => d,
-  )
+  .validator((data: unknown) => queueEnqueueSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const urgency = data.urgency === "high" || data.urgency === "medium" ? data.urgency : "low";
-    const preferredLang = (data.preferredLang ?? "pt-BR").slice(0, 10);
+    const { urgency, preferredLang } = data;
     // cancel any old waiting entries from me
     await supabase
       .from("queue")
@@ -21,7 +19,7 @@ export const enqueueMe = createServerFn({ method: "POST" })
       .from("queue")
       .insert({
         user_id: userId,
-        topic: data.topic.slice(0, 500),
+        topic: data.topic,
         status: "waiting",
         urgency,
         preferred_lang: preferredLang,
@@ -56,7 +54,7 @@ export const enqueueMe = createServerFn({ method: "POST" })
 
 export const cancelMyQueue = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { queueId: string }) => d)
+  .validator((data: unknown) => queueIdSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await supabase
@@ -70,7 +68,7 @@ export const cancelMyQueue = createServerFn({ method: "POST" })
 // Volunteer picks up next person or a specific queue entry
 export const matchQueueEntry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { queueId: string }) => d)
+  .validator((data: unknown) => queueIdSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     // Atomic claim + appointment + conversation creation. The database function

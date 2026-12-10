@@ -12,11 +12,11 @@ import { WellbeingCard } from "@/components/WellbeingCard";
 import { registerConversationStart } from "@/lib/volunteerWellbeing";
 import { VolunteerAvailability } from "@/components/VolunteerAvailability";
 import { setOwnVolunteerStatus } from "@/lib/volunteerAvailability";
+import { ensureProAal2 } from "@/lib/proGuard";
 
 export const Route = createFileRoute("/_authenticated/pro/fila")({
   beforeLoad: async ({ context }) => {
     if (!context.isPro) throw redirect({ to: "/inicio" });
-    const { ensureProAal2 } = await import("@/lib/proGuard");
     await ensureProAal2();
   },
   component: Fila,
