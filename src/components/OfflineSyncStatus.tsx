@@ -8,9 +8,9 @@ import {
 } from "@/lib/offlineMoodQueue";
 
 export function OfflineSyncStatus() {
-  const [online, setOnline] = useState(() =>
-    typeof navigator === "undefined" ? true : navigator.onLine,
-  );
+  // Alguns navegadores informam navigator.onLine=false mesmo com rede.
+  // O aviso só aparece após um evento offline real ou com registro pendente.
+  const [online, setOnline] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
 
   useEffect(() => {
