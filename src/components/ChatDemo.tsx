@@ -63,7 +63,7 @@ export function ChatDemo() {
           <img
             src={avatarUrl("Ella Ribeiro", 96)}
             alt=""
-            className="size-11 rounded-full ring-2 ring-brand-soft"
+            className="size-11 shrink-0 rounded-full object-cover ring-2 ring-brand-soft"
           />
           <div className="flex-1">
             <p className="text-sm font-semibold text-foreground">Ella Ribeiro</p>

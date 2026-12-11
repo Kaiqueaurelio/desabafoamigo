@@ -79,7 +79,7 @@ describe("lote aconchegante", () => {
     expect(sleepFadeFactor(-5)).toBe(0);
   });
 
-  it("modo noite quente respeita tema claro explícito e horário", () => {
+  it("modo noite respeita tema claro explícito e horário", () => {
     expect(isNightHour(20)).toBe(true);
     expect(isNightHour(10)).toBe(false);
     expect(resolveAppearance("light", "on", 22, true)).toEqual({ dark: false, warm: false });

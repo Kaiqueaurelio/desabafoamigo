@@ -2,7 +2,7 @@ export type Theme = "light" | "dark" | "auto";
 const KEY = "desabafo:theme";
 
 /**
- * Modo noite quente: paleta escura e aquecida, mais suave para os olhos.
+ * Modo noite: tema escuro nas cores originais (azul escuro).
  * - "auto" (padrão): entra sozinho à noite (19h–6h), sem forçar quem
  *   escolheu tema claro explicitamente.
  * - "on": sempre ligado. "off": nunca.
@@ -35,7 +35,7 @@ export function isNightHour(hour: number): boolean {
   return hour >= 19 || hour < 6;
 }
 
-/** Decide escuro + quente a partir das preferências. Puro, para teste. */
+/** Decide o tema escuro da noite a partir das preferências. Puro, para teste. */
 export function resolveAppearance(
   theme: Theme,
   night: NightMode,
@@ -91,7 +91,7 @@ export function watchSystemTheme() {
     if (loadTheme() === "auto") applyTheme("auto");
   };
   mq.addEventListener?.("change", handler);
-  // Reavalia o modo noite quente ao virar o horário, sem recarregar.
+  // Reavalia o modo noite ao virar o horário, sem recarregar.
   const timer = window.setInterval(() => applyTheme(loadTheme()), 5 * 60 * 1000);
   return () => {
     mq.removeEventListener?.("change", handler);

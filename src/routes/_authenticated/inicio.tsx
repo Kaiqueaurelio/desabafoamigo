@@ -137,7 +137,7 @@ function Home() {
             <img
               src={avatarUrl(alias, 128)}
               alt="Seu avatar"
-              className="size-14 shrink-0 rounded-full ring-2 ring-brand-soft sm:size-16"
+              className="size-14 shrink-0 rounded-full object-cover ring-2 ring-brand-soft sm:size-16"
             />
           ) : (
             <span

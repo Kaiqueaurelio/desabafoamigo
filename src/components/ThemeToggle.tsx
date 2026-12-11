@@ -50,18 +50,14 @@ export function ThemeToggle() {
       </div>
       <div className="mt-5 border-t border-border pt-4">
         <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <MoonStar className="size-4 text-primary" aria-hidden /> Modo noite quente
+          <MoonStar className="size-4 text-primary" aria-hidden /> Modo noite
         </p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Cores escuras e aquecidas, mais suaves para os olhos. No automático, entra sozinho das 19h
-          às 6h — sem forçar quem escolheu o tema claro. Texto maior e reduzir animações ficam em
+          Tema escuro nas cores de sempre do Desabafo Amigo. No automático, entra sozinho das 19h às
+          6h — sem forçar quem escolheu o tema claro. Texto maior e reduzir animações ficam em
           Acessibilidade, logo abaixo.
         </p>
-        <div
-          role="radiogroup"
-          aria-label="Modo noite quente"
-          className="mt-3 grid grid-cols-3 gap-2"
-        >
+        <div role="radiogroup" aria-label="Modo noite" className="mt-3 grid grid-cols-3 gap-2">
           {(
             [
               { value: "auto", label: "Automático" },

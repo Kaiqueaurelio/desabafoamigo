@@ -3,7 +3,7 @@
 const PALETTES = [
   ["#b6e3f4", "#0f2a47"],
   ["#c0aede", "#34204f"],
-  ["#ffdfbf", "#5b3413"],
+  ["#dbeafe", "#1e3a5f"],
   ["#d1f4d1", "#17452b"],
   ["#f7c8d8", "#5b1f35"],
   ["#c7d2fe", "#25275f"],
@@ -46,6 +46,6 @@ export function avatarUrl(seed: string | null | undefined, size = 96): string {
   const safeSize = Math.min(512, Math.max(16, Math.round(size) || 96));
   const [background, foreground] = PALETTES[hashSeed(safeSeed) % PALETTES.length];
   const label = escapeXml(initials(safeSeed));
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${safeSize}" height="${safeSize}" viewBox="0 0 96 96" role="img" aria-label="${label}"><rect width="96" height="96" rx="48" fill="${background}"/><circle cx="48" cy="38" r="17" fill="${foreground}" opacity="0.88"/><path d="M18 86c5-18 16-27 30-27s25 9 30 27" fill="${foreground}" opacity="0.88"/><text x="48" y="45" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="700" fill="${background}">${label}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${safeSize}" height="${safeSize}" viewBox="0 0 96 96" role="img" aria-label="${label}"><rect width="96" height="96" rx="48" fill="${background}"/><text x="48" y="50" text-anchor="middle" dominant-baseline="central" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="1" fill="${foreground}">${label}</text></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

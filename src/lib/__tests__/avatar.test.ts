@@ -10,6 +10,10 @@ describe("avatarUrl", () => {
     expect(first.startsWith("data:image/svg+xml")).toBe(true);
     expect(first).not.toContain("Ella");
     expect(decodeURIComponent(first)).toContain(">ER</text>");
+    // Iniciais centradas, sem silhueta sobreposta quebrando o avatar.
+    expect(decodeURIComponent(first)).toContain('dominant-baseline="central"');
+    expect(decodeURIComponent(first)).not.toContain("<path");
+    expect(decodeURIComponent(first)).not.toContain("<circle");
   });
 
   it("escapes initials and clamps the requested size", () => {
