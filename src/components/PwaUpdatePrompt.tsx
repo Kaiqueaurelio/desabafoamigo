@@ -53,6 +53,15 @@ export function PwaUpdatePrompt() {
 
   function updateNow() {
     if (!waitingWorker) return;
+    const dirty = Array.from(document.querySelectorAll("textarea,input")).some((el) =>
+      (el as HTMLInputElement).value?.trim(),
+    );
+    if (
+      dirty &&
+      !window.confirm("Há texto não salvo nesta tela. Atualizar agora pode apagá-lo. Continuar?")
+    )
+      return;
+    sessionStorage.setItem("desabafo-sw-update-accepted", "1");
     updateRequested.current = true;
     setUpdating(true);
     waitingWorker.postMessage({ type: "SKIP_WAITING" });
@@ -67,7 +76,8 @@ export function PwaUpdatePrompt() {
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-foreground">Nova versão disponível</p>
         <p className="text-xs text-muted-foreground">
-          Atualize o Desabafo Amigo para receber melhorias.
+          Atualize quando terminar o que está escrevendo; texto não salvo pode ser perdido ao
+          recarregar.
         </p>
       </div>
       <Button size="sm" onClick={updateNow} disabled={updating} className="shrink-0">

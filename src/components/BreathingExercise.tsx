@@ -37,10 +37,17 @@ function BreathingModal({ onClose }: { onClose: () => void }) {
   const [remaining, setRemaining] = useState(PHASES[0].seconds);
   const [running, setRunning] = useState(false);
   const [started, setStarted] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const done = elapsed >= 60;
 
   useEffect(() => {
     if (!running) return;
     const t = setInterval(() => {
+      setElapsed((e) => {
+        const next = e + 1;
+        if (next >= 60) setRunning(false);
+        return Math.min(60, next);
+      });
       setRemaining((r) => {
         if (r > 1) return r - 1;
         setPhaseIdx((i) => (i + 1) % PHASES.length);
@@ -63,6 +70,7 @@ function BreathingModal({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="breathing-title"
     >
       <div
         ref={panelRef}
@@ -75,7 +83,9 @@ function BreathingModal({ onClose }: { onClose: () => void }) {
         >
           <X className="size-4" />
         </button>
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">Respiração 4-7-8</p>
+        <p id="breathing-title" className="text-xs uppercase tracking-wider text-muted-foreground">
+          Respiração 4-7-8 · 1 minuto
+        </p>
         <div className="my-8 grid place-items-center">
           <div
             className="grid size-48 place-items-center rounded-full border border-primary/25 bg-brand-soft text-primary transition-transform ease-in-out"
@@ -87,7 +97,9 @@ function BreathingModal({ onClose }: { onClose: () => void }) {
             <span className="text-4xl font-bold">{remaining || phase.seconds}</span>
           </div>
         </div>
-        <p className="text-lg font-semibold text-foreground">{phase.label}</p>
+        <p aria-live="polite" className="text-lg font-semibold text-foreground">
+          {done ? "Pausa concluída" : phase.label}
+        </p>
         <p className="mt-2 text-xs text-muted-foreground">
           {running
             ? "Acompanhe a contagem."
@@ -99,13 +111,18 @@ function BreathingModal({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={() => {
+              if (done) {
+                setElapsed(0);
+                setPhaseIdx(0);
+                setRemaining(PHASES[0].seconds);
+              }
               setStarted(true);
               setRunning((value) => !value);
             }}
             className="btn-primary inline-flex items-center gap-2 text-sm"
           >
             {running ? <Pause className="size-4" /> : <Play className="size-4" />}
-            {running ? "Pausar" : started ? "Continuar" : "Iniciar"}
+            {running ? "Pausar" : done ? "Fazer novamente" : started ? "Continuar" : "Iniciar"}
           </button>
           <button
             type="button"
@@ -113,6 +130,7 @@ function BreathingModal({ onClose }: { onClose: () => void }) {
               setRunning(false);
               setStarted(false);
               setPhaseIdx(0);
+              setElapsed(0);
               setRemaining(PHASES[0].seconds);
             }}
             className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"

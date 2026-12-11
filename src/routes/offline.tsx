@@ -31,6 +31,23 @@ function OfflinePage() {
         <button onClick={() => location.reload()} className="btn-primary mt-6">
           Tentar novamente
         </button>
+        <div className="mt-8 rounded-xl border border-border bg-card p-4 text-sm">
+          <p className="font-semibold text-foreground">Precisa de ajuda agora?</p>
+          <p className="mt-2 flex flex-wrap justify-center gap-3">
+            <a className="underline" href="tel:188">
+              CVV 188
+            </a>
+            <a className="underline" href="tel:192">
+              SAMU 192
+            </a>
+            <a className="underline" href="tel:190">
+              Polícia 190
+            </a>
+            <a className="underline" href="tel:193">
+              Bombeiros 193
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   );

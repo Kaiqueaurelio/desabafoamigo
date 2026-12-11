@@ -55,7 +55,7 @@ type ImgRow = {
 type Tab = "audios" | "frases" | "imagens";
 type Repeat = "off" | "all" | "one";
 
-const FAV_KEY = "desabafa:relaxar:favs";
+const FAV_KEY = "desabafo:relaxar:favs";
 const VOL_KEY = "desabafa:relaxar:vol";
 
 function RelaxarPage() {
@@ -88,19 +88,35 @@ function RelaxarPage() {
   const [volume, setVolume] = useState<number>(() => {
     if (typeof window === "undefined") return 0.8;
     const v = Number(localStorage.getItem(VOL_KEY));
-    return Number.isFinite(v) && v > 0 ? v : 0.8;
+    return Number.isFinite(v) && localStorage.getItem(VOL_KEY) !== null
+      ? Math.min(1, Math.max(0, v))
+      : 0.8;
   });
   const [muted, setMuted] = useState(false);
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState<Repeat>("off");
-  const [favs, setFavs] = useState<Set<string>>(() => {
-    if (typeof window === "undefined") return new Set();
-    try {
-      return new Set(JSON.parse(localStorage.getItem(FAV_KEY) ?? "[]"));
-    } catch {
-      return new Set();
-    }
-  });
+  const [favs, setFavs] = useState<Set<string>>(new Set());
+  const [favUserId, setFavUserId] = useState<string | null>(null);
+  const [onlyFavs, setOnlyFavs] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => {
+      const uid = data.session?.user.id ?? null;
+      setFavUserId(uid);
+      if (!uid) return;
+      try {
+        const parsed: unknown = JSON.parse(localStorage.getItem(`${FAV_KEY}:${uid}`) ?? "[]");
+        setFavs(
+          new Set(
+            Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [],
+          ),
+        );
+      } catch {
+        setFavs(new Set());
+      }
+    });
+  }, []);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -126,6 +142,9 @@ function RelaxarPage() {
           .order("sort_order")
           .order("created_at", { ascending: false }),
       ]);
+      if (a.error || p.error || i.error)
+        setLoadError("Não foi possível carregar parte da biblioteca agora.");
+      else setLoadError("");
       const loadedAudios = (a.data ?? []) as Audio[];
       setAudios(loadedAudios);
       if (initialAudioId && loadedAudios.some((audio) => audio.id === initialAudioId)) {
@@ -135,7 +154,7 @@ function RelaxarPage() {
       setImages((i.data ?? []) as ImgRow[]);
       setLoading(false);
     })();
-  }, [initialAudioId]);
+  }, [initialAudioId, reloadKey]);
 
   const normalizedQuery = query
     .trim()
@@ -157,11 +176,12 @@ function RelaxarPage() {
       audios.filter(
         (x) =>
           (audioCat === "all" || x.category === audioCat) &&
+          (!onlyFavs || favs.has(x.id)) &&
           matchesQuery(x.title, x.description, x.category),
       ),
     // matchesQuery is derived from normalizedQuery.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [audios, audioCat, normalizedQuery],
+    [audios, audioCat, normalizedQuery, onlyFavs, favs],
   );
   const filteredPhrases = useMemo(
     () =>
@@ -193,13 +213,15 @@ function RelaxarPage() {
     query.trim().length > 0 ||
     (tab === "audios" && audioCat !== "all") ||
     (tab === "frases" && phraseCat !== "all") ||
-    (tab === "imagens" && imageCat !== "all");
+    (tab === "imagens" && imageCat !== "all") ||
+    onlyFavs;
 
   function clearFilters() {
     setQueries((prev) => ({ ...prev, [tab]: "" }));
     setAudioCat("all");
     setPhraseCat("all");
     setImageCat("all");
+    setOnlyFavs(false);
   }
 
   const queue = filteredAudios;
@@ -334,7 +356,8 @@ function RelaxarPage() {
       if (n.has(id)) n.delete(id);
       else n.add(id);
       try {
-        localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(n)));
+        if (favUserId)
+          localStorage.setItem(`${FAV_KEY}:${favUserId}`, JSON.stringify(Array.from(n)));
       } catch {
         // Favorito continua valendo nesta sessão.
       }
@@ -365,12 +388,17 @@ function RelaxarPage() {
 
       <div className="mt-6 flex gap-2">
         {(
-          ["audios", "frases", ...(loading || images.length > 0 ? ["imagens" as Tab] : [])] as Tab[]
+          [
+            "audios",
+            "frases",
+            ...(loading || loadError || images.length > 0 ? ["imagens" as Tab] : []),
+          ] as Tab[]
         ).map((t) => {
           const Icon = t === "audios" ? Headphones : t === "frases" ? Quote : ImageIcon;
           return (
             <button
               key={t}
+              aria-pressed={tab === t}
               onClick={() => setTab(t)}
               className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${
                 tab === t
@@ -426,6 +454,28 @@ function RelaxarPage() {
         </div>
       </div>
 
+      <button
+        type="button"
+        aria-pressed={onlyFavs}
+        onClick={() => setOnlyFavs((v) => !v)}
+        className="mt-3 rounded-full bg-secondary px-4 py-2 text-sm font-medium"
+      >
+        {onlyFavs ? "Mostrando favoritos" : "Só favoritos"}
+      </button>
+      {loadError && !loading && (
+        <div
+          className="mt-4 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm"
+          role="alert"
+        >
+          <p>{loadError}</p>
+          <button
+            className="mt-2 font-semibold text-primary underline"
+            onClick={() => setReloadKey((k) => k + 1)}
+          >
+            Tentar novamente
+          </button>
+        </div>
+      )}
       {loading ? (
         <div className="flex items-center justify-center py-16">
           <Loader2 className="size-6 animate-spin text-primary" />
@@ -877,6 +927,7 @@ function IconBtn({
     <button
       onClick={onClick}
       aria-label={label}
+      aria-pressed={active === undefined ? undefined : active}
       className={`rounded-full p-2 transition hover:text-foreground ${
         active ? "text-primary" : "text-muted-foreground"
       }`}
@@ -887,61 +938,19 @@ function IconBtn({
 }
 
 function SeekBar({ pct, onSeek }: { pct: number; onSeek: (pct: number) => void }) {
-  const ref = useRef<HTMLDivElement | null>(null);
-  const [hover, setHover] = useState<number | null>(null);
-  const [dragging, setDragging] = useState(false);
-
-  const pctFromEvent = (clientX: number) => {
-    const el = ref.current;
-    if (!el) return 0;
-    const r = el.getBoundingClientRect();
-    return Math.max(0, Math.min(1, (clientX - r.left) / r.width));
-  };
-
-  useEffect(() => {
-    if (!dragging) return;
-    const move = (e: MouseEvent) => setHover(pctFromEvent(e.clientX));
-    const up = (e: MouseEvent) => {
-      onSeek(pctFromEvent(e.clientX));
-      setDragging(false);
-      setHover(null);
-    };
-    window.addEventListener("mousemove", move);
-    window.addEventListener("mouseup", up);
-    return () => {
-      window.removeEventListener("mousemove", move);
-      window.removeEventListener("mouseup", up);
-    };
-  }, [dragging, onSeek]);
-
-  const shown = hover ?? pct;
-
+  const value = Math.round(Math.min(1, Math.max(0, pct)) * 100);
   return (
-    <div
-      ref={ref}
-      onMouseDown={(e) => {
-        setDragging(true);
-        setHover(pctFromEvent(e.clientX));
-      }}
-      onMouseMove={(e) => !dragging && setHover(pctFromEvent(e.clientX))}
-      onMouseLeave={() => !dragging && setHover(null)}
-      onClick={(e) => onSeek(pctFromEvent(e.clientX))}
-      className="group relative h-1.5 w-full cursor-pointer bg-muted"
-      role="slider"
-      aria-label="Progresso"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(shown * 100)}
-    >
-      <div
-        className="pointer-events-none absolute inset-y-0 left-0 bg-primary transition-[width]"
-        style={{ width: `${shown * 100}%` }}
-      />
-      <div
-        className="pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary opacity-0 shadow transition group-hover:opacity-100"
-        style={{ left: `${shown * 100}%` }}
-      />
-    </div>
+    <input
+      type="range"
+      min={0}
+      max={100}
+      step={1}
+      value={value}
+      onChange={(e) => onSeek(Number(e.target.value) / 100)}
+      aria-label="Progresso do áudio"
+      aria-valuetext={`${value}%`}
+      className="h-11 w-full cursor-pointer accent-primary"
+    />
   );
 }
 

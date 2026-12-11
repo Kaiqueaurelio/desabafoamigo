@@ -20,6 +20,7 @@ export function MoodCheckIn({ userId }: { userId: string }) {
   const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const [pending, setPending] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -45,7 +46,15 @@ export function MoodCheckIn({ userId }: { userId: string }) {
   async function pick(mood: number) {
     if (saving) return;
     setSaving(true);
-    const entry = enqueueMoodEntry({ userId, mood });
+    let entry;
+    try {
+      entry = enqueueMoodEntry({ userId, mood });
+    } catch {
+      setSaveError("Não foi possível guardar neste aparelho.");
+      setSaving(false);
+      return;
+    }
+    setSaveError("");
     setLast(entry);
     setPending(true);
     await syncPendingMoodEntries(userId);
@@ -71,6 +80,11 @@ export function MoodCheckIn({ userId }: { userId: string }) {
           </span>
         )}
       </div>
+      {saveError && (
+        <p className="mt-2 text-xs text-destructive" role="alert">
+          {saveError}
+        </p>
+      )}
       <div className="mt-4 grid grid-cols-5 gap-2">
         {MOODS.map((m) => (
           <button

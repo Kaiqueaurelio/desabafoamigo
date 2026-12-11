@@ -3,25 +3,24 @@
  * Nunca cacheia API, autenticação, admin ou páginas privadas.
  */
 
-const PUBLIC_HTML_CACHE = "public-html-v5";
-const ASSET_CACHE = "app-assets-v5";
+const PUBLIC_HTML_CACHE = "public-html-v6";
+const ASSET_CACHE = "app-assets-v6";
 const PUBLIC_PAGES = new Set([
   "/",
   "/sobre",
   "/seja-voluntario",
   "/privacidade",
-  "/termos",
-  "/relaxar",
+  "/impacto",
   "/offline",
 ]);
 const STATIC_ASSET = /\.(?:js|css|woff2?|png|svg|webp|ico|jpg|jpeg)$/;
 
 self.addEventListener("install", (event) => {
-  self.skipWaiting();
+  // No skipWaiting: PwaUpdatePrompt asks the person first, so unsaved text is not lost.
   event.waitUntil(
-    caches
-      .open(ASSET_CACHE)
-      .then((cache) =>
+    Promise.all([
+      caches.open(PUBLIC_HTML_CACHE).then((cache) => cache.add("/offline")).catch(() => undefined),
+      caches.open(ASSET_CACHE).then((cache) =>
         cache.addAll([
           "/manifest.webmanifest",
           "/favicon.png",
@@ -31,6 +30,7 @@ self.addEventListener("install", (event) => {
           "/icon-512.png",
         ]),
       ),
+    ]),
   );
 });
 
@@ -66,22 +66,25 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname === "/sw.js" || url.pathname === "/push-sw.js") return;
 
   if (request.mode === "navigate") {
-    if (!PUBLIC_PAGES.has(url.pathname)) return;
     event.respondWith(
       (async () => {
         const cache = await caches.open(PUBLIC_HTML_CACHE);
         try {
           const response = await fetch(request, { cache: "no-store" });
-          if (response.ok) await cache.put(url.pathname, response.clone());
+          const type = response.headers.get("content-type") || "";
+          if (PUBLIC_PAGES.has(url.pathname) && response.ok && !response.redirected &&
+              new URL(response.url).pathname === url.pathname && type.includes("text/html")) {
+            await cache.put(url.pathname, response.clone());
+          }
           return response;
         } catch {
           return (
-            (await cache.match(url.pathname)) ||
+            (PUBLIC_PAGES.has(url.pathname) ? await cache.match(url.pathname) : undefined) ||
             (await cache.match("/offline")) ||
-            new Response("Você está sem conexão.", {
-              status: 503,
-              headers: { "Content-Type": "text/plain; charset=utf-8" },
-            })
+            new Response(
+              "<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><title>Sem conexão</title><main><h1>Você está sem conexão</h1><p>Emergência: <a href=\"tel:188\">CVV 188</a> · <a href=\"tel:192\">SAMU 192</a> · <a href=\"tel:190\">Polícia 190</a> · <a href=\"tel:193\">Bombeiros 193</a></p></main></html>",
+              { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } },
+            )
           );
         }
       })(),

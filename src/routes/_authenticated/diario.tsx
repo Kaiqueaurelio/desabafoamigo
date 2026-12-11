@@ -72,8 +72,9 @@ function Diario() {
 
   useEffect(() => {
     (async () => {
-      const { data: u, error: userError } = await supabase.auth.getUser();
-      if (userError || !u.user) {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const u = { user: sessionData.session?.user ?? null };
+      if (!u.user) {
         setLoadError(
           "Não foi possível identificar sua sessão. Entre novamente para ver seu diário.",
         );
@@ -91,7 +92,14 @@ function Diario() {
     setError("");
     setNotice("");
     const savedMood = MOODS.find((option) => option.value === mood)?.label ?? "humor";
-    const entry = enqueueMoodEntry({ userId: me, mood, note });
+    let entry;
+    try {
+      entry = enqueueMoodEntry({ userId: me, mood, note });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Não foi possível guardar.");
+      setSaving(false);
+      return;
+    }
     await syncPendingMoodEntries(me);
     const stillPending = readPendingMoodEntries(me).some((item) => item.id === entry.id);
     setText("");
@@ -120,7 +128,11 @@ function Diario() {
     setError("");
     setNotice("");
     if (entry.pending) {
-      removePendingMoodEntry(me, entry.id);
+      if (!removePendingMoodEntry(me, entry.id)) {
+        setError("Não foi possível apagar neste aparelho agora.");
+        setDeletingId(null);
+        return;
+      }
     } else {
       const { error: deleteError } = await supabase
         .from("mood_entries")
@@ -147,7 +159,8 @@ function Diario() {
         <div>
           <h1 className="text-2xl font-semibold text-foreground">Meu diário</h1>
           <p className="text-sm text-muted-foreground">
-            Escreva sem pressa. Sem internet, fica neste aparelho e sincroniza depois.
+            Escreva sem pressa. Sem internet, fica neste aparelho (texto legível no armazenamento do
+            navegador) e sincroniza depois.
           </p>
         </div>
       </div>

@@ -95,12 +95,16 @@ export async function registerPwa(): Promise<void> {
     // Recarrega uma única vez quando o controle troca numa página que já
     // era controlada pela versão anterior.
     navigator.serviceWorker.addEventListener("controllerchange", () => {
+      // Reload only after the person accepted the update in PwaUpdatePrompt,
+      // and never while a form field holds unsaved text.
       if (!hadController || reloadingForUpdate) return;
-      const guardKey = "desabafo-sw-reloaded-v5-at";
-      const lastReload = Number(sessionStorage.getItem(guardKey) ?? 0);
-      if (Date.now() - lastReload < 60_000) return;
+      if (sessionStorage.getItem("desabafo-sw-update-accepted") !== "1") return;
+      const dirty = Array.from(document.querySelectorAll("textarea,input")).some((el) =>
+        (el as HTMLInputElement).value?.trim(),
+      );
+      if (dirty) return;
       reloadingForUpdate = true;
-      sessionStorage.setItem(guardKey, String(Date.now()));
+      sessionStorage.removeItem("desabafo-sw-update-accepted");
       window.location.reload();
     });
 
@@ -109,15 +113,7 @@ export async function registerPwa(): Promise<void> {
       updateViaCache: "none",
     });
     await registration.update().catch(() => undefined);
-    registration.waiting?.postMessage({ type: "SKIP_WAITING" });
-    registration.addEventListener("updatefound", () => {
-      const installing = registration.installing;
-      installing?.addEventListener("statechange", () => {
-        if (installing.state === "installed" && navigator.serviceWorker.controller) {
-          installing.postMessage({ type: "SKIP_WAITING" });
-        }
-      });
-    });
+    // Waiting worker is surfaced by PwaUpdatePrompt; do not force activation.
 
     let lastUpdateCheck = Date.now();
     document.addEventListener("visibilitychange", () => {

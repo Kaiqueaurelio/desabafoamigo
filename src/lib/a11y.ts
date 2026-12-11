@@ -22,7 +22,13 @@ export function loadA11yPrefs(): A11yPrefs {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return DEFAULTS;
-    return { ...DEFAULTS, ...(JSON.parse(raw) as Partial<A11yPrefs>) };
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      highContrast: parsed.highContrast === true,
+      dyslexia: parsed.dyslexia === true,
+      largeText: parsed.largeText === true,
+      reduceMotion: parsed.reduceMotion === true,
+    };
   } catch {
     return DEFAULTS;
   }
@@ -30,8 +36,12 @@ export function loadA11yPrefs(): A11yPrefs {
 
 export function saveA11yPrefs(prefs: A11yPrefs) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(KEY, JSON.stringify(prefs));
   applyA11yPrefs(prefs);
+  try {
+    localStorage.setItem(KEY, JSON.stringify(prefs));
+  } catch {
+    /* applied for this session */
+  }
 }
 
 export function applyA11yPrefs(prefs: A11yPrefs) {

@@ -122,14 +122,8 @@ function RespirarPage() {
 
   const technique = useMemo(() => TECHNIQUES.find((t) => t.id === techId)!, [techId]);
   const totalSeconds = minutes * 60;
-  const phase = technique.phases[phaseIdx];
+  const phase = technique.phases[phaseIdx % technique.phases.length];
   const reduce = prefersReducedMotion();
-
-  useEffect(() => {
-    if (!running) return;
-    setRemaining(technique.phases[0].seconds);
-    setPhaseIdx(0);
-  }, [running, technique]);
 
   useEffect(() => {
     if (!running || done) return;
@@ -178,8 +172,8 @@ function RespirarPage() {
   }
 
   const progress = Math.min(100, (elapsed / totalSeconds) * 100);
-  const mm = String(Math.floor((totalSeconds - elapsed) / 60)).padStart(2, "0");
-  const ss = String((totalSeconds - elapsed) % 60).padStart(2, "0");
+  const mm = String(Math.floor(Math.max(0, totalSeconds - elapsed) / 60)).padStart(2, "0");
+  const ss = String(Math.max(0, totalSeconds - elapsed) % 60).padStart(2, "0");
 
   // Escala alvo do círculo por fase
   const targetScale =
@@ -230,8 +224,11 @@ function RespirarPage() {
           </p>
         </motion.header>
 
+        <div className="mx-auto mb-6 w-full max-w-md">
+          <AmbientSounds />
+        </div>
         <AnimatePresence mode="wait">
-          {!running && !done && (
+          {!running && elapsed === 0 && !done && (
             <motion.div
               key="setup"
               className="space-y-6"
@@ -250,7 +247,11 @@ function RespirarPage() {
                     return (
                       <motion.button
                         key={t.id}
-                        onClick={() => setTechId(t.id)}
+                        onClick={() => {
+                          setTechId(t.id);
+                          setPhaseIdx(0);
+                          setElapsed(0);
+                        }}
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: idx * 0.05, duration: 0.3 }}
@@ -281,7 +282,10 @@ function RespirarPage() {
                     return (
                       <motion.button
                         key={d.min}
-                        onClick={() => setMinutes(d.min)}
+                        onClick={() => {
+                          setMinutes(d.min);
+                          setElapsed(0);
+                        }}
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.15 + idx * 0.05, duration: 0.3 }}
@@ -296,7 +300,6 @@ function RespirarPage() {
                   })}
                 </div>
               </section>
-              <AmbientSounds />
 
               <motion.button
                 onClick={start}
@@ -369,6 +372,9 @@ function RespirarPage() {
                     transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                   />
                   <div className="relative text-center">
+                    <div className="mx-auto mb-6 w-full max-w-md">
+                      <AmbientSounds />
+                    </div>
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={`${phaseIdx}-${remaining}`}
@@ -388,6 +394,9 @@ function RespirarPage() {
                 </motion.div>
               </div>
 
+              <div className="mx-auto mb-6 w-full max-w-md">
+                <AmbientSounds />
+              </div>
               <AnimatePresence mode="wait">
                 <motion.p
                   key={phase.key + phaseIdx}
@@ -395,6 +404,7 @@ function RespirarPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.4 }}
+                  aria-live="polite"
                   className="mt-10 text-xl font-semibold text-foreground"
                 >
                   {phase.label}
@@ -422,9 +432,7 @@ function RespirarPage() {
                   <RotateCcw className="size-4" /> Recomeçar
                 </motion.button>
               </div>
-              <div className="mt-8 w-full max-w-md">
-                <AmbientSounds />
-              </div>
+              <div className="mt-8 w-full max-w-md"></div>
             </motion.div>
           )}
 

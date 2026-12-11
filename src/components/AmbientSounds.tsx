@@ -172,9 +172,13 @@ export function AmbientSounds() {
   }
 
   async function handleChange(key: AmbientKey, value: number) {
-    await ensureCtx();
     setVolumes((v) => ({ ...v, [key]: value }));
-    applyGain(key, value, mutedRef.current);
+    try {
+      await ensureCtx();
+      applyGain(key, value, mutedRef.current);
+    } catch {
+      setAnnouncement("Sons ambientais indisponíveis neste navegador.");
+    }
   }
 
   const toggleMute = useCallback(() => {

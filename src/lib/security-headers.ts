@@ -18,14 +18,14 @@ export function buildContentSecurityPolicy(nonce: string): string {
     "form-action 'self'",
     `script-src 'self' 'nonce-${nonce}'`,
     "script-src-attr 'none'",
-    "style-src 'self' https://fonts.googleapis.com https://fonts.cdnfonts.com",
+    "style-src 'self'",
     // React/framer-motion set presentation through style attributes. Keeping
     // this exception scoped to attributes lets style elements stay nonce/hash-free
     // and prevents injected <style> blocks from applying.
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
-    "font-src 'self' data: https://fonts.gstatic.com https://fonts.cdnfonts.com",
+    "font-src 'self' data:",
     "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.lovable.app https://*.lovable.dev",
     "worker-src 'self' blob:",
     "manifest-src 'self'",

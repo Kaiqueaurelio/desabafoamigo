@@ -142,13 +142,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-      },
-      { rel: "stylesheet", href: "https://fonts.cdnfonts.com/css/opendyslexic" },
     ],
     scripts: [{ type: "application/ld+json", children: ORG_JSONLD }],
   }),
@@ -159,7 +152,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  const themeInit = `try{var t=localStorage.getItem('desabafo:theme');var d=t==='dark'||((!t||t==='auto')&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}`;
+  const themeInit = `try{var a=JSON.parse(localStorage.getItem('desabafo:a11y')||'{}');var c=document.documentElement.classList;if(a.highContrast)c.add('a11y-hc');if(a.dyslexia)c.add('a11y-dyslexia');if(a.largeText)c.add('a11y-large');if(a.reduceMotion)c.add('a11y-reduce-motion');var t=localStorage.getItem('desabafo:theme');var d=t==='dark'||((!t||t==='auto')&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}`;
   return (
     <html lang="pt-BR">
       <head>

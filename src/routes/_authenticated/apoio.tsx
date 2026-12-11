@@ -101,14 +101,31 @@ function Apoio() {
   const [images, setImages] = useState<ImgRow[]>([]);
   const [imgUrls, setImgUrls] = useState<Record<string, string>>({});
   const [loaded, setLoaded] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     (async () => {
       const [a, p, i] = await Promise.all([
-        supabase.from("library_audios").select("id,title,category,audio_url,cover_url").limit(6),
-        supabase.from("library_phrases").select("id,text,author,category").limit(8),
-        supabase.from("library_images").select("id,title,caption,image_url").limit(6),
+        supabase
+          .from("library_audios")
+          .select("id,title,category,audio_url,cover_url")
+          .eq("published", true)
+          .limit(6),
+        supabase
+          .from("library_phrases")
+          .select("id,text,author,category")
+          .eq("published", true)
+          .limit(8),
+        supabase
+          .from("library_images")
+          .select("id,title,caption,image_url")
+          .eq("published", true)
+          .limit(6),
       ]);
+      if (a.error || p.error || i.error)
+        setLoadError("Não foi possível carregar parte da biblioteca agora.");
+      else setLoadError("");
       setAudios((a.data ?? []) as Audio[]);
       setPhrases((p.data ?? []) as Phrase[]);
       setImages((i.data ?? []) as ImgRow[]);
@@ -122,10 +139,10 @@ function Apoio() {
       setImgUrls(urls);
       setLoaded(true);
     })();
-  }, []);
+  }, [reloadKey]);
 
   const visibleBlocks = BLOCKS.filter((block) => {
-    if (!loaded) return true;
+    if (!loaded || loadError) return true;
     if (block.id === "audios") return audios.length > 0;
     if (block.id === "frases") return phrases.length > 0;
     if (block.id === "imagens") return images.length > 0;
@@ -150,6 +167,20 @@ function Apoio() {
           </div>
         </header>
 
+        {loadError && (
+          <div
+            className="mt-4 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm"
+            role="alert"
+          >
+            <p>{loadError}</p>
+            <button
+              className="mt-2 font-semibold text-primary underline"
+              onClick={() => setReloadKey((k) => k + 1)}
+            >
+              Tentar novamente
+            </button>
+          </div>
+        )}
         <Tabs
           value={tab}
           onValueChange={setTab}

@@ -3,6 +3,7 @@ import {
   enqueueMoodEntry,
   readPendingMoodEntries,
   removePendingMoodEntry,
+  readQuarantinedMoodEntries,
 } from "@/lib/offlineMoodQueue";
 
 describe("fila offline do diário", () => {
@@ -23,6 +24,29 @@ describe("fila offline do diário", () => {
     removePendingMoodEntry("user-1", first.id);
 
     expect(readPendingMoodEntries("user-1")).toEqual([second]);
+  });
+
+  it("não confirma sucesso se o armazenamento falhar", () => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => {
+      throw new Error("quota");
+    };
+    try {
+      expect(() => enqueueMoodEntry({ userId: "user-1", mood: 3, note: "texto" })).toThrow();
+    } finally {
+      Storage.prototype.setItem = original;
+    }
+  });
+
+  it("coloca inválidos em quarentena sem descartar", () => {
+    localStorage.setItem(
+      "desabafo:offline-mood-queue:user-1",
+      JSON.stringify([
+        { id: "x", user_id: "user-1", mood: 2.5, note: null, created_at: new Date().toISOString() },
+      ]),
+    );
+    expect(readPendingMoodEntries("user-1")).toEqual([]);
+    expect(readQuarantinedMoodEntries("user-1")).toHaveLength(1);
   });
 
   it("ignora dados locais inválidos", () => {

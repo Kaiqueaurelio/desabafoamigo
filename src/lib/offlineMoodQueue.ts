@@ -15,43 +15,82 @@ function storageKey(userId: string) {
   return `${STORAGE_PREFIX}${userId}`;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function isPendingMoodEntry(value: unknown, userId: string): value is PendingMoodEntry {
   if (!value || typeof value !== "object") return false;
   const entry = value as Partial<PendingMoodEntry>;
+  const created = typeof entry.created_at === "string" ? Date.parse(entry.created_at) : NaN;
   return (
     typeof entry.id === "string" &&
+    UUID_RE.test(entry.id) &&
     entry.user_id === userId &&
     typeof entry.mood === "number" &&
+    Number.isInteger(entry.mood) &&
     entry.mood >= 1 &&
     entry.mood <= 5 &&
-    (entry.note === null || typeof entry.note === "string") &&
-    typeof entry.created_at === "string" &&
-    !Number.isNaN(Date.parse(entry.created_at))
+    (entry.note === null || (typeof entry.note === "string" && entry.note.length <= 2000)) &&
+    !Number.isNaN(created) &&
+    created <= Date.now() + 86400000 &&
+    created > Date.now() - 366 * 86400000
   );
 }
-
-export function readPendingMoodEntries(userId: string): PendingMoodEntry[] {
-  if (typeof window === "undefined" || !userId) return [];
+function quarantineKey(userId: string) {
+  return `${STORAGE_PREFIX}quarantine:${userId}`;
+}
+export function readQuarantinedMoodEntries(userId: string): unknown[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(storageKey(userId)) ?? "[]");
-    if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((entry) => isPendingMoodEntry(entry, userId))
-      .sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const v: unknown = JSON.parse(localStorage.getItem(quarantineKey(userId)) ?? "[]");
+    return Array.isArray(v) ? v : [];
   } catch {
     return [];
   }
 }
+function quarantine(userId: string, items: unknown[]) {
+  if (!items.length) return;
+  try {
+    const current = readQuarantinedMoodEntries(userId);
+    localStorage.setItem(quarantineKey(userId), JSON.stringify([...current, ...items].slice(-50)));
+  } catch {
+    /* best effort; original queue write below still reports failure */
+  }
+}
 
-function writePendingMoodEntries(userId: string, entries: PendingMoodEntry[]) {
-  if (typeof window === "undefined") return;
+export function readPendingMoodEntries(userId: string): PendingMoodEntry[] {
+  if (typeof window === "undefined" || !userId) return [];
+  const raw = localStorage.getItem(storageKey(userId));
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      quarantine(userId, [raw]);
+      return [];
+    }
+    const valid: PendingMoodEntry[] = [];
+    const invalid: unknown[] = [];
+    const seen = new Set<string>();
+    for (const entry of parsed) {
+      if (isPendingMoodEntry(entry, userId) && !seen.has(entry.id)) {
+        seen.add(entry.id);
+        valid.push(entry);
+      } else invalid.push(entry);
+    }
+    if (invalid.length) quarantine(userId, invalid);
+    return valid.sort((a, b) => a.created_at.localeCompare(b.created_at));
+  } catch {
+    quarantine(userId, [raw]);
+    return [];
+  }
+}
+
+function writePendingMoodEntries(userId: string, entries: PendingMoodEntry[]): boolean {
+  if (typeof window === "undefined") return false;
   try {
     if (entries.length === 0) localStorage.removeItem(storageKey(userId));
     else localStorage.setItem(storageKey(userId), JSON.stringify(entries));
     window.dispatchEvent(new CustomEvent(OFFLINE_MOOD_QUEUE_EVENT, { detail: { userId } }));
+    return true;
   } catch {
-    // A fila é uma proteção extra; se o armazenamento estiver indisponível,
-    // o fluxo online continua funcionando normalmente.
+    return false;
   }
 }
 
@@ -68,12 +107,19 @@ export function enqueueMoodEntry(input: {
     created_at: new Date().toISOString(),
   };
   const entries = readPendingMoodEntries(input.userId);
-  writePendingMoodEntries(input.userId, [...entries, entry]);
+  if (
+    !writePendingMoodEntries(input.userId, [...entries, entry]) ||
+    !readPendingMoodEntries(input.userId).some((e) => e.id === entry.id)
+  ) {
+    throw new Error(
+      "Não foi possível guardar neste aparelho. Seu texto foi mantido; tente novamente online.",
+    );
+  }
   return entry;
 }
 
-export function removePendingMoodEntry(userId: string, entryId: string) {
-  writePendingMoodEntries(
+export function removePendingMoodEntry(userId: string, entryId: string): boolean {
+  return writePendingMoodEntries(
     userId,
     readPendingMoodEntries(userId).filter((entry) => entry.id !== entryId),
   );
@@ -98,18 +144,24 @@ export async function syncPendingMoodEntries(userId?: string): Promise<number> {
 
     const pending = readPendingMoodEntries(sessionUserId);
     if (pending.length === 0) return 0;
-
-    const { error } = await supabase
-      .from("mood_entries")
-      .upsert(pending, { onConflict: "id", ignoreDuplicates: true });
-    if (error) return 0;
-
-    const syncedIds = new Set(pending.map((entry) => entry.id));
-    writePendingMoodEntries(
-      sessionUserId,
-      readPendingMoodEntries(sessionUserId).filter((entry) => !syncedIds.has(entry.id)),
-    );
-    return pending.length;
+    // Per-item sync: one invalid entry cannot block the rest.
+    const done = new Set<string>();
+    for (const entry of pending) {
+      const { error } = await supabase
+        .from("mood_entries")
+        .upsert(entry, { onConflict: "id", ignoreDuplicates: true });
+      if (!error) done.add(entry.id);
+      else if (/^(22|23)/.test(error.code ?? "")) {
+        quarantine(sessionUserId, [entry]);
+        done.add(entry.id);
+      }
+    }
+    if (done.size)
+      writePendingMoodEntries(
+        sessionUserId,
+        readPendingMoodEntries(sessionUserId).filter((e) => !done.has(e.id)),
+      );
+    return done.size;
   })().finally(() => {
     syncInFlight = null;
   });

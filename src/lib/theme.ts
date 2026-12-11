@@ -3,7 +3,12 @@ const KEY = "desabafo:theme";
 
 export function loadTheme(): Theme {
   if (typeof window === "undefined") return "auto";
-  const v = localStorage.getItem(KEY);
+  let v: string | null = null;
+  try {
+    v = localStorage.getItem(KEY);
+  } catch {
+    /* ignore */
+  }
   return v === "light" || v === "dark" ? v : "auto";
 }
 
@@ -18,8 +23,12 @@ export function applyTheme(theme: Theme) {
 
 export function saveTheme(theme: Theme) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(KEY, theme);
   applyTheme(theme);
+  try {
+    localStorage.setItem(KEY, theme);
+  } catch {
+    /* applied for this session */
+  }
 }
 
 /** Escuta mudanças no sistema quando o modo é 'auto'. */
