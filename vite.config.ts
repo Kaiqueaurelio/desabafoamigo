@@ -4,7 +4,6 @@ import { cloudflare } from "@cloudflare/vite-plugin";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import tsconfigPaths from "vite-tsconfig-paths";
-import { VitePWA } from "vite-plugin-pwa";
 import { nitro } from "nitro/vite";
 import { liveVoiceDev } from "./live-vite-plugin.ts";
 
@@ -57,60 +56,5 @@ export default defineConfig(({ command }) => ({
     react(),
     tailwindcss(),
     tsconfigPaths(),
-    VitePWA({
-      registerType: "prompt",
-      injectRegister: null,
-      filename: "sw.js",
-      // Na Vercel, os arquivos públicos ficam em .vercel/output/static;
-      // sem isso, o service worker era gerado em dist/ e não era servido.
-      ...(isVercel ? { outDir: ".vercel/output/static" } : {}),
-      devOptions: { enabled: false },
-      includeAssets: [
-        "favicon.png",
-        "favicon-32.png",
-        "apple-touch-icon.png",
-        "icon-192.png",
-        "icon-512.png",
-        "icon-maskable-192.png",
-        "icon-maskable-512.png",
-      ],
-      manifest: false,
-      workbox: {
-        ...(isVercel ? { globDirectory: ".vercel/output/static" } : {}),
-        navigateFallback: "/",
-        navigateFallbackDenylist: [/^\/api\//, /^\/_serverFn\//, /^\/~oauth/],
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff,woff2}"],
-        cleanupOutdatedCaches: true,
-        runtimeCaching: [
-          {
-            urlPattern: ({ request }) => request.mode === "navigate",
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "app-html",
-              networkTimeoutSeconds: 4,
-              expiration: { maxEntries: 32, maxAgeSeconds: 86400 },
-            },
-          },
-          {
-            urlPattern: ({ url, sameOrigin }) =>
-              sameOrigin && /\.(?:js|css|woff2?)$/.test(url.pathname),
-            handler: "CacheFirst",
-            options: {
-              cacheName: "app-assets",
-              expiration: { maxEntries: 120, maxAgeSeconds: 2592000 },
-            },
-          },
-          {
-            urlPattern: ({ url, sameOrigin }) =>
-              sameOrigin && /\.(?:png|svg|webp|ico|jpg|jpeg)$/.test(url.pathname),
-            handler: "CacheFirst",
-            options: {
-              cacheName: "app-images",
-              expiration: { maxEntries: 120, maxAgeSeconds: 2592000 },
-            },
-          },
-        ],
-      },
-    }),
   ],
 }));

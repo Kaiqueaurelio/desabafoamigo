@@ -21,8 +21,8 @@ function OfflinePage() {
         </div>
         <h1 className="text-2xl font-bold text-foreground">Você está sem conexão</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Assim que a internet voltar, você pode continuar sua conversa. Enquanto isso, respire
-          fundo — três vezes, devagar.
+          Conversas precisam de internet. O diário guarda registros neste aparelho e sincroniza
+          quando a conexão voltar.
         </p>
         <button onClick={() => location.reload()} className="btn-primary mt-6">
           Tentar novamente

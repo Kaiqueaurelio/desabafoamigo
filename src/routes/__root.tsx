@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { SkipLink } from "@/components/SkipLink";
 import { PwaUpdatePrompt } from "@/components/PwaUpdatePrompt";
+import { OfflineSyncStatus } from "@/components/OfflineSyncStatus";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -236,6 +237,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <PwaUpdatePrompt />
+      <OfflineSyncStatus />
       <Outlet />
     </QueryClientProvider>
   );

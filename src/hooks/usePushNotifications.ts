@@ -6,7 +6,7 @@ import {
   sendTestPush,
 } from "@/lib/push.functions";
 
-const SW_URL = "/push-sw.js";
+const SW_URL = "/sw.js";
 
 function urlBase64ToUint8Array(base64: string) {
   const padding = "=".repeat((4 - (base64.length % 4)) % 4);

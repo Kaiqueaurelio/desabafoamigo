@@ -66,7 +66,7 @@ function useSwStatus() {
     const supported =
       "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     if (!supported) return setState({ supported: false, registered: false, subscribed: false });
-    const reg = await navigator.serviceWorker.getRegistration("/push-sw.js");
+    const reg = await navigator.serviceWorker.getRegistration("/sw.js");
     const sub = reg ? await reg.pushManager.getSubscription() : null;
     setState({
       supported,

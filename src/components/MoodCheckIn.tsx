@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Check } from "lucide-react";
+import {
+  enqueueMoodEntry,
+  readPendingMoodEntries,
+  syncPendingMoodEntries,
+} from "@/lib/offlineMoodQueue";
 
 const MOODS = [
   { v: 1, emoji: "😢", label: "Muito mal" },
@@ -14,6 +19,7 @@ export function MoodCheckIn({ userId }: { userId: string }) {
   const [last, setLast] = useState<{ mood: number; created_at: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
+  const [pending, setPending] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -27,23 +33,26 @@ export function MoodCheckIn({ userId }: { userId: string }) {
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
-      if (data) setLast(data);
+      const pendingEntries = readPendingMoodEntries(userId);
+      const latestPending = pendingEntries[pendingEntries.length - 1];
+      if (latestPending) {
+        setLast(latestPending);
+        setPending(true);
+      } else if (data) setLast(data);
     })();
   }, [userId]);
 
   async function pick(mood: number) {
     if (saving) return;
     setSaving(true);
-    const { data } = await supabase
-      .from("mood_entries")
-      .insert({ user_id: userId, mood })
-      .select("mood, created_at")
-      .single();
-    if (data) {
-      setLast(data);
-      setJustSaved(true);
-      setTimeout(() => setJustSaved(false), 2000);
-    }
+    const entry = enqueueMoodEntry({ userId, mood });
+    setLast(entry);
+    setPending(true);
+    await syncPendingMoodEntries(userId);
+    const stillPending = readPendingMoodEntries(userId).some((item) => item.id === entry.id);
+    setPending(stillPending);
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 2000);
     setSaving(false);
   }
 
@@ -56,7 +65,7 @@ export function MoodCheckIn({ userId }: { userId: string }) {
         </div>
         {justSaved && (
           <span className="inline-flex items-center gap-1 text-xs text-primary">
-            <Check className="size-3.5" /> Registrado
+            <Check className="size-3.5" /> {pending ? "Guardado no aparelho" : "Registrado"}
           </span>
         )}
       </div>

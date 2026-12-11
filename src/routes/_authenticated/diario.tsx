@@ -3,12 +3,24 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { NotebookPen, Trash2, Sparkles } from "lucide-react";
 import { todaysPrompt } from "@/lib/journalPrompts";
+import {
+  enqueueMoodEntry,
+  readPendingMoodEntries,
+  removePendingMoodEntry,
+  syncPendingMoodEntries,
+} from "@/lib/offlineMoodQueue";
 
 export const Route = createFileRoute("/_authenticated/diario")({
   component: Diario,
 });
 
-type Entry = { id: string; mood: number; note: string | null; created_at: string };
+type Entry = {
+  id: string;
+  mood: number;
+  note: string | null;
+  created_at: string;
+  pending?: boolean;
+};
 const EMOJIS = ["", "😢", "😕", "😐", "🙂", "😊"];
 const MOODS = [
   { value: 1, emoji: "😢", label: "Muito mal" },
@@ -28,13 +40,20 @@ function Diario() {
   const prompt = useMemo(() => todaysPrompt(), []);
 
   async function load(userId: string) {
+    const pending = readPendingMoodEntries(userId).map((entry) => ({ ...entry, pending: true }));
     const { data } = await supabase
       .from("mood_entries")
       .select("*")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(60);
-    setEntries((data ?? []) as Entry[]);
+    const synced = (data ?? []) as Entry[];
+    const syncedIds = new Set(synced.map((entry) => entry.id));
+    setEntries(
+      [...pending.filter((entry) => !syncedIds.has(entry.id)), ...synced].sort((a, b) =>
+        b.created_at.localeCompare(a.created_at),
+      ),
+    );
   }
 
   useEffect(() => {
@@ -42,6 +61,7 @@ function Diario() {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
       setMe(u.user.id);
+      await syncPendingMoodEntries(u.user.id);
       await load(u.user.id);
     })();
   }, []);
@@ -51,24 +71,29 @@ function Diario() {
     if (!me || saving) return;
     setSaving(true);
     setError("");
-    const { error: insertError } = await supabase
-      .from("mood_entries")
-      .insert({ user_id: me, mood, note: text.trim() || null });
-    if (insertError) {
-      setError("Não foi possível guardar agora. Tente novamente.");
-      setSaving(false);
-      return;
-    }
+    enqueueMoodEntry({ userId: me, mood, note: text });
+    await syncPendingMoodEntries(me);
     setText("");
     setMood(3);
     await load(me);
     setSaving(false);
   }
 
-  async function remove(id: string) {
+  async function remove(entry: Entry) {
     if (!confirm("Apagar este registro?")) return;
-    await supabase.from("mood_entries").delete().eq("id", id);
-    setEntries((prev) => prev.filter((e) => e.id !== id));
+    if (entry.pending) {
+      removePendingMoodEntry(me, entry.id);
+    } else {
+      const { error: deleteError } = await supabase
+        .from("mood_entries")
+        .delete()
+        .eq("id", entry.id);
+      if (deleteError) {
+        setError("Não foi possível apagar agora. Tente novamente quando estiver online.");
+        return;
+      }
+    }
+    setEntries((prev) => prev.filter((e) => e.id !== entry.id));
   }
 
   return (
@@ -80,7 +105,7 @@ function Diario() {
         <div>
           <h1 className="text-2xl font-bold text-primary">Diário emocional</h1>
           <p className="text-sm text-muted-foreground">
-            Um espaço seu, privado. Ninguém mais vê o que você escreve aqui.
+            Um espaço seu. Sem internet, o registro fica neste aparelho e sincroniza depois.
           </p>
         </div>
       </div>
@@ -169,9 +194,14 @@ function Diario() {
                   {e.note && (
                     <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{e.note}</p>
                   )}
+                  {e.pending && (
+                    <p className="mt-2 text-xs font-medium text-primary">
+                      Guardado neste aparelho · aguardando sincronização
+                    </p>
+                  )}
                 </div>
                 <button
-                  onClick={() => remove(e.id)}
+                  onClick={() => remove(e)}
                   aria-label="Apagar"
                   className="self-start rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-destructive"
                 >

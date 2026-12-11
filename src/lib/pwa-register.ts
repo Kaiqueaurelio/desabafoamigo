@@ -48,7 +48,7 @@ async function purgeAppCaches(): Promise<void> {
     const keys = await caches.keys();
     await Promise.all(
       keys
-        .filter((k) => /^(workbox|app-html|app-assets|app-images)/.test(k))
+        .filter((k) => /^(workbox|app-html|public-html|app-assets|app-images)/.test(k))
         .map((k) => caches.delete(k)),
     );
   } catch {
