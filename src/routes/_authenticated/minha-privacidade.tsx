@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ShieldCheck, Trash2, Lock, Bot, Clock } from "lucide-react";
+import { ShieldCheck, Trash2, Lock, Clock } from "lucide-react";
+import { ellaAvatarUrl } from "@/assets/ella-avatar";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -86,14 +87,18 @@ function Page() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <Bot className="h-5 w-5" />
+            <img
+              src={ellaAvatarUrl}
+              alt="Ella Ribeiro"
+              className="h-8 w-8 rounded-full object-cover"
+            />
             Conversa com a IA
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <Row
             label="Consinto que minhas mensagens sejam processadas por IA"
-            hint="As mensagens e anexos são enviados ao NVIDIA NIM e, como reserva, ao gateway de IA da Lovable, apenas para gerar a resposta; áudios podem ser transcritos por esse gateway (modelo OpenAI). Não usamos seu nome nem e-mail no pedido."
+            hint="As mensagens e anexos são processados apenas para gerar a resposta; áudios podem ser transcritos para texto. Não usamos seu nome nem e-mail no pedido."
           >
             <Switch
               checked={p.aiConsent}
@@ -180,10 +185,9 @@ function Page() {
             abordagens.
           </p>
           <p>
-            • Mensagens e anexos enviados à IA são processados pelo NVIDIA NIM e, como reserva, pelo
-            gateway de IA da Lovable; áudios podem ser transcritos por esse gateway (modelo OpenAI)
-            e a leitura em voz alta usa a voz do navegador. Evite incluir senhas, documentos,
-            endereços ou dados que identifiquem você ou outras pessoas.
+            • Mensagens e anexos enviados à IA são processados para gerar as respostas; áudios podem
+            ser transcritos para texto e a leitura em voz alta usa a voz do navegador. Evite incluir
+            senhas, documentos, endereços ou dados que identifiquem você ou outras pessoas.
           </p>
           <p>
             • O histórico completo da IA, quando ativado, fica no armazenamento local deste

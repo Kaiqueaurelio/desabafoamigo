@@ -40,3 +40,8 @@ ativos de terceiros.
 | Finch            | Humor e autocuidado leves, sem gamificação em contexto de crise.                          |
 | Headspace e Calm | Biblioteca por necessidade, respiro visual e poucas escolhas por tela.                    |
 | Day One          | Diário como caderno pessoal, com escrita sem distração.                                   |
+
+
+## Paleta do logo (11/12/2026)
+
+Cores extraídas de `src/assets/logo.png`: roxo profundo `#403060`, lavanda `#b0a0d0`/`#c0a0d0` e rosa `#e08090`/`#f0b0b0`. Os tokens em `src/styles.css` usam roxo como primária, lavanda em superfícies suaves e rosa como destaque, nos temas claro e escuro, mesclados com o layout antigo e sem o laranja do modo noite quente.

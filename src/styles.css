@@ -6,7 +6,8 @@
 
 /*
  * Desabafo Amigo — sistema de design.
- * Paleta calma: azul escuro, azul claro, branco, verde suave de destaque.
+ * Paleta do logo (src/assets/logo.png): roxo profundo #403060, lavanda
+ * #b0a0d0/#c0a0d0 e rosa #e08090/#f0b0b0, mesclada com o design antigo.
  * Cores em oklch.
  */
 
@@ -41,6 +42,7 @@
   --color-brand-sky: var(--brand-sky);
   --color-brand-soft: var(--brand-soft);
   --color-brand-green: var(--brand-green);
+  --color-brand-rose: var(--brand-rose);
 
   --color-chat-user: var(--chat-user);
   --color-chat-user-foreground: var(--chat-user-foreground);
@@ -56,63 +58,64 @@
   --radius: 0.625rem;
 
   /* Brand */
-  --brand-deep: oklch(0.28 0.07 250);
-  --brand-sky: oklch(0.62 0.1 245);
-  --brand-soft: oklch(0.955 0.018 235);
-  --brand-green: oklch(0.58 0.11 150);
+  --brand-deep: oklch(0.32 0.09 292); /* roxo profundo do logo */
+  --brand-sky: oklch(0.68 0.09 300); /* lavanda do logo */
+  --brand-soft: oklch(0.955 0.025 305);
+  --brand-green: oklch(0.55 0.13 12); /* rosa do logo (nome legado) */
+  --brand-rose: oklch(0.55 0.13 12);
 
   /* Semantic */
-  --background: oklch(0.982 0.008 92);
-  --foreground: oklch(0.22 0.05 250);
+  --background: oklch(0.982 0.012 320);
+  --foreground: oklch(0.24 0.06 292);
   --card: oklch(0.995 0.004 92);
-  --card-foreground: oklch(0.22 0.05 250);
+  --card-foreground: oklch(0.24 0.06 292);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.05 250);
-  --primary: oklch(0.28 0.07 250);
-  --primary-foreground: oklch(0.99 0.005 240);
-  --secondary: oklch(0.955 0.014 235);
-  --secondary-foreground: oklch(0.28 0.07 250);
-  --muted: oklch(0.955 0.01 235);
-  --muted-foreground: oklch(0.36 0.035 250);
-  --accent: oklch(0.62 0.1 245);
-  --accent-foreground: oklch(0.99 0.005 240);
+  --popover-foreground: oklch(0.24 0.06 292);
+  --primary: oklch(0.38 0.11 292);
+  --primary-foreground: oklch(0.99 0.008 320);
+  --secondary: oklch(0.95 0.025 305);
+  --secondary-foreground: oklch(0.32 0.09 292);
+  --muted: oklch(0.955 0.018 310);
+  --muted-foreground: oklch(0.38 0.045 292);
+  --accent: oklch(0.55 0.13 12);
+  --accent-foreground: oklch(0.99 0.008 20);
   --destructive: oklch(0.58 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.9 0.012 235);
-  --input: oklch(0.88 0.014 235);
-  --ring: oklch(0.62 0.1 245);
+  --border: oklch(0.9 0.025 305);
+  --input: oklch(0.88 0.03 305);
+  --ring: oklch(0.5 0.13 292);
 
   /* Chat bubbles */
-  --chat-user: oklch(0.28 0.07 250);
-  --chat-user-foreground: oklch(0.99 0.005 240);
-  --chat-peer: oklch(0.96 0.02 245);
-  --chat-peer-foreground: oklch(0.22 0.05 250);
+  --chat-user: oklch(0.38 0.11 292);
+  --chat-user-foreground: oklch(0.99 0.008 320);
+  --chat-peer: oklch(0.955 0.03 315);
+  --chat-peer-foreground: oklch(0.24 0.06 292);
 }
 
 .dark {
-  --background: oklch(0.17 0.03 250);
-  --foreground: oklch(0.97 0.01 240);
-  --card: oklch(0.22 0.04 250);
-  --card-foreground: oklch(0.97 0.01 240);
-  --popover: oklch(0.22 0.04 250);
-  --popover-foreground: oklch(0.97 0.01 240);
-  --primary: oklch(0.72 0.13 245);
-  --primary-foreground: oklch(0.17 0.03 250);
-  --secondary: oklch(0.28 0.04 250);
-  --secondary-foreground: oklch(0.97 0.01 240);
-  --muted: oklch(0.26 0.03 250);
-  --muted-foreground: oklch(0.72 0.02 245);
-  --accent: oklch(0.68 0.14 245);
-  --accent-foreground: oklch(0.17 0.03 250);
+  --background: oklch(0.18 0.045 292);
+  --foreground: oklch(0.97 0.015 310);
+  --card: oklch(0.23 0.055 292);
+  --card-foreground: oklch(0.97 0.015 310);
+  --popover: oklch(0.23 0.055 292);
+  --popover-foreground: oklch(0.97 0.015 310);
+  --primary: oklch(0.78 0.1 300);
+  --primary-foreground: oklch(0.2 0.06 292);
+  --secondary: oklch(0.3 0.06 292);
+  --secondary-foreground: oklch(0.97 0.015 310);
+  --muted: oklch(0.28 0.05 292);
+  --muted-foreground: oklch(0.78 0.035 305);
+  --accent: oklch(0.75 0.11 12);
+  --accent-foreground: oklch(0.22 0.06 12);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.72 0.13 245);
+  --ring: oklch(0.78 0.1 300);
 
-  --brand-soft: oklch(0.28 0.04 250);
-  --chat-user: oklch(0.68 0.14 245);
-  --chat-user-foreground: oklch(0.17 0.03 250);
-  --chat-peer: oklch(0.28 0.04 250);
-  --chat-peer-foreground: oklch(0.97 0.01 240);
+  --brand-soft: oklch(0.3 0.06 292);
+  --chat-user: oklch(0.72 0.11 295);
+  --chat-user-foreground: oklch(0.2 0.06 292);
+  --chat-peer: oklch(0.3 0.06 292);
+  --chat-peer-foreground: oklch(0.97 0.015 310);
 }
 
 @layer base {

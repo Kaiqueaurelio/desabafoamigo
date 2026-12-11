@@ -63,7 +63,7 @@ const GREETING: M = {
 };
 
 // Do not keep showing an outage message that was saved during a previous
-// provider failure after the NVIDIA gateway is healthy again. User messages
+// provider failure after the gateway is healthy again. User messages
 // remain in the conversation so they can simply send a new message.
 function isStaleTechnicalReply(message: M): boolean {
   if (message.role !== "assistant") return false;
@@ -568,14 +568,17 @@ function Page() {
   if (!prefs.aiConsent)
     return (
       <div className="reading-column space-y-4 p-6">
-        <Bot className="h-10 w-10 text-primary" aria-hidden />
+        <img
+          src={ellaAvatarUrl}
+          alt="Ella Ribeiro"
+          className="h-16 w-16 rounded-full object-cover"
+        />
         <h1 className="text-2xl font-semibold text-foreground">Antes de conversar com a Ella</h1>
         <p className="text-muted-foreground">
-          A Ella Ribeiro é uma inteligência artificial. Suas mensagens e anexos são processados pela
-          NVIDIA NIM e, como reserva, pelo gateway de IA da Lovable; áudios podem ser transcritos
-          por esse gateway (modelo de transcrição OpenAI) e a leitura em voz alta usa a voz do seu
-          navegador. Ela não diagnostica, não prescreve e não substitui ajuda profissional ou de
-          emergência.
+          A Ella Ribeiro é uma inteligência artificial. Suas mensagens e anexos são processados para
+          gerar as respostas, e áudios podem ser transcritos para texto. A leitura em voz alta usa a
+          voz do seu navegador. Ela não diagnostica, não prescreve e não substitui ajuda
+          profissional ou de emergência.
         </p>
         <Button asChild>
           <Link to="/minha-privacidade">Revisar e dar consentimento</Link>
