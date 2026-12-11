@@ -6,13 +6,12 @@ import { getServerEnv } from "@/lib/server-env";
 const createSchema = z.object({
   kind: z.enum(["export", "delete"]),
   format: z.enum(["json", "csv"]).optional(),
-  password: z.string().min(1, "Confirme sua senha para prosseguir."),
+  // Visitante (anônimo) não tem senha: a posse da sessão + confirmação
+  // digitada na interface são a prova. Conta permanente exige senha.
+  password: z.string().optional(),
+  confirm: z.string().optional(),
 });
 
-/**
- * Turn a list of row objects into a CSV string. Safe for values that may
- * contain commas, quotes or newlines. Nested values are JSON-stringified.
- */
 function toCsv(rows: Array<Record<string, unknown>>): string {
   if (rows.length === 0) return "";
   const cols = Array.from(
@@ -24,7 +23,6 @@ function toCsv(rows: Array<Record<string, unknown>>): string {
   const esc = (v: unknown) => {
     if (v == null) return "";
     const s = typeof v === "object" ? JSON.stringify(v) : String(v);
-    // Neutralize spreadsheet formulas in user-controlled CSV fields.
     const safe = typeof v === "string" && /^[\s]*[=+\-@]/.test(s) ? `\u0027${s}` : s;
     return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
@@ -50,25 +48,236 @@ async function reauthenticate(email: string, password: string) {
     },
   });
   const { error } = await client.auth.signInWithPassword({ email, password });
+  // Encerra a sessão criada só para conferir a senha.
+  await client.auth.signOut().catch(() => undefined);
   return !error;
 }
 
-/**
- * Kick off a LGPD request. Re-authenticates the user with their password
- * to confirm intent, opens a tracked row (status=processing) and executes
- * the action asynchronously via ctx.waitUntil so the client can subscribe
- * to realtime status updates.
- */
+type Admin = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
+
+type FilterQuery = {
+  eq: (col: string, value: string) => FilterQuery;
+  or: (filter: string) => FilterQuery;
+  range: (
+    from: number,
+    to: number,
+  ) => Promise<{ data: unknown; error: { message: string } | null }>;
+};
+
+/** Busca todas as linhas paginando; qualquer erro aborta (nada de export incompleto silencioso). */
+async function fetchAll(
+  admin: Admin,
+  table: string,
+  build: (q: FilterQuery) => FilterQuery,
+): Promise<Array<Record<string, unknown>>> {
+  const pageSize = 1000;
+  const out: Array<Record<string, unknown>> = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await build(
+      admin.from(table as never).select("*") as unknown as FilterQuery,
+    ).range(from, from + pageSize - 1);
+    if (error) throw new Error(`Falha ao exportar ${table}: ${error.message}`);
+    const rows = (data ?? []) as Array<Record<string, unknown>>;
+    out.push(...rows);
+    if (rows.length < pageSize) return out;
+  }
+}
+
+const eqUser = (col: string, userId: string) => (q: FilterQuery) => q.eq(col, userId);
+
+async function collectExport(admin: Admin, userId: string, email: string | null) {
+  const tables: Record<string, Array<Record<string, unknown>>> = {};
+  const specs: Array<[string, (q: FilterQuery) => FilterQuery]> = [
+    ["profiles", eqUser("user_id", userId)],
+    ["mood_entries", eqUser("user_id", userId)],
+    ["safety_plans", eqUser("user_id", userId)],
+    ["conversations", (q) => q.or(`user_id.eq.${userId},volunteer_id.eq.${userId}`)],
+    ["appointments", (q) => q.or(`patient_id.eq.${userId},professional_id.eq.${userId}`)],
+    ["messages_sent", (q) => q.eq("sender_id", userId)],
+    ["attachments_sent", (q) => q.eq("sender_id", userId)],
+    ["message_reactions", eqUser("user_id", userId)],
+    ["queue", eqUser("user_id", userId)],
+    ["favorite_volunteers", eqUser("user_id", userId)],
+    ["nps_responses", eqUser("user_id", userId)],
+    ["user_summaries", eqUser("user_id", userId)],
+    ["volunteers", eqUser("user_id", userId)],
+    ["volunteer_training_progress", eqUser("user_id", userId)],
+    ["user_roles", eqUser("user_id", userId)],
+    ["reports_made", (q) => q.eq("reporter_id", userId)],
+    ["crisis_escalations", eqUser("user_id", userId)],
+    ["emergency_actions", eqUser("user_id", userId)],
+    ["conversation_follow_ups", eqUser("user_id", userId)],
+    ["audit_log", (q) => q.eq("actor_id", userId)],
+    ["lgpd_requests", eqUser("user_id", userId)],
+    ["error_events", eqUser("user_id", userId)],
+  ];
+  for (const [name, build] of specs) {
+    const table =
+      name === "messages_sent"
+        ? "messages"
+        : name === "attachments_sent"
+          ? "attachments"
+          : name === "reports_made"
+            ? "reports"
+            : name;
+    tables[name] = await fetchAll(admin, table, build);
+  }
+  // Push: sem endpoint/chaves (segredo do aparelho), só metadados.
+  const push = await fetchAll(admin, "push_subscriptions", eqUser("user_id", userId));
+  tables["push_subscriptions"] = push.map((row) => {
+    const { endpoint: _e, auth: _a, p256dh: _p, ...rest } = row;
+    return rest;
+  });
+  // Memória de IA pode não existir em todos os ambientes: erro aqui não aborta, mas fica no manifesto.
+  let aiMemoryNote: string | null = null;
+  try {
+    tables["ai_user_memory"] = await fetchAll(admin, "ai_user_memory", eqUser("user_id", userId));
+  } catch (e) {
+    aiMemoryNote = e instanceof Error ? e.message : "indisponível";
+    tables["ai_user_memory"] = [];
+  }
+  const manifest = {
+    exported_at: new Date().toISOString(),
+    user_id: userId,
+    email,
+    truncated: false,
+    counts: Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, v.length])),
+    notes: [
+      "Mensagens recebidas e dados da contraparte não são incluídos.",
+      "Arquivos de anexos não vão dentro deste pacote; os metadados e caminhos estão em attachments_sent.",
+      "Dados guardados só neste aparelho (histórico local da IA, fila offline) não entram na exportação do servidor.",
+      ...(aiMemoryNote ? [`ai_user_memory não exportada: ${aiMemoryNote}`] : []),
+    ],
+  };
+  return { manifest, tables };
+}
+
+async function removeStoragePrefix(admin: Admin, bucket: string, prefix: string) {
+  const { data, error } = await admin.storage.from(bucket).list(prefix, { limit: 1000 });
+  if (error) throw new Error(`Falha ao listar ${bucket}/${prefix}: ${error.message}`);
+  const paths = (data ?? []).filter((f) => f.id).map((f) => `${prefix}/${f.name}`);
+  if (paths.length === 0) return;
+  const { error: rmErr } = await admin.storage.from(bucket).remove(paths);
+  if (rmErr) throw new Error(`Falha ao remover arquivos de ${bucket}: ${rmErr.message}`);
+}
+
+async function processDelete(admin: Admin, userId: string) {
+  // 1) Arquivos próprios: exportações anteriores e anexos enviados.
+  await removeStoragePrefix(admin, "lgpd-exports", userId);
+  const atts = await fetchAll(admin, "attachments", eqUser("sender_id", userId));
+  const attPaths = atts
+    .map((a) => a.storage_path)
+    .filter((p): p is string => typeof p === "string" && p.length > 0);
+  if (attPaths.length > 0) {
+    const { error } = await admin.storage.from("consultation-files").remove(attPaths);
+    if (error) throw new Error(`Falha ao remover anexos: ${error.message}`);
+  }
+  // 2) Tabelas sem FK para auth.users e bloqueadores de FK.
+  const del = async (table: string, col: string) => {
+    const { error } = await admin
+      .from(table as never)
+      .delete()
+      .eq(col, userId);
+    if (error) throw new Error(`Falha ao apagar ${table}: ${error.message}`);
+  };
+  await del("favorite_volunteers", "user_id");
+  await del("favorite_volunteers", "volunteer_id");
+  await del("nps_responses", "user_id");
+  await del("error_events", "user_id");
+  await del("push_delivery_log", "user_id");
+  await del("message_reactions", "user_id");
+  await del("blocked_words", "created_by");
+  for (const [table, col] of [
+    ["flagged_users", "reviewed_by"],
+    ["crisis_escalations", "acknowledged_by"],
+  ] as const) {
+    const { error } = await admin
+      .from(table as never)
+      .update({ [col]: null } as never)
+      .eq(col, userId);
+    if (error) throw new Error(`Falha ao liberar ${table}: ${error.message}`);
+  }
+  // 3) Só então apaga a conta (cascade cuida do restante).
+  const { error: delErr } = await admin.auth.admin.deleteUser(userId);
+  if (delErr) throw new Error(delErr.message);
+}
+
+async function processRequest(
+  requestId: string,
+  kind: "export" | "delete",
+  format: "json" | "csv",
+  userId: string,
+  email: string | null,
+) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  if (kind === "delete") {
+    await processDelete(supabaseAdmin, userId);
+    return;
+  }
+  const { manifest, tables } = await collectExport(supabaseAdmin, userId, email);
+  let body: string;
+  let contentType: string;
+  let ext: string;
+  if (format === "csv") {
+    const sections = [`# manifesto\n${JSON.stringify(manifest, null, 2)}`];
+    for (const [name, rows] of Object.entries(tables)) {
+      sections.push(`# ${name}\n${toCsv(rows) || "(vazio)"}`);
+    }
+    body = sections.join("\n\n");
+    contentType = "text/csv";
+    ext = "csv";
+  } else {
+    body = JSON.stringify({ manifest, ...tables }, null, 2);
+    contentType = "application/json";
+    ext = "json";
+  }
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const path = `${userId}/${stamp}-${requestId}.${ext}`;
+  const { error: upErr } = await supabaseAdmin.storage
+    .from("lgpd-exports")
+    .upload(path, new Blob([body], { type: contentType }), { contentType, upsert: false });
+  if (upErr) throw new Error(upErr.message);
+  const { error: updErr } = await supabaseAdmin
+    .from("lgpd_requests")
+    .update({ status: "completed", file_path: path, completed_at: new Date().toISOString() })
+    .eq("id", requestId);
+  if (updErr) {
+    await supabaseAdmin.storage
+      .from("lgpd-exports")
+      .remove([path])
+      .catch(() => undefined);
+    throw new Error(updErr.message);
+  }
+}
+
 export const createLgpdRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => createSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId, claims } = context;
-    const email = (claims.email as string | undefined) ?? "";
-    if (!email) throw new Error("Não foi possível identificar seu e-mail.");
+    const email = (claims.email as string | undefined) ?? null;
+    const isAnonymous = Boolean((claims as Record<string, unknown>).is_anonymous);
+    if (isAnonymous) {
+      if (data.kind === "delete" && (data.confirm ?? "").trim().toUpperCase() !== "EXCLUIR") {
+        throw new Error('Digite "EXCLUIR" para confirmar a exclusão.');
+      }
+    } else {
+      if (!email) throw new Error("Não foi possível identificar seu e-mail.");
+      if (!data.password) throw new Error("Confirme sua senha para prosseguir.");
+      const ok = await reauthenticate(email, data.password);
+      if (!ok) throw new Error("Senha incorreta. Confirme sua identidade para prosseguir.");
+    }
 
-    const ok = await reauthenticate(email, data.password);
-    if (!ok) throw new Error("Senha incorreta. Confirme sua identidade para prosseguir.");
+    // Sem solicitações concorrentes do mesmo usuário.
+    const { data: active } = await supabase
+      .from("lgpd_requests")
+      .select("id")
+      .eq("user_id", userId)
+      .in("status", ["pending", "processing"])
+      .limit(1);
+    if (active && active.length > 0) {
+      throw new Error("Já existe uma solicitação em andamento. Aguarde ela terminar.");
+    }
 
     const { data: row, error } = await supabase
       .from("lgpd_requests")
@@ -89,132 +298,29 @@ export const createLgpdRequest = createServerFn({ method: "POST" })
       _metadata: { format: data.format ?? null },
     });
 
-    // Execute processing but don't block the response — the client subscribes
-    // to realtime updates on lgpd_requests to see the transition.
-    void processRequest(row.id, data.kind, data.format ?? "json", userId).catch(async (e) => {
+    // Processa na própria requisição: sem fire-and-forget que pode morrer
+    // com a resposta e deixar a solicitação presa em "processing".
+    try {
+      await processRequest(row.id, data.kind, data.format ?? "json", userId, email);
+    } catch (e) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       await supabaseAdmin
         .from("lgpd_requests")
         .update({
           status: "failed",
-          error: e?.message ?? "Erro desconhecido",
+          error: e instanceof Error ? e.message : "Erro desconhecido",
           completed_at: new Date().toISOString(),
         })
-        .eq("id", row.id);
-    });
-
+        .eq("id", row.id)
+        .then(
+          () => undefined,
+          () => undefined,
+        );
+      throw e instanceof Error ? e : new Error("Falha ao processar a solicitação.");
+    }
     return { id: row.id };
   });
 
-/**
- * Long-running processor. Uses the admin client so it isn't tied to the
- * caller's session lifetime.
- */
-async function processRequest(
-  requestId: string,
-  kind: "export" | "delete",
-  format: "json" | "csv",
-  userId: string,
-) {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-  if (kind === "export") {
-    const [profile, moods, appts, myMsgs, ratings, favorites, nps, summaries] = await Promise.all([
-      supabaseAdmin.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
-      supabaseAdmin.from("mood_entries").select("*").eq("user_id", userId),
-      supabaseAdmin
-        .from("appointments")
-        .select("id, scheduled_at, topic, status, created_at")
-        .or(`patient_id.eq.${userId},professional_id.eq.${userId}`),
-      supabaseAdmin
-        .from("messages")
-        .select("id, conversation_id, content, transcription, created_at")
-        .eq("sender_id", userId)
-        .limit(5000),
-      supabaseAdmin
-        .from("appointments")
-        .select("id, patient_rating, patient_feedback")
-        .eq("patient_id", userId),
-      supabaseAdmin.from("favorite_volunteers").select("*").eq("user_id", userId),
-      supabaseAdmin.from("nps_responses").select("*").eq("user_id", userId),
-      supabaseAdmin.from("user_summaries").select("*").eq("user_id", userId),
-    ]);
-
-    const payload = {
-      exported_at: new Date().toISOString(),
-      user_id: userId,
-      profile: profile.data ?? null,
-      mood_entries: moods.data ?? [],
-      appointments: appts.data ?? [],
-      messages_sent: myMsgs.data ?? [],
-      ratings: ratings.data ?? [],
-      favorite_volunteers: favorites.data ?? [],
-      nps_responses: nps.data ?? [],
-      user_summaries: summaries.data ?? [],
-    };
-
-    let body: string;
-    let contentType: string;
-    let ext: string;
-    if (format === "csv") {
-      // Multi-section CSV: one block per table for portability.
-      const sections: string[] = [];
-      const push = (name: string, rows: unknown) => {
-        const arr = Array.isArray(rows) ? (rows as Array<Record<string, unknown>>) : [];
-        sections.push(`# ${name}\n${toCsv(arr) || "(vazio)"}`);
-      };
-      push("profile", payload.profile ? [payload.profile] : []);
-      push("mood_entries", payload.mood_entries);
-      push("appointments", payload.appointments);
-      push("messages_sent", payload.messages_sent);
-      push("ratings", payload.ratings);
-      push("favorite_volunteers", payload.favorite_volunteers);
-      push("nps_responses", payload.nps_responses);
-      push("user_summaries", payload.user_summaries);
-      body = sections.join("\n\n");
-      contentType = "text/csv";
-      ext = "csv";
-    } else {
-      body = JSON.stringify(payload, null, 2);
-      contentType = "application/json";
-      ext = "json";
-    }
-
-    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const path = `${userId}/${stamp}-${requestId}.${ext}`;
-    const { error: upErr } = await supabaseAdmin.storage
-      .from("lgpd-exports")
-      .upload(path, new Blob([body], { type: contentType }), {
-        contentType,
-        upsert: false,
-      });
-    if (upErr) throw new Error(upErr.message);
-
-    await supabaseAdmin
-      .from("lgpd_requests")
-      .update({
-        status: "completed",
-        file_path: path,
-        completed_at: new Date().toISOString(),
-      })
-      .eq("id", requestId);
-    return;
-  }
-
-  // kind === "delete"
-  await supabaseAdmin.from("lgpd_requests").update({ status: "processing" }).eq("id", requestId);
-  const { error: delErr } = await supabaseAdmin.auth.admin.deleteUser(userId);
-  if (delErr) throw new Error(delErr.message);
-  // Row is cascaded away when the user is deleted, so best-effort update:
-  await supabaseAdmin
-    .from("lgpd_requests")
-    .update({ status: "completed", completed_at: new Date().toISOString() })
-    .eq("id", requestId);
-}
-
-/**
- * Return the user's requests, newest first.
- */
 export const listLgpdRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -228,23 +334,29 @@ export const listLgpdRequests = createServerFn({ method: "GET" })
     return data ?? [];
   });
 
-/**
- * Signed URL (10 min) to download an export file the caller owns.
- */
 export const getLgpdDownloadUrl = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => z.object({ id: z.string().uuid() }).parse(data))
   .handler(async ({ data, context }) => {
     const { data: req, error } = await context.supabase
       .from("lgpd_requests")
-      .select("file_path, user_id, status")
+      .select("file_path, user_id, status, completed_at")
       .eq("id", data.id)
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!req || req.user_id !== context.userId) throw new Error("Solicitação não encontrada.");
     if (req.status !== "completed" || !req.file_path)
       throw new Error("Arquivo ainda não está pronto.");
-
+    // Exportação expira em 7 dias: depois disso o arquivo é removido.
+    const ageMs = req.completed_at ? Date.now() - new Date(req.completed_at).getTime() : 0;
+    if (ageMs > 7 * 24 * 60 * 60 * 1000) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.storage
+        .from("lgpd-exports")
+        .remove([req.file_path])
+        .catch(() => undefined);
+      throw new Error("Esta exportação expirou. Solicite uma nova.");
+    }
     const { data: signed, error: signErr } = await context.supabase.storage
       .from("lgpd-exports")
       .createSignedUrl(req.file_path, 60 * 10);

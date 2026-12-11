@@ -27,7 +27,7 @@ function PrivacyPage() {
     {
       icon: Eye,
       title: "Anonimato por padrão",
-      body: "Você entra com um apelido gerado pelo app (ex: “Lua Serena”) e um avatar aleatório. Nunca pedimos nome real, CPF ou documento.",
+      body: "Você entra com um apelido gerado pelo app (ex: “Lua Serena”) e um avatar aleatório. Não pedimos CPF ou documento. Voluntários informam nome e credenciais na candidatura, e o plano de segurança pode guardar um contato de emergência se você preencher.",
     },
     {
       icon: Lock,
@@ -52,7 +52,7 @@ function PrivacyPage() {
     {
       icon: Trash2,
       title: "Direito ao esquecimento (LGPD)",
-      body: "Você pode apagar sua conta e todo o histórico a qualquer momento nas configurações. A remoção é imediata e irreversível.",
+      body: "Você pode exportar seus dados e apagar sua conta em Meus dados. A exclusão remove conta, histórico, anexos enviados e exportações anteriores; registros de segurança e auditoria podem ser mantidos pelo prazo de retenção abaixo. Não é possível desfazer.",
     },
   ];
   return (
@@ -78,14 +78,17 @@ function PrivacyPage() {
         <section className="mt-10 space-y-4 text-sm text-muted-foreground">
           <h2 className="text-lg font-semibold text-foreground">O que coletamos</h2>
           <p>
-            E-mail (para acesso), apelido gerado, avatar gerado, mensagens trocadas em conversas
-            ativas, humor registrado no diário, avaliação da conversa e metadados técnicos mínimos
-            (data, idioma escolhido).
+            E-mail (para acesso, quando há cadastro), apelido gerado, avatar gerado, mensagens e
+            anexos de conversas, humor e notas do diário, plano de segurança (se preenchido),
+            avaliação da conversa, memória opcional da IA e metadados técnicos de segurança (data,
+            idioma, endereço IP e navegador em registros de incidente e tentativas de verificação).
+            Parte das preferências e do histórico da IA fica guardada só neste aparelho, no
+            armazenamento do navegador.
           </p>
           <h2 className="text-lg font-semibold text-foreground">O que não coletamos</h2>
           <p>
-            Nome real, documento, endereço, telefone, dados de saúde estruturados, cookies de
-            rastreamento ou publicidade.
+            Documento, endereço, cookies de rastreamento ou publicidade. Telefone só se você
+            informar um contato de emergência no plano de segurança.
           </p>
           <h2 className="text-lg font-semibold text-foreground">Terceiros</h2>
           <p>
@@ -105,7 +108,7 @@ function PrivacyPage() {
           </p>
         </section>
 
-        <p className="mt-10 text-xs text-muted-foreground">Última atualização: julho de 2026.</p>
+        <p className="mt-10 text-xs text-muted-foreground">Última atualização: dezembro de 2026.</p>
       </div>
     </main>
   );

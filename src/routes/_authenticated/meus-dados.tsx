@@ -138,13 +138,7 @@ function PrivacyPage() {
 
   async function submit(kind: "export" | "delete") {
     setActionError("");
-    if (isAnonymous) {
-      setActionError(
-        "Como visitante você ainda não tem senha. Finalize seu cadastro para exportar ou excluir com confirmação de identidade.",
-      );
-      return;
-    }
-    if (!password) {
+    if (!isAnonymous && !password) {
       toast.error("Confirme sua senha para prosseguir.");
       return;
     }
@@ -154,7 +148,9 @@ function PrivacyPage() {
     }
     setBusy(kind);
     try {
-      await create({ data: { kind, format, password } });
+      await create({
+        data: { kind, format, password: password || undefined, confirm: confirmDelete },
+      });
       setPassword("");
       setConfirmDelete("");
       toast.success(
@@ -207,10 +203,9 @@ function PrivacyPage() {
         >
           <h2 className="font-semibold text-primary">Você está como visitante, sem senha</h2>
           <p className="text-sm text-muted-foreground">
-            Exportar e excluir pedem confirmação com senha para proteger seus dados. Como visitante
-            ainda não há senha nesta conta, então essas ações ficam desativadas aqui. Finalize seu
-            cadastro (e-mail + senha, mantendo esta mesma conta) e volte a esta página para exercer
-            seus direitos LGPD.
+            Como visitante você não tem senha: exportar usa a posse desta sessão e excluir pede
+            digitar EXCLUIR. Se perder esta sessão, não há como identificar seus dados depois.
+            Finalizar o cadastro mantém a mesma conta com e-mail e senha.
           </p>
           <Link
             to="/finalizar-cadastro"
@@ -294,7 +289,7 @@ function PrivacyPage() {
             value={password}
             onChange={setPassword}
             autoComplete="current-password"
-            placeholder={isAnonymous ? "Visitante ainda não tem senha" : "Sua senha atual"}
+            placeholder={isAnonymous ? "Visitante não tem senha" : "Sua senha atual"}
             disabled={!!isAnonymous}
           />
         </label>
@@ -307,7 +302,7 @@ function PrivacyPage() {
         <button
           type="button"
           onClick={() => submit("export")}
-          disabled={busy !== null || !password || !!isAnonymous}
+          disabled={busy !== null || (!password && !isAnonymous)}
           className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60"
         >
           {busy === "export" ? (
@@ -333,7 +328,8 @@ function PrivacyPage() {
             </h2>
             <p className="text-sm text-muted-foreground">
               Esta ação é permanente. Apagamos seu perfil, humor, favoritos, avaliações, resumos e o
-              login. Mensagens em conversas em andamento são anonimizadas. Não é possível desfazer.
+              login. Conversas e mensagens ligadas à sua conta são apagadas, inclusive para a outra
+              pessoa. Não é possível desfazer.
             </p>
           </div>
         </div>
@@ -344,7 +340,7 @@ function PrivacyPage() {
             value={password}
             onChange={setPassword}
             autoComplete="current-password"
-            placeholder={isAnonymous ? "Visitante ainda não tem senha" : "Sua senha atual"}
+            placeholder={isAnonymous ? "Visitante não tem senha" : "Sua senha atual"}
             disabled={!!isAnonymous}
           />
         </label>
@@ -354,7 +350,6 @@ function PrivacyPage() {
             Digite <span className="font-mono">EXCLUIR</span> para confirmar
           </span>
           <input
-            disabled={!!isAnonymous}
             value={confirmDelete}
             onChange={(e) => setConfirmDelete(e.target.value)}
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
@@ -371,9 +366,8 @@ function PrivacyPage() {
           onClick={() => submit("delete")}
           disabled={
             busy !== null ||
-            !password ||
-            confirmDelete.trim().toUpperCase() !== "EXCLUIR" ||
-            !!isAnonymous
+            (!password && !isAnonymous) ||
+            confirmDelete.trim().toUpperCase() !== "EXCLUIR"
           }
           className="inline-flex items-center gap-2 rounded-full bg-rose-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-600 disabled:opacity-60"
         >
