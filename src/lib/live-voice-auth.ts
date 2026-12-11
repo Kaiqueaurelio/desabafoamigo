@@ -4,7 +4,8 @@ type LiveVoiceTicketPayload = {
   nonce: string;
 };
 
-const TICKET_TTL_MS = 90_000;
+export const LIVE_VOICE_TICKET_TTL_MS = 90_000;
+const TICKET_TTL_MS = LIVE_VOICE_TICKET_TTL_MS;
 const encoder = new TextEncoder();
 
 function toBase64Url(value: Uint8Array): string {
@@ -36,10 +37,32 @@ async function signingKey(secret: string): Promise<CryptoKey> {
 }
 
 /** Short-lived, voice-only authorization. It never contains a Supabase session token. */
+export type IssuedLiveVoiceTicket = {
+  ticket: string;
+  nonce: string;
+  expiresAt: number;
+};
+
+/**
+ * Emite o ticket e expõe o nonce para o chamador registrá-lo no banco
+ * (live_voice_tickets): o relay consome o nonce uma única vez, então o
+ * ticket não pode ser reutilizado dentro do TTL.
+ */
+export async function issueLiveVoiceTicket(
+  userId: string,
+  secret: string,
+  now = Date.now(),
+): Promise<IssuedLiveVoiceTicket> {
+  const nonce = crypto.randomUUID();
+  const ticket = await createLiveVoiceTicket(userId, secret, now, nonce);
+  return { ticket, nonce, expiresAt: now + TICKET_TTL_MS };
+}
+
 export async function createLiveVoiceTicket(
   userId: string,
   secret: string,
   now = Date.now(),
+  nonce: string = crypto.randomUUID(),
 ): Promise<string> {
   if (!/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(userId)) {
     throw new Error("Invalid live voice user");
@@ -47,7 +70,7 @@ export async function createLiveVoiceTicket(
   const payload: LiveVoiceTicketPayload = {
     sub: userId,
     exp: now + TICKET_TTL_MS,
-    nonce: crypto.randomUUID(),
+    nonce,
   };
   const encodedPayload = toBase64Url(encoder.encode(JSON.stringify(payload)));
   const signature = await crypto.subtle.sign(
@@ -58,11 +81,13 @@ export async function createLiveVoiceTicket(
   return `${encodedPayload}.${toBase64Url(new Uint8Array(signature))}`;
 }
 
-export async function verifyLiveVoiceTicket(
+export type VerifiedLiveVoiceTicket = { userId: string; nonce: string };
+
+export async function verifyLiveVoiceTicketPayload(
   ticket: string,
   secret: string,
   now = Date.now(),
-): Promise<string | null> {
+): Promise<VerifiedLiveVoiceTicket | null> {
   try {
     if (!ticket || ticket.length > 2048 || !secret.trim()) return null;
     const [encodedPayload, encodedSignature, extra] = ticket.split(".");
@@ -83,12 +108,23 @@ export async function verifyLiveVoiceTicket(
       typeof payload.exp !== "number" ||
       !Number.isFinite(payload.exp) ||
       payload.exp <= now ||
-      payload.exp > now + TICKET_TTL_MS + 1000
+      payload.exp > now + TICKET_TTL_MS + 1000 ||
+      typeof payload.nonce !== "string" ||
+      !/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(payload.nonce)
     ) {
       return null;
     }
-    return payload.sub;
+    return { userId: payload.sub, nonce: payload.nonce };
   } catch {
     return null;
   }
+}
+
+export async function verifyLiveVoiceTicket(
+  ticket: string,
+  secret: string,
+  now = Date.now(),
+): Promise<string | null> {
+  const verified = await verifyLiveVoiceTicketPayload(ticket, secret, now);
+  return verified?.userId ?? null;
 }

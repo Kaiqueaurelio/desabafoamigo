@@ -21,6 +21,31 @@ type PendingDatabase = Omit<Database, "public"> & {
         };
         Relationships: [];
       };
+      // Lote 6: nonce do ticket de voz ao vivo (uso único).
+      live_voice_tickets: {
+        Row: {
+          nonce: string;
+          user_id: string;
+          expires_at: string;
+          consumed_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          nonce: string;
+          user_id: string;
+          expires_at: string;
+          consumed_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          nonce?: string;
+          user_id?: string;
+          expires_at?: string;
+          consumed_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       // Lote 5: audit_log.subject_id — usuário afetado pela ação.
       audit_log: {
         Row: {
@@ -89,6 +114,27 @@ type PendingDatabase = Omit<Database, "public"> & {
       };
     };
     Functions: Database["public"]["Functions"] & {
+      // Lote 6: push só via RPC service_role (allowlist + teto no banco).
+      register_push_subscription: {
+        Args: {
+          _user_id: string;
+          _endpoint: string;
+          _p256dh: string;
+          _auth: string;
+          _user_agent?: string | null;
+        };
+        Returns: undefined;
+      };
+      // Lote 6: rate limit persistente (usuário + IP hash + global, custo).
+      consume_rate_limits: {
+        Args: { _checks: Json };
+        Returns: { allowed: boolean; retry_after_seconds: number }[];
+      };
+      // Lote 6: ticket de voz ao vivo de uso único.
+      consume_live_voice_ticket: {
+        Args: { _nonce: string; _user_id: string };
+        Returns: boolean;
+      };
       submit_volunteer_training_quiz: {
         Args: { _module_id: string; _answers: number[] };
         Returns: { score: number; passed: boolean; min_score: number }[];

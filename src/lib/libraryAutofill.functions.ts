@@ -25,9 +25,9 @@ export const autofillLibraryMedia = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
-    enforceRateLimit(context, "library-autofill", { limit: 30, anonymousLimit: 1 });
     if (context.isAnonymous) throw new Error("Forbidden");
     await assertAdminAal2(context);
+    await enforceRateLimit(context, "library-autofill", { limit: 90, anonymousLimit: 3, cost: 3 });
     const { supabase } = context;
     const { chatCompletion, transcribeAudio } = await import("./ai-gateway.server");
 

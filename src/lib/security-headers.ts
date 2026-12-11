@@ -68,7 +68,7 @@ export async function withSecurityHeaders(request: Request, response: Response):
   }
 
   const pathname = new URL(request.url).pathname;
-  if (pathname === "/sw.js" || pathname === "/push-sw.js") {
+  if (pathname === "/sw.js") {
     // O script do service worker nunca pode vir de cache HTTP/CDN: é ele que
     // decide a atualização do app inteiro.
     headers.set("Cache-Control", "no-store, max-age=0");

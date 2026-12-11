@@ -1,7 +1,7 @@
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamText, type ModelMessage } from "ai";
 import { assessRisk } from "./aiSafety";
-import { verifyLiveVoiceTicket } from "./live-voice-auth";
+import { verifyLiveVoiceTicketPayload } from "./live-voice-auth";
 import { getServerEnv } from "./server-env";
 
 export type LiveConfig = {
@@ -110,7 +110,25 @@ export async function authorizeLiveRequest(
   secret: string,
 ): Promise<string | null> {
   const ticket = new URL(request.url).searchParams.get("ticket") ?? "";
-  return verifyLiveVoiceTicket(ticket, secret);
+  const verified = await verifyLiveVoiceTicketPayload(ticket, secret);
+  if (!verified) return null;
+  // Uso único (lote 6): o nonce é consumido atomicamente no banco antes do
+  // upgrade; ticket repetido/replay dentro do TTL é recusado. Falha do
+  // banco também recusa (fail-closed), nunca aceita sem consumir.
+  try {
+    const [{ supabaseAdmin }, { withPendingDatabaseTypes }] = await Promise.all([
+      import("@/integrations/supabase/client.server"),
+      import("./pending-database-types"),
+    ]);
+    const { data, error } = await withPendingDatabaseTypes(supabaseAdmin).rpc(
+      "consume_live_voice_ticket",
+      { _nonce: verified.nonce, _user_id: verified.userId },
+    );
+    if (error || data !== true) return null;
+  } catch {
+    return null;
+  }
+  return verified.userId;
 }
 
 export async function handleLiveRequest(request: Request): Promise<Response> {
@@ -272,6 +290,11 @@ function* commentaryChunks(content: string) {
   if (chunk) yield chunk;
 }
 
+/** Duração máxima de uma sessão de voz ao vivo: 10 minutos. */
+export const LIVE_VOICE_MAX_DURATION_MS = 10 * 60_000;
+/** Teto de delegações ao backend por sessão (custo por chamada). */
+const LIVE_VOICE_MAX_DELEGATIONS = 80;
+
 export function bindLiveConnection(
   browser: LiveSocket,
   configuration: LiveConfig,
@@ -306,6 +329,12 @@ export function bindLiveConnection(
   }, 5000);
   const transcripts: Transcript[] = [];
   const delegations = new Set<string>();
+  // Teto de duração da sessão (lote 6): voz ao vivo é o recurso mais caro;
+  // a sessão encerra sozinha mesmo se o cliente nunca fechar.
+  const durationTimer = setTimeout(() => {
+    emit({ type: "app.error", error: { message: "duration_limit" } });
+    stop();
+  }, LIVE_VOICE_MAX_DURATION_MS);
 
   function emit(event: object) {
     if (browser.readyState !== 1) return;
@@ -375,6 +404,7 @@ export function bindLiveConnection(
     clearTimeout(startTimer);
     clearTimeout(startupTimer);
     clearTimeout(closeTimer);
+    clearTimeout(durationTimer);
     clearTimeout(restartTimer);
     clearGreeting();
     discardPendingWork();
@@ -590,6 +620,10 @@ export function bindLiveConnection(
       } else if (event.type === "session.delegation.created") {
         const id = event.delegation?.id;
         if (id && event.delegation?.target === "client" && !delegations.has(id)) {
+          if (delegations.size >= LIVE_VOICE_MAX_DELEGATIONS) {
+            emit({ type: "app.error", error: { message: "duration_limit" } });
+            return stop();
+          }
           delegations.add(id);
           queueDelegation(event);
         }

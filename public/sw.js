@@ -63,7 +63,7 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname === "/sw.js" || url.pathname === "/push-sw.js") return;
+  if (url.pathname === "/sw.js") return;
 
   if (request.mode === "navigate") {
     event.respondWith(

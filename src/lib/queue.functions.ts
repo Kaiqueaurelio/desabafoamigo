@@ -69,6 +69,13 @@ export const enqueueMe = createServerFn({ method: "POST" })
           tag: "queue-new",
           icon: "/icon-192.png",
         },
+        {
+          // Fan-out limitado: no máximo 20 voluntários por entrada na
+          // fila e cooldown por voluntário (urgência alta avisa antes).
+          maxRecipients: 20,
+          cooldownBucket: "push-queue-new",
+          cooldownSeconds: urgency === "high" ? 60 : 300,
+        },
       );
     } catch (e) {
       console.warn("[push] queue notify failed", e);

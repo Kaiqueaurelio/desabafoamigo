@@ -46,7 +46,11 @@ export const synthesizeEllaSpeech = createServerFn({ method: "POST" })
       .refine((data) => data.text.length > 0, { message: "Texto vazio para síntese." }),
   )
   .handler(async ({ data, context }) => {
-    enforceRateLimit(context, "voice-tts", { limit: 30, anonymousLimit: 5 });
+    await enforceRateLimit(context, "voice-tts", {
+      limit: 90,
+      anonymousLimit: 15,
+      cost: 1 + Math.floor(data.text.length / 400),
+    });
     const apiKey = process.env.NVIDIA_API_KEY_VOICE || process.env.NVIDIA_API_KEY;
     if (!apiKey)
       throw new Error("Configure NVIDIA_API_KEY_VOICE no servidor para ativar a voz NVIDIA.");

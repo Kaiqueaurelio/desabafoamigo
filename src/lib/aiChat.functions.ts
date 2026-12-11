@@ -119,7 +119,13 @@ export const aiChat = createServerFn({ method: "POST" })
       })),
   )
   .handler(async ({ data, context }) => {
-    enforceRateLimit(context, "ai-chat", { limit: 30, anonymousLimit: 10 });
+    // Custo ponderado: anexo (imagem/áudio) e payload grande custam mais.
+    const attachmentBytes = data.attachments.reduce((sum, a) => sum + a.dataUrl.length, 0);
+    await enforceRateLimit(context, "ai-chat", {
+      limit: 90,
+      anonymousLimit: 30,
+      cost: 1 + data.attachments.length * 2 + Math.floor(attachmentBytes / 2_000_000),
+    });
     const last = [...data.messages].reverse().find((m) => m.role === "user")?.content ?? "";
     if (!last.trim() && data.attachments.length === 0) {
       throw new Error("Mensagem vazia");
@@ -280,7 +286,11 @@ export const transcribeVoice = createServerFn({ method: "POST" })
       .transform((d) => ({ dataUrl: d.dataUrl, name: d.name?.slice(0, 80) ?? "" })),
   )
   .handler(async ({ data, context }) => {
-    enforceRateLimit(context, "voice-transcription", { limit: 20, anonymousLimit: 5 });
+    await enforceRateLimit(context, "voice-transcription", {
+      limit: 60,
+      anonymousLimit: 15,
+      cost: 1 + Math.floor(data.dataUrl.length / 2_000_000),
+    });
     const { getServerEnv } = await import("./server-env");
     const apiKey = getServerEnv("LOVABLE_API_KEY");
     if (!apiKey) throw new Error("Transcrição indisponível no momento.");

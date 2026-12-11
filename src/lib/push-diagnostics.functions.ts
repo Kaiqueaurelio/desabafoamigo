@@ -167,6 +167,27 @@ export const sendTestPushToUser = createServerFn({ method: "POST" })
   .validator((d: unknown) => z.object({ userId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
+    // Rate limit persistente (lote 6): teto por admin e por usuário-alvo,
+    // consumidos atomicamente antes do envio. A auditoria abaixo registra
+    // cada teste efetivamente enviado.
+    const { consumeRateLimitChecks } = await import("./rate-limit");
+    await consumeRateLimitChecks([
+      {
+        bucket: "push-diagnostic",
+        subject: `admin:${context.userId}`,
+        limit: 10,
+        window_seconds: 600,
+        cost: 1,
+      },
+      {
+        bucket: "push-diagnostic",
+        subject: `target:${data.userId}`,
+        limit: 3,
+        window_seconds: 600,
+        cost: 1,
+      },
+      { bucket: "push-diagnostic", subject: "global", limit: 100, window_seconds: 600, cost: 1 },
+    ]);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { sendPushToUser } = await import("@/lib/push.server");
     const result = await sendPushToUser(supabaseAdmin, data.userId, {
@@ -181,7 +202,7 @@ export const sendTestPushToUser = createServerFn({ method: "POST" })
       targetType: "user",
       targetId: data.userId,
       subjectId: data.userId,
-      metadata: { tag: "push-diagnostic", sent: result.sent ?? null },
+      metadata: { tag: "push-diagnostic", sent: result.sent, failed: result.failed },
     });
     return result;
   });

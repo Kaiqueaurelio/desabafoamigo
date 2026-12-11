@@ -14,12 +14,14 @@ export const classifyRisk = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator(z.object({ text: z.string().max(4000) }))
   .handler(async ({ data, context }) => {
-    enforceRateLimit(context, "ai-classify-risk", { limit: 60, anonymousLimit: 20 });
     const text = (data.text ?? "").slice(0, 2000).trim();
     if (!text) return { severity: 0, reason: "", suggestion: "" };
 
     const localRisk = detectRisk(text);
     try {
+      // Dentro do try: se a cota estourar ou o limitador cair, vale a
+      // contingência segura local em vez de bloquear a avaliação de risco.
+      await enforceRateLimit(context, "ai-classify-risk", { limit: 60, anonymousLimit: 20 });
       const { chatCompletion } = await import("./ai-gateway.server");
       const raw = await chatCompletion({
         model: "google/gemini-3-flash-preview",
@@ -57,7 +59,11 @@ export const suggestReplies = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator(uuidInput)
   .handler(async ({ data, context }) => {
-    enforceRateLimit(context, "ai-suggest-replies", { limit: 30, anonymousLimit: 3 });
+    await enforceRateLimit(context, "ai-suggest-replies", {
+      limit: 60,
+      anonymousLimit: 6,
+      cost: 2,
+    });
     const { supabase, userId } = context;
     const { data: conv } = await supabase
       .from("conversations")
@@ -147,7 +153,6 @@ export const triageStep = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
-    enforceRateLimit(context, "ai-triage", { limit: 30, anonymousLimit: 10 });
     const history = data.history;
     const userText = history
       .filter((h) => h.role === "user")
@@ -166,6 +171,8 @@ export const triageStep = createServerFn({ method: "POST" })
     };
 
     try {
+      // Cota estourada/indisponível cai para o acolhimento humano (fallback).
+      await enforceRateLimit(context, "ai-triage", { limit: 30, anonymousLimit: 10 });
       const { chatCompletion } = await import("./ai-gateway.server");
       const raw = await chatCompletion({
         model: "google/gemini-3-flash-preview",
@@ -212,7 +219,11 @@ export const transcribeMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator(messageInput)
   .handler(async ({ data, context }) => {
-    enforceRateLimit(context, "ai-transcribe-message", { limit: 20, anonymousLimit: 5 });
+    await enforceRateLimit(context, "ai-transcribe-message", {
+      limit: 60,
+      anonymousLimit: 15,
+      cost: 3,
+    });
     const { supabase } = context;
     const { data: msg, error } = await supabase
       .from("messages")
@@ -263,7 +274,11 @@ export const translateMessage = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ data, context }) => {
-    enforceRateLimit(context, "ai-translate-message", { limit: 60, anonymousLimit: 10 });
+    await enforceRateLimit(context, "ai-translate-message", {
+      limit: 120,
+      anonymousLimit: 20,
+      cost: 2,
+    });
     const { supabase } = context;
     const { data: msg } = await supabase
       .from("messages")
@@ -349,7 +364,7 @@ export const summarizeConversation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator(uuidInput)
   .handler(async ({ data, context }) => {
-    enforceRateLimit(context, "ai-summarize", { limit: 20, anonymousLimit: 5 });
+    await enforceRateLimit(context, "ai-summarize", { limit: 60, anonymousLimit: 15, cost: 3 });
     const { supabase } = context;
     const { data: conv } = await supabase
       .from("conversations")

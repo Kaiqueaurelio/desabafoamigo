@@ -84,6 +84,7 @@ function AuthPage() {
   const [mode, setMode] = useState<"signin" | "signup" | "recovery" | "forgot">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [remember, setRemember] = useState(false);
   const [err, setErr] = useState("");
   const [info, setInfo] = useState("");
@@ -238,6 +239,10 @@ function AuthPage() {
       setErr("Digite sua senha.");
       return;
     }
+    if (mode === "recovery" && confirmPassword !== exactPassword) {
+      setErr("A confirmação não confere com a nova senha. Digite a mesma senha nos dois campos.");
+      return;
+    }
     const parsed =
       mode === "recovery"
         ? z.object({ password: schema.shape.password }).safeParse({ password: exactPassword })
@@ -257,6 +262,33 @@ function AuthPage() {
         }
         const { error } = await supabase.auth.updateUser({ password: exactPassword });
         if (error) throw error;
+        // Revoga as outras sessões (lote 6): quem tinha a senha antiga ou
+        // uma sessão aberta em outro aparelho perde o acesso; esta sessão
+        // (do link de recuperação) continua.
+        let otherSessionsRevoked = true;
+        try {
+          const { error: signOutError } = await supabase.auth.signOut({ scope: "others" });
+          if (signOutError) otherSessionsRevoked = false;
+        } catch {
+          otherSessionsRevoked = false;
+        }
+        // Auditoria da troca (actor = subject, visível na transparência).
+        // Se o registro falhar, a senha já foi trocada: avisa sem desfazer.
+        try {
+          const { recordPasswordRecovery } = await import("@/lib/password-recovery.functions");
+          await recordPasswordRecovery({ data: { otherSessionsRevoked } });
+        } catch (auditError) {
+          console.warn("[Auth] auditoria da recuperação de senha falhou", auditError);
+        }
+        setPassword("");
+        setConfirmPassword("");
+        if (!otherSessionsRevoked) {
+          setMode("signin");
+          setInfo(
+            "Senha alterada. Não foi possível encerrar as outras sessões agora; se você não reconhece algum acesso, troque a senha novamente ou fale com o suporte.",
+          );
+          return;
+        }
         navigate({ to: "/inicio" });
         return;
       }
@@ -491,6 +523,22 @@ function AuthPage() {
                   Mínimo de 6 caracteres.
                 </span>
               )}
+            </label>
+          )}
+          {mode === "recovery" && (
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                Confirmar nova senha
+              </span>
+              <PasswordInput
+                id="auth-confirm-password"
+                name="confirm-password"
+                value={confirmPassword}
+                onChange={setConfirmPassword}
+                placeholder="Digite a nova senha novamente"
+                autoComplete="new-password"
+                required
+              />
             </label>
           )}
           {mode === "signin" && (
