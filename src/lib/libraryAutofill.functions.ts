@@ -6,7 +6,7 @@ import { assertAdminAal2 } from "./assertAal2";
 
 type Kind = "audio" | "image" | "phrase";
 
-const AUDIO_CATS = ["asmr", "meditacao", "natureza", "sono", "respiracao"];
+const AUDIO_CATS = ["asmr", "meditacao", "autoajuda", "natureza", "sono", "respiracao"];
 const IMAGE_CATS = ["acolhimento", "natureza", "abstrato"];
 const PHRASE_CATS = ["acolhimento", "coragem", "autocuidado", "motivacao", "respiracao", "emocoes"];
 
@@ -98,7 +98,7 @@ export const autofillLibraryMedia = createServerFn({ method: "POST" })
         messages: [
           {
             role: "system",
-            content: `Você catalogará um áudio para uma "sala de relaxamento" (ASMR, meditação, natureza, sono, respiração). Categorias permitidas: ${cats.join(", ")}. Responda APENAS JSON: {"title":"até 60 chars","category":"...","description":"1-2 frases acolhedoras, até 220 chars"}. Português do Brasil, sem clichês.`,
+            content: `Você catalogará um áudio para uma "sala de relaxamento" (ASMR, meditação, autoajuda, natureza, sono, respiração). Categorias permitidas: ${cats.join(", ")}. Responda APENAS JSON: {"title":"até 60 chars","category":"...","description":"1-2 frases acolhedoras, até 220 chars"}. Português do Brasil, sem clichês.`,
           },
           {
             role: "user",

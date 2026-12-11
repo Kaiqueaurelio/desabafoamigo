@@ -14,4 +14,10 @@ describe("Central de Apoio — áudios publicados", () => {
     expect(audioQuery).toContain('.order("created_at", { ascending: false })');
     expect(audioQuery).not.toContain(".limit(");
   });
+
+  it("mostra o rótulo da categoria, incluindo Autoajuda, em vez do valor interno", () => {
+    const source = readFileSync(join(process.cwd(), "src/routes/_authenticated/apoio.tsx"), "utf8");
+    expect(source).toContain("audioCategoryLabel(a.category)");
+    expect(source).not.toContain("{a.category}");
+  });
 });

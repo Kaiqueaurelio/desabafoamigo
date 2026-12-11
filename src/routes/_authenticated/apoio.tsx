@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { libraryMediaUrl } from "@/lib/library";
+import { audioCategoryLabel, libraryMediaUrl } from "@/lib/library";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { BreathingButton } from "@/components/BreathingExercise";
 import {
@@ -293,8 +293,8 @@ function Apoio() {
                       <h3 className="truncate text-sm font-medium text-foreground sm:text-base">
                         {a.title}
                       </h3>
-                      <p className="mt-0.5 truncate text-xs capitalize text-muted-foreground">
-                        {a.category}
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        {audioCategoryLabel(a.category)}
                       </p>
                     </div>
                     <ChevronRight className="size-5 shrink-0 text-muted-foreground/60 transition-colors group-hover:text-foreground" />

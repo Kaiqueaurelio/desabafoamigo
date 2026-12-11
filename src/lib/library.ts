@@ -259,10 +259,15 @@ export async function removeLibraryFile(path: string) {
 export const AUDIO_CATEGORIES = [
   { id: "asmr", label: "ASMR" },
   { id: "meditacao", label: "Meditação guiada" },
+  { id: "autoajuda", label: "Autoajuda" },
   { id: "natureza", label: "Sons da natureza" },
   { id: "sono", label: "Para dormir" },
   { id: "respiracao", label: "Respiração" },
 ] as const;
+
+export function audioCategoryLabel(category: string) {
+  return AUDIO_CATEGORIES.find((c) => c.id === category)?.label ?? category;
+}
 export const PHRASE_CATEGORIES = [
   { id: "acolhimento", label: "Acolhimento" },
   { id: "coragem", label: "Coragem" },

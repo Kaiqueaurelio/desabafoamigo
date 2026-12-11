@@ -1,5 +1,30 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { LIBRARY_FILE_LIMITS, validateLibraryFile } from "../library";
+import {
+  AUDIO_CATEGORIES,
+  audioCategoryLabel,
+  LIBRARY_FILE_LIMITS,
+  validateLibraryFile,
+} from "../library";
+
+describe("categorias de áudio da biblioteca", () => {
+  it("inclui Autoajuda com valor interno estável e rótulo amigável", () => {
+    expect(AUDIO_CATEGORIES).toContainEqual({ id: "autoajuda", label: "Autoajuda" });
+    expect(audioCategoryLabel("autoajuda")).toBe("Autoajuda");
+    expect(new Set(AUDIO_CATEGORIES.map((c) => c.id)).size).toBe(AUDIO_CATEGORIES.length);
+  });
+
+  it("mantém Autoajuda na catalogação automática do servidor", () => {
+    const source = readFileSync(
+      join(process.cwd(), "src/lib/libraryAutofill.functions.ts"),
+      "utf8",
+    );
+    expect(source).toContain(
+      'const AUDIO_CATS = ["asmr", "meditacao", "autoajuda", "natureza", "sono", "respiracao"];',
+    );
+  });
+});
 
 describe("validateLibraryFile", () => {
   it("aceita áudio e imagem dentro dos limites", () => {
