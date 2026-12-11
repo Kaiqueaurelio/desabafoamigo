@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck, ExternalLink, History, FileLock2, HeartPulse } from "lucide-react";
 import { AccessibilityPanel } from "@/components/AccessibilityPanel";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { PushNotificationCard } from "@/components/PushNotificationCard";
 
 // Kept import to preserve toast side-effects elsewhere; noop reference.
 void toast;
@@ -19,6 +20,7 @@ function SettingsPage() {
 
       <div className="mt-8 space-y-6">
         <ThemeToggle />
+        <PushNotificationCard forceShow />
         <AccessibilityPanel />
 
         <section className="rounded-2xl border border-primary/30 bg-brand-soft/40 p-5">

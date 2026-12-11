@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo";
 import { PasswordInput } from "@/components/PasswordInput";
 import { KeyRound } from "lucide-react";
 import { isPasskeySupported, loginWithPasskey } from "@/lib/passkeys";
+import { getAuthErrorMessage } from "@/lib/authErrors";
 
 export const Route = createFileRoute("/admin/login")({
   component: AdminLogin,
@@ -33,6 +34,14 @@ function AdminLogin() {
   async function submitPassword(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError("Digite um e-mail válido.");
+      return;
+    }
+    if (!password) {
+      setError("Digite sua senha.");
+      return;
+    }
     setLoading(true);
     try {
       const normalizedEmail = email.trim().toLowerCase();
@@ -54,7 +63,16 @@ function AdminLogin() {
 
       navigate({ to: "/admin" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Falha no login.");
+      setError(
+        err instanceof Error && err.message === "Este usuário não é administrador."
+          ? err.message
+          : /invalid login|invalid_credentials/i.test(err instanceof Error ? err.message : "")
+            ? "E-mail ou senha incorretos."
+            : getAuthErrorMessage(
+                err,
+                typeof navigator !== "undefined" ? navigator.onLine : undefined,
+              ),
+      );
     } finally {
       setLoading(false);
     }
@@ -108,7 +126,7 @@ function AdminLogin() {
           <p className="text-xs text-muted-foreground">Acesso restrito • sessão segura</p>
         </div>
 
-        <form onSubmit={submitPassword} className="space-y-4">
+        <form onSubmit={submitPassword} noValidate className="space-y-4">
           <div>
             <label htmlFor="email" className="mb-1 block text-sm font-medium text-foreground">
               E-mail
@@ -139,7 +157,11 @@ function AdminLogin() {
               className="w-full rounded-lg border border-border bg-background px-3 py-2 pr-10 outline-none focus:border-primary focus:ring-2 focus:ring-ring/40"
             />
           </div>
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
           <button type="submit" disabled={loading} className="btn-primary w-full">
             {loading ? "Entrando…" : "Continuar"}
           </button>

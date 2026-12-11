@@ -740,6 +740,7 @@ function Consulta() {
 
             {appt.status !== "completed" && appt.status !== "cancelled" ? (
               <form
+                noValidate
                 onSubmit={(e) => {
                   e.preventDefault();
                   send();

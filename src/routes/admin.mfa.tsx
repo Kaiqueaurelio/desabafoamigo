@@ -79,6 +79,10 @@ function AdminMfa() {
 
   async function verify(e: React.FormEvent) {
     e.preventDefault();
+    if (code.trim().length !== 6) {
+      setError("Digite o código de 6 dígitos do seu app autenticador.");
+      return;
+    }
     if (!factorId) return;
     setBusy(true);
     setError(null);
@@ -158,7 +162,7 @@ function AdminMfa() {
                 )}
               </>
             )}
-            <form onSubmit={verify} className="space-y-3">
+            <form onSubmit={verify} noValidate className="space-y-3">
               <label htmlFor="code" className="block text-sm font-medium text-foreground">
                 Código de 6 dígitos
               </label>
@@ -174,7 +178,11 @@ function AdminMfa() {
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-center text-lg tracking-[0.5em] outline-none focus:border-primary focus:ring-2 focus:ring-ring/40"
               />
-              {error && <p className="text-sm text-destructive">{error}</p>}
+              {error && (
+                <p role="alert" className="text-sm text-destructive">
+                  {error}
+                </p>
+              )}
               <button
                 type="submit"
                 disabled={busy || code.length !== 6 || !factorId}

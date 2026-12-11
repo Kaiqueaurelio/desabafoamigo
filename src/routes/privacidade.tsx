@@ -1,4 +1,5 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { PublicPageHeader } from "@/components/PublicPageHeader";
 import { ShieldCheck, Lock, Trash2, Eye, Clock, FileWarning } from "lucide-react";
 
 export const Route = createFileRoute("/privacidade")({
@@ -22,7 +23,6 @@ export const Route = createFileRoute("/privacidade")({
 });
 
 function PrivacyPage() {
-  const router = useRouter();
   const items = [
     {
       icon: Eye,
@@ -58,16 +58,7 @@ function PrivacyPage() {
   return (
     <main className="min-h-dvh bg-background px-6 py-16">
       <div className="mx-auto max-w-3xl">
-        <button
-          type="button"
-          onClick={() => {
-            if (window.history.length > 1) router.history.back();
-            else window.location.assign("/");
-          }}
-          className="text-sm text-muted-foreground hover:text-foreground"
-        >
-          ← Voltar
-        </button>
+        <PublicPageHeader />
         <h1 className="mt-4 text-4xl font-bold tracking-tight">Privacidade e Segurança</h1>
         <p className="mt-4 text-muted-foreground">
           Escuta acolhedora só funciona quando você confia no espaço. Aqui está, em linguagem

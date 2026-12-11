@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Logo } from "@/components/Logo";
+import { PublicPageHeader } from "@/components/PublicPageHeader";
 import { ChevronDown, Heart, GraduationCap, Clock } from "lucide-react";
 
 export const Route = createFileRoute("/seja-voluntario")({
@@ -46,12 +46,7 @@ const FAQS = [
 function SejaVoluntario() {
   return (
     <main id="conteudo" className="mx-auto max-w-4xl px-4 py-16">
-      <div className="mb-8 flex items-center justify-between">
-        <Logo size={48} />
-        <Link to="/" className="text-sm text-primary hover:underline">
-          ← Início
-        </Link>
-      </div>
+      <PublicPageHeader className="mb-8" />
 
       <h1 className="text-4xl font-bold text-primary">Seja voluntário</h1>
       <p className="mt-4 max-w-2xl text-lg text-foreground/80">

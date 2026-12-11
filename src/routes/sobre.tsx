@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Heart, Shield, Users } from "lucide-react";
-import { Logo } from "@/components/Logo";
+import { PublicPageHeader } from "@/components/PublicPageHeader";
 
 export const Route = createFileRoute("/sobre")({
   component: SobrePage,
@@ -26,12 +26,7 @@ export const Route = createFileRoute("/sobre")({
 function SobrePage() {
   return (
     <main id="conteudo" className="mx-auto max-w-3xl px-4 py-16">
-      <div className="mb-8 flex items-center justify-between">
-        <Logo size={48} />
-        <Link to="/" className="text-sm text-primary hover:underline">
-          ← Início
-        </Link>
-      </div>
+      <PublicPageHeader className="mb-8" />
 
       <h1 className="text-4xl font-bold text-primary">Nossa história</h1>
       <p className="mt-4 text-lg leading-relaxed text-foreground/90">

@@ -33,6 +33,7 @@ import {
   SheetClose,
 } from "@/components/ui/sheet";
 import { RouteFade } from "@/components/RouteFade";
+import { RoutePending } from "@/components/RoutePending";
 import type { User } from "@supabase/supabase-js";
 import type { ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -50,6 +51,8 @@ export function AppShell({
 }) {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Durante a troca de rota, não manter a tela anterior visível: skeleton imediato.
+  const isNavigating = useRouterState({ select: (s) => s.isLoading });
   const [alias, setAlias] = useState<string>("");
   const { collapsed, toggle } = useSidebarToggle("ui:appSidebarCollapsed");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -451,7 +454,7 @@ export function AppShell({
               </div>
             </div>
           )}
-          <RouteFade>{children}</RouteFade>
+          {isNavigating ? <RoutePending /> : <RouteFade>{children}</RouteFade>}
         </main>
         <nav
           aria-label="Navegação principal"

@@ -1,21 +1,65 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bell, BellOff, BellRing, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
+import { supabase } from "@/integrations/supabase/client";
 
-export function PushNotificationCard() {
+const DISMISS_MS = 30 * 24 * 60 * 60 * 1000;
+function dismissKey(userId: string | null) {
+  return userId ? `desabafo:push-dismissed-until:${userId}` : "desabafo:push-dismissed-until";
+}
+
+export function PushNotificationCard({ forceShow = false }: { forceShow?: boolean } = {}) {
   const { status, busy, preview, configured, enable, disable, test } = usePushNotifications();
-  const [dismissed, setDismissed] = useState(() => {
+  // null = ainda verificando dispensa/usuário; não piscar o card antes disso.
+  const [dismissed, setDismissed] = useState<boolean | null>(forceShow ? false : null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [isVolunteer, setIsVolunteer] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      const uid = data.session?.user.id ?? null;
+      if (!alive) return;
+      setUserId(uid);
+      if (uid) {
+        const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", uid);
+        if (alive) setIsVolunteer((roles ?? []).some((r) => r.role === "volunteer"));
+      }
+      if (forceShow) {
+        setDismissed(false);
+        return;
+      }
+      try {
+        const until = Math.max(
+          Number(localStorage.getItem(dismissKey(uid)) ?? 0),
+          // Dispensa antiga sem dono continua valendo neste aparelho.
+          Number(localStorage.getItem("desabafo:push-dismissed-until") ?? 0),
+        );
+        if (alive) setDismissed(until > Date.now());
+      } catch {
+        if (alive) setDismissed(false);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [forceShow]);
+
+  function dismiss() {
     try {
-      return Number(localStorage.getItem("desabafo:push-dismissed-until") ?? 0) > Date.now();
+      localStorage.setItem(dismissKey(userId), String(Date.now() + DISMISS_MS));
     } catch {
-      return false;
+      // Mantém apenas o fechamento nesta tela.
     }
-  });
+    setDismissed(true);
+  }
 
   // Sem VAPID no servidor o push não funciona: não prometer nem mostrar o card.
   if (configured !== true) return null;
-  if (dismissed && status !== "granted") return null;
+  if (dismissed === null) return null;
+  if (dismissed && !forceShow) return null;
 
   async function handleEnable() {
     const r = await enable();
@@ -57,8 +101,9 @@ export function PushNotificationCard() {
         <div className="min-w-0 flex-1">
           <h3 className="text-sm font-semibold sm:text-base">Notificações no seu dispositivo</h3>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
-            Receba avisos quando alguém entrar na fila e quando um voluntário aceitar sua conversa —
-            mesmo com o app em segundo plano.
+            {isVolunteer
+              ? "Receba avisos quando alguém entrar na fila de escuta — mesmo com o app em segundo plano."
+              : "Receba um aviso quando um voluntário aceitar sua conversa — mesmo com o app em segundo plano."}
           </p>
 
           {preview && (
@@ -110,22 +155,13 @@ export function PushNotificationCard() {
                 Ativar notificações
               </button>
             )}
-            {status !== "granted" && (
+            {!forceShow && (
               <button
-                onClick={() => {
-                  try {
-                    localStorage.setItem(
-                      "desabafo:push-dismissed-until",
-                      String(Date.now() + 30 * 24 * 60 * 60 * 1000),
-                    );
-                  } catch {
-                    // Mantém apenas o fechamento nesta tela.
-                  }
-                  setDismissed(true);
-                }}
+                type="button"
+                onClick={dismiss}
                 className="text-xs text-muted-foreground hover:text-foreground"
               >
-                Agora não
+                {status === "granted" ? "Ocultar por 30 dias" : "Agora não"}
               </button>
             )}
           </div>

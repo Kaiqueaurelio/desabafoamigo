@@ -16,6 +16,7 @@ export function TriageBot({
   const [history, setHistory] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [urgency, setUrgency] = useState<"low" | "medium" | "high">("low");
   const [done, setDone] = useState<{ topic: string; urgency: "low" | "medium" | "high" } | null>(
     null,
@@ -36,6 +37,7 @@ export function TriageBot({
 
   async function step(next: Turn[]) {
     setBusy(true);
+    setError("");
     try {
       const r = await call({ data: { history: next } });
       const updated: Turn[] = [...next, { role: "assistant", content: r.reply }];
@@ -44,11 +46,11 @@ export function TriageBot({
       if (r.done && r.topic) {
         setDone({ topic: r.topic, urgency: r.urgency });
       }
-    } catch (e) {
-      setHistory((h) => [
-        ...h,
-        { role: "assistant", content: e instanceof Error ? e.message : "Erro. Tente novamente." },
-      ]);
+    } catch {
+      // Erro técnico não vira fala do assistente.
+      setError(
+        "Não consegui continuar a triagem agora. Você pode tentar de novo ou pular e escrever você mesmo(a).",
+      );
     } finally {
       setBusy(false);
     }
@@ -58,7 +60,7 @@ export function TriageBot({
     const text = draft.trim();
     if (!text || busy) return;
     setDraft("");
-    const next: Turn[] = [...history, { role: "user", content: text }];
+    const next: Turn[] = [...history, { role: "user" as const, content: text }].slice(-20);
     setHistory(next);
     await step(next);
   }
@@ -133,6 +135,7 @@ export function TriageBot({
         </div>
       ) : (
         <form
+          noValidate
           onSubmit={(e) => {
             e.preventDefault();
             void send();
@@ -151,6 +154,7 @@ export function TriageBot({
             rows={1}
             maxLength={500}
             placeholder="Escreva sua resposta…"
+            aria-label="Sua resposta na triagem"
             className="max-h-32 min-h-10 min-w-0 flex-1 resize-none rounded-2xl border border-border bg-background px-3 py-2 text-base sm:text-sm outline-none focus:border-primary"
           />
           <button
@@ -164,6 +168,11 @@ export function TriageBot({
         </form>
       )}
 
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-destructive">
+          {error}
+        </p>
+      )}
       <div className="mt-3 text-center">
         <button
           onClick={onSkip}

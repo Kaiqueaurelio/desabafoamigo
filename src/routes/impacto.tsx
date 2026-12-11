@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
-import { Logo } from "@/components/Logo";
+import { PublicPageHeader } from "@/components/PublicPageHeader";
 
 export const Route = createFileRoute("/impacto")({
   component: ImpactoPage,
@@ -51,12 +51,7 @@ function ImpactoPage() {
 
   return (
     <main id="conteudo" className="mx-auto max-w-4xl px-4 py-16">
-      <div className="mb-8 flex items-center justify-between">
-        <Logo size={48} />
-        <Link to="/" className="text-sm text-primary hover:underline">
-          ← Início
-        </Link>
-      </div>
+      <PublicPageHeader className="mb-8" />
 
       <h1 className="text-4xl font-bold text-primary">Impacto em números</h1>
       <p className="mt-3 max-w-2xl text-foreground/80">

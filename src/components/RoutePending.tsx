@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function RoutePending() {
   return (
-    <main
+    <div
       aria-busy="true"
       aria-live="polite"
       className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 py-8 sm:px-6"
@@ -21,6 +21,6 @@ export function RoutePending() {
         </div>
         <Skeleton className="h-24 rounded-2xl" />
       </div>
-    </main>
+    </div>
   );
 }

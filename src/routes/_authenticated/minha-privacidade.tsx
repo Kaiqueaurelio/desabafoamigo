@@ -13,6 +13,7 @@ import {
   type PrivacyPrefs,
 } from "@/lib/privacyPrefs";
 import { useServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
 import { clearMyAiMemory } from "@/lib/aiMemory.functions";
 
 export const Route = createFileRoute("/_authenticated/minha-privacidade")({
@@ -37,19 +38,38 @@ export const Route = createFileRoute("/_authenticated/minha-privacidade")({
 
 function Page() {
   const [p, setP] = useState<PrivacyPrefs>(DEFAULT_PREFS);
+  const [userId, setUserId] = useState<string | null>(null);
   const clearMemory = useServerFn(clearMyAiMemory);
-  useEffect(() => setP(loadPrefs()), []);
+  useEffect(() => {
+    let alive = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      const uid = data.session?.user.id ?? null;
+      setUserId(uid);
+      setP(loadPrefs(uid));
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
   const upd = (patch: Partial<PrivacyPrefs>) => {
     const n = { ...p, ...patch };
     setP(n);
-    savePrefs(n);
-    if (patch.keepAiHistory === false) clearAiHistory();
+    savePrefs(n, userId);
+    if (patch.keepAiHistory === false) clearAiHistory(userId);
     if (patch.rememberAiContext === false || patch.aiConsent === false) {
       void clearMemory()
         .then(() => toast.success("Memória de contexto apagada"))
         .catch(() => toast.error("Não foi possível apagar a memória agora."));
     }
   };
+  if (!userId)
+    return (
+      <div className="mx-auto w-full max-w-3xl p-6 text-sm text-muted-foreground" role="status">
+        Carregando suas preferências…
+      </div>
+    );
+
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5 p-4 sm:p-6">
       <header className="space-y-1">
@@ -58,7 +78,8 @@ function Page() {
           Minha Privacidade
         </h1>
         <p className="text-muted-foreground">
-          Você decide o que fica guardado. Estas preferências valem para este aparelho.
+          Você decide o que fica guardado. Estas preferências valem para a sua conta neste aparelho
+          e não são herdadas por outra conta.
         </p>
       </header>
 
@@ -118,7 +139,7 @@ function Page() {
           <Button
             variant="outline"
             onClick={() => {
-              clearAiHistory();
+              clearAiHistory(userId);
               toast.success("Histórico da IA apagado deste aparelho");
             }}
           >

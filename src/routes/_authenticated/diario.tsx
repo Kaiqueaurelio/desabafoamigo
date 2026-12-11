@@ -40,16 +40,27 @@ function Diario() {
   const [notice, setNotice] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [confirmMoodOnly, setConfirmMoodOnly] = useState(false);
   const prompt = useMemo(() => todaysPrompt(), []);
 
   async function load(userId: string) {
     const pending = readPendingMoodEntries(userId).map((entry) => ({ ...entry, pending: true }));
-    const { data } = await supabase
+    const { data, error: loadErr } = await supabase
       .from("mood_entries")
       .select("*")
       .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(60);
+    if (loadErr) {
+      // Erro de carga visível; registros pendentes deste aparelho continuam à vista.
+      setLoadError(
+        "Não foi possível carregar seus registros agora. Os que estão neste aparelho continuam abaixo; tente novamente quando estiver online.",
+      );
+      setEntries(pending.sort((a, b) => b.created_at.localeCompare(a.created_at)));
+      return;
+    }
+    setLoadError("");
     const synced = (data ?? []) as Entry[];
     const syncedIds = new Set(synced.map((entry) => entry.id));
     setEntries(
@@ -61,26 +72,46 @@ function Diario() {
 
   useEffect(() => {
     (async () => {
-      const { data: u } = await supabase.auth.getUser();
-      if (!u.user) return;
+      const { data: u, error: userError } = await supabase.auth.getUser();
+      if (userError || !u.user) {
+        setLoadError(
+          "Não foi possível identificar sua sessão. Entre novamente para ver seu diário.",
+        );
+        return;
+      }
       setMe(u.user.id);
       await syncPendingMoodEntries(u.user.id);
       await load(u.user.id);
     })();
   }, []);
 
-  async function saveJournal(e: React.FormEvent) {
-    e.preventDefault();
+  async function persist(note: string) {
     if (!me || saving) return;
     setSaving(true);
     setError("");
+    setNotice("");
     const savedMood = MOODS.find((option) => option.value === mood)?.label ?? "humor";
-    enqueueMoodEntry({ userId: me, mood, note: text });
+    const entry = enqueueMoodEntry({ userId: me, mood, note });
     await syncPendingMoodEntries(me);
+    const stillPending = readPendingMoodEntries(me).some((item) => item.id === entry.id);
     setText("");
-    setNotice(`Registro guardado com humor “${savedMood}”.`);
+    setConfirmMoodOnly(false);
+    setNotice(
+      stillPending
+        ? `Registro com humor “${savedMood}” guardado neste aparelho, aguardando sincronização.`
+        : `Registro guardado com humor “${savedMood}”.`,
+    );
     await load(me);
     setSaving(false);
+  }
+
+  async function saveJournal(e: React.FormEvent) {
+    e.preventDefault();
+    if (!text.trim()) {
+      setError("Escreva algo para guardar no diário, ou use “Registrar só o humor”.");
+      return;
+    }
+    await persist(text);
   }
 
   async function remove(entry: Entry) {
@@ -121,7 +152,7 @@ function Diario() {
         </div>
       </div>
 
-      <form onSubmit={saveJournal} className="journal-page mt-6 p-5 sm:p-7">
+      <form onSubmit={saveJournal} noValidate className="journal-page mt-6 p-5 sm:p-7">
         <p className="text-sm font-medium text-muted-foreground">
           {new Date().toLocaleDateString("pt-BR", {
             weekday: "long",
@@ -131,7 +162,8 @@ function Diario() {
         </p>
         <h2 className="mt-2 text-xl font-semibold text-foreground">Como você está agora?</h2>
         <p className="text-xs text-muted-foreground">
-          Marque um humor e escreva só se quiser. Sem sequência para manter e sem nota para cumprir.
+          Marque um humor e escreva para guardar no diário. Se quiser só o humor, use a ação
+          separada abaixo — nada é registrado só por tocar num humor.
         </p>
         <div className="mt-4 border-l-2 border-border pl-3">
           <div>
@@ -170,14 +202,22 @@ function Diario() {
             </button>
           ))}
         </div>
+        <label htmlFor="diario-texto" className="mt-4 block text-sm font-medium text-foreground">
+          Seu registro
+        </label>
         <textarea
+          id="diario-texto"
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={7}
           maxLength={2000}
           placeholder="O que está passando pela sua cabeça hoje?"
-          className="journal-textarea mt-4"
+          aria-describedby="diario-texto-ajuda"
+          className="journal-textarea mt-1"
         />
+        <p id="diario-texto-ajuda" className="text-xs text-muted-foreground">
+          {text.length}/2000 caracteres. Sem texto, nada é guardado pelo botão principal.
+        </p>
         {notice && (
           <p className="mt-3 text-sm text-muted-foreground" role="status">
             {notice}
@@ -188,13 +228,82 @@ function Diario() {
             {error}
           </p>
         )}
-        <button type="submit" disabled={saving || !me} className="btn-primary mt-3 text-sm">
-          {saving ? "Salvando..." : text.trim() ? "Guardar no diário" : "Registrar humor"}
-        </button>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            type="submit"
+            disabled={saving || !me || !text.trim()}
+            className="btn-primary text-sm disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {saving ? "Salvando..." : "Guardar no diário"}
+          </button>
+          {text && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => {
+                setText("");
+                setError("");
+                setNotice("Rascunho limpo. Nada foi guardado.");
+              }}
+              className="rounded-full border border-border px-4 py-2 text-sm text-muted-foreground hover:bg-muted"
+            >
+              Cancelar e limpar rascunho
+            </button>
+          )}
+          {!confirmMoodOnly ? (
+            <button
+              type="button"
+              disabled={saving || !me}
+              onClick={() => setConfirmMoodOnly(true)}
+              className="rounded-full border border-border px-4 py-2 text-sm font-medium text-primary hover:bg-brand-soft"
+            >
+              Registrar só o humor
+            </button>
+          ) : (
+            <span className="flex flex-wrap items-center gap-2 text-sm">
+              <span>
+                Registrar só o humor “{MOODS.find((o) => o.value === mood)?.label}”, sem texto?
+              </span>
+              <button
+                type="button"
+                disabled={saving || !me}
+                onClick={() => void persist("")}
+                className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+              >
+                Confirmar
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => setConfirmMoodOnly(false)}
+                className="rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-muted"
+              >
+                Cancelar
+              </button>
+            </span>
+          )}
+        </div>
       </form>
 
       <section className="mt-8">
         <h2 className="mb-3 text-lg font-semibold text-foreground">Seus registros</h2>
+        {loadError && (
+          <div
+            role="alert"
+            className="mb-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+          >
+            <p>{loadError}</p>
+            {me && (
+              <button
+                type="button"
+                onClick={() => void load(me)}
+                className="mt-2 font-semibold underline underline-offset-2"
+              >
+                Tentar carregar de novo
+              </button>
+            )}
+          </div>
+        )}
         {entries.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             Nenhum registro ainda. O primeiro pode ser só o humor de agora.

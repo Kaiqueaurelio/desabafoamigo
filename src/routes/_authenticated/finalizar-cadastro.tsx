@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Mail, ShieldCheck, UserRoundCheck, ArrowLeft, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getAuthErrorMessage } from "@/lib/authErrors";
 
 export const Route = createFileRoute("/_authenticated/finalizar-cadastro")({
   component: FinishRegistrationPage,
@@ -75,7 +76,12 @@ function FinishRegistrationPage() {
           "Esse e-mail já está associado a outra conta. Saia da sessão e entre na conta existente; não criaremos outra conta para evitar separar seus dados.",
         );
       } else {
-        setError(raw);
+        setError(
+          getAuthErrorMessage(
+            cause,
+            typeof navigator !== "undefined" ? navigator.onLine : undefined,
+          ),
+        );
       }
     } finally {
       setLoading(false);
@@ -103,7 +109,9 @@ function FinishRegistrationPage() {
       setConfirmPassword("");
       window.setTimeout(() => navigate({ to: "/inicio" }), 1400);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Não foi possível salvar sua senha.");
+      setError(
+        getAuthErrorMessage(cause, typeof navigator !== "undefined" ? navigator.onLine : undefined),
+      );
     } finally {
       setLoading(false);
     }

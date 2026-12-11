@@ -144,7 +144,16 @@ function AuthPage() {
     void supabase.auth.getSession().then(({ data }) => {
       if (!alive || recoveryStarted.current) return;
       if (data.session) {
-        if (next) window.location.assign(next);
+        const isAnonymous = data.session.user.is_anonymous === true;
+        const nextNeedsAccount = !!next && (next.startsWith("/pro") || next.startsWith("/admin"));
+        if (isAnonymous && nextNeedsAccount) {
+          // Visitante pediu área de voluntário/admin: mostrar login em vez de
+          // devolver para a rota e criar loop auth <-> pro.
+          setMode("signin");
+          setInfo(
+            "Entre com sua conta para acessar essa área. Sua sessão de visitante continua neste aparelho.",
+          );
+        } else if (next) window.location.assign(next);
         else navigate({ to: "/inicio" });
       } else if (guest && !guestStarted.current) {
         guestStarted.current = true;
@@ -255,7 +264,7 @@ function AuthPage() {
         const emailRedirectTo = next
           ? `${window.location.origin}${next}`
           : `${window.location.origin}/inicio`;
-        const { error } = await supabase.auth.signUp({
+        const { data: signupData, error } = await supabase.auth.signUp({
           email: normalizedEmail,
           password: exactPassword,
           options: { emailRedirectTo },
@@ -273,6 +282,17 @@ function AuthPage() {
           }
         }
         if (error) throw error;
+        if (!signupData.session) {
+          // Conta criada mas sem sessão (confirmação de e-mail pendente):
+          // não navegar para /inicio, senão o guard criaria um convidado e
+          // mascararia que a conta ainda não está ativa.
+          persistRemember(normalizedEmail);
+          setMode("signin");
+          setInfo(
+            "Conta criada. Confirme seu e-mail pelo link que enviamos e depois entre aqui com sua senha.",
+          );
+          return;
+        }
       } else {
         await signInAndRoute(normalizedEmail, exactPassword);
         persistRemember(normalizedEmail);
@@ -396,10 +416,19 @@ function AuthPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center bg-brand-soft px-4">
       <div className="w-full max-w-md rounded-3xl bg-card p-8 shadow-[var(--shadow-calm)]">
-        <Link to="/" className="mb-6 flex items-center gap-2">
-          <Logo size={28} />
-          <span className="text-sm font-semibold text-primary">Desabafo Amigo</span>
-        </Link>
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <Link
+            to="/"
+            className="flex min-w-0 items-center gap-2"
+            aria-label="Desabafo Amigo — página inicial"
+          >
+            <Logo size={28} decorative />
+            <span className="truncate text-sm font-semibold text-primary">Desabafo Amigo</span>
+          </Link>
+          <Link to="/" className="shrink-0 text-sm font-medium text-primary hover:underline">
+            ← Voltar ao início
+          </Link>
+        </div>
         <h1 id="auth-title" className="text-2xl font-bold text-primary">
           {mode === "signup"
             ? "Criar conta"

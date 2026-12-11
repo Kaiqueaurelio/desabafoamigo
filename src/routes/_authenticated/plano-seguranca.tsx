@@ -33,9 +33,13 @@ function SafetyPlanPage() {
   const [plan, setPlan] = useState<Plan>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let alive = true;
+    setLoading(true);
+    setLoadError("");
     load()
       .then((row) => {
         if (!alive || !row) return;
@@ -48,14 +52,23 @@ function SafetyPlanPage() {
           share_location_with_contact: !!row.share_location_with_contact,
         });
       })
-      .catch(() => {})
+      .catch(() => {
+        if (alive)
+          setLoadError(
+            "Não foi possível carregar seu plano agora. Para não sobrescrever o que já está salvo, a edição fica bloqueada até carregar.",
+          );
+      })
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
-  }, [load]);
+  }, [load, reloadKey]);
 
   async function onSave() {
+    if (loading || loadError) {
+      toast.error("Aguarde carregar seu plano antes de salvar, para não sobrescrever o salvo.");
+      return;
+    }
     const hasContent = [
       plan.emergency_contact_name,
       plan.emergency_contact_phone,
@@ -93,95 +106,111 @@ function SafetyPlanPage() {
         </p>
       </header>
 
-      <section className="rounded-2xl border border-primary/30 bg-brand-soft/40 p-5 space-y-4">
-        <div className="flex items-start gap-3">
-          <HeartPulse className="mt-0.5 size-5 text-primary" aria-hidden />
-          <div>
-            <h2 className="font-medium">Contato de confiança</h2>
-            <p className="text-xs text-muted-foreground">
-              Quem você gostaria que soubesse se acontecer algo? O app só envia mensagem para essa
-              pessoa se <strong>você</strong> apertar o botão de ajuda — nunca automaticamente.
-            </p>
+      {loadError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+        >
+          <p>{loadError}</p>
+          <button
+            type="button"
+            onClick={() => setReloadKey((k) => k + 1)}
+            className="mt-2 font-semibold underline underline-offset-2"
+          >
+            Tentar carregar de novo
+          </button>
+        </div>
+      )}
+      <fieldset disabled={loading || !!loadError} className="space-y-6 disabled:opacity-70">
+        <section className="rounded-2xl border border-primary/30 bg-brand-soft/40 p-5 space-y-4">
+          <div className="flex items-start gap-3">
+            <HeartPulse className="mt-0.5 size-5 text-primary" aria-hidden />
+            <div>
+              <h2 className="font-medium">Contato de confiança</h2>
+              <p className="text-xs text-muted-foreground">
+                Quem você gostaria que soubesse se acontecer algo? O app só envia mensagem para essa
+                pessoa se <strong>você</strong> apertar o botão de ajuda — nunca automaticamente.
+              </p>
+            </div>
           </div>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-sm space-y-1">
-            <span className="font-medium">Nome</span>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="text-sm space-y-1">
+              <span className="font-medium">Nome</span>
+              <input
+                value={plan.emergency_contact_name ?? ""}
+                onChange={(e) => setPlan({ ...plan, emergency_contact_name: e.target.value })}
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                placeholder="Ex.: Maria (irmã)"
+                maxLength={120}
+              />
+            </label>
+            <label className="text-sm space-y-1">
+              <span className="font-medium flex items-center gap-1">
+                <Phone className="size-3.5" /> Telefone (com DDD)
+              </span>
+              <input
+                value={plan.emergency_contact_phone ?? ""}
+                onChange={(e) => setPlan({ ...plan, emergency_contact_phone: e.target.value })}
+                className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                placeholder="+55 11 91234-5678"
+                inputMode="tel"
+                maxLength={30}
+              />
+            </label>
+          </div>
+          <label className="flex items-start gap-2 text-sm">
             <input
-              value={plan.emergency_contact_name ?? ""}
-              onChange={(e) => setPlan({ ...plan, emergency_contact_name: e.target.value })}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
-              placeholder="Ex.: Maria (irmã)"
-              maxLength={120}
+              type="checkbox"
+              checked={plan.share_location_with_contact}
+              onChange={(e) => setPlan({ ...plan, share_location_with_contact: e.target.checked })}
+              className="mt-1"
             />
-          </label>
-          <label className="text-sm space-y-1">
-            <span className="font-medium flex items-center gap-1">
-              <Phone className="size-3.5" /> Telefone (com DDD)
+            <span>
+              Autorizo que, quando <strong>eu</strong> apertar “Preciso de ajuda agora”, o app abra
+              o aplicativo de SMS do meu celular com uma mensagem pronta contendo minha localização
+              aproximada para este contato.
             </span>
-            <input
-              value={plan.emergency_contact_phone ?? ""}
-              onChange={(e) => setPlan({ ...plan, emergency_contact_phone: e.target.value })}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
-              placeholder="+55 11 91234-5678"
-              inputMode="tel"
-              maxLength={30}
-            />
           </label>
+        </section>
+
+        <PlanField
+          label="Meus motivos para viver"
+          hint="Pessoas, animais, projetos, memórias — qualquer coisa que te lembra por que continuar."
+          value={plan.reasons_to_live ?? ""}
+          onChange={(v) => setPlan({ ...plan, reasons_to_live: v })}
+        />
+        <PlanField
+          label="Meus sinais de alerta"
+          hint="Pensamentos, sensações ou situações que costumam anteceder uma crise."
+          value={plan.warning_signs ?? ""}
+          onChange={(v) => setPlan({ ...plan, warning_signs: v })}
+        />
+        <PlanField
+          label="Estratégias que me acalmam"
+          hint="Respiração, música, caminhar, ligar para alguém — o que já funcionou antes."
+          value={plan.coping_strategies ?? ""}
+          onChange={(v) => setPlan({ ...plan, coping_strategies: v })}
+        />
+
+        <div className="flex items-start gap-2 rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground">
+          <Info className="mt-0.5 size-4 text-primary" />
+          <p>
+            O Desabafo Amigo não substitui atendimento profissional. Em risco imediato, ligue para o
+            <a href="tel:188" className="mx-1 font-semibold text-primary underline">
+              CVV 188
+            </a>
+            ou{" "}
+            <a href="tel:192" className="mx-1 font-semibold text-primary underline">
+              SAMU 192
+            </a>
+            .
+          </p>
         </div>
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={plan.share_location_with_contact}
-            onChange={(e) => setPlan({ ...plan, share_location_with_contact: e.target.checked })}
-            className="mt-1"
-          />
-          <span>
-            Autorizo que, quando <strong>eu</strong> apertar “Preciso de ajuda agora”, o app abra o
-            aplicativo de SMS do meu celular com uma mensagem pronta contendo minha localização
-            aproximada para este contato.
-          </span>
-        </label>
-      </section>
-
-      <PlanField
-        label="Meus motivos para viver"
-        hint="Pessoas, animais, projetos, memórias — qualquer coisa que te lembra por que continuar."
-        value={plan.reasons_to_live ?? ""}
-        onChange={(v) => setPlan({ ...plan, reasons_to_live: v })}
-      />
-      <PlanField
-        label="Meus sinais de alerta"
-        hint="Pensamentos, sensações ou situações que costumam anteceder uma crise."
-        value={plan.warning_signs ?? ""}
-        onChange={(v) => setPlan({ ...plan, warning_signs: v })}
-      />
-      <PlanField
-        label="Estratégias que me acalmam"
-        hint="Respiração, música, caminhar, ligar para alguém — o que já funcionou antes."
-        value={plan.coping_strategies ?? ""}
-        onChange={(v) => setPlan({ ...plan, coping_strategies: v })}
-      />
-
-      <div className="flex items-start gap-2 rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground">
-        <Info className="mt-0.5 size-4 text-primary" />
-        <p>
-          O Desabafo Amigo não substitui atendimento profissional. Em risco imediato, ligue para o
-          <a href="tel:188" className="mx-1 font-semibold text-primary underline">
-            CVV 188
-          </a>
-          ou{" "}
-          <a href="tel:192" className="mx-1 font-semibold text-primary underline">
-            SAMU 192
-          </a>
-          .
-        </p>
-      </div>
-
+      </fieldset>
       <button
         type="button"
         onClick={onSave}
-        disabled={loading || saving}
+        disabled={loading || saving || !!loadError}
         className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60"
       >
         <Save className="size-4" /> {saving ? "Salvando..." : "Salvar meu plano"}

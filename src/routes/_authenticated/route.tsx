@@ -1,6 +1,29 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
+import { RoutePending } from "@/components/RoutePending";
+
+// Áreas de apoio onde entrar como convidado é a intenção explícita dos CTAs
+// (Ella, voluntário, diário, relaxar...). Fora daqui — conta, privacidade,
+// dados, plano, voluntário(a)/pro — rota protegida sem sessão vai para o
+// login; nunca criamos convidado silenciosamente para qualquer rota.
+const GUEST_ALLOWED_PREFIXES = [
+  "/inicio",
+  "/ia",
+  "/conversar",
+  "/minha-fila",
+  "/consultas",
+  "/consulta",
+  "/diario",
+  "/apoio",
+  "/relaxar",
+  "/respirar",
+];
+function isGuestAllowedPath(pathname: string) {
+  return GUEST_ALLOWED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(prefix + "/"),
+  );
+}
 
 let roleCache: { userId: string; roles: Array<{ role: string }>; expiresAt: number } | null = null;
 
@@ -23,8 +46,11 @@ export const Route = createFileRoute("/_authenticated")({
       throw redirectToLogin();
     }
 
-    // A área de apoio é acessível sem cadastro. Se não existir sessão,
-    // tentamos criar uma sessão anônima; falhas devem levar ao login, não à tela global.
+    // Só as áreas de apoio criam sessão de convidado. As demais rotas
+    // protegidas respeitam o login (com retorno para a rota pedida).
+    if (!error && !data.user && !isGuestAllowedPath(location.pathname)) {
+      throw redirectToLogin();
+    }
     if (!error && !data.user) {
       try {
         const guest = await supabase.auth.signInAnonymously();
@@ -42,7 +68,20 @@ export const Route = createFileRoute("/_authenticated")({
 
     // Sessões anônimas podem usar recursos de acolhimento, mas não a área de voluntários.
     const isAnonymous = data.user.is_anonymous === true;
-    if (isAnonymous && location.pathname.startsWith("/pro")) throw redirectToLogin();
+    if (
+      isAnonymous &&
+      !isGuestAllowedPath(location.pathname) &&
+      location.pathname !== "/finalizar-cadastro" &&
+      location.pathname !== "/meus-dados" &&
+      location.pathname !== "/minha-privacidade" &&
+      location.pathname !== "/transparencia" &&
+      location.pathname !== "/plano-seguranca" &&
+      location.pathname !== "/configuracoes"
+    ) {
+      // Ex.: /pro/* — visitante não entra; login sem loop (auth não devolve
+      // sessão anônima para rota de voluntário).
+      throw redirectToLogin();
+    }
 
     // A falha ao consultar papéis não concede privilégios: o usuário segue como
     // usuário comum até que o banco confirme explicitamente uma role privilegiada.
@@ -74,6 +113,9 @@ export const Route = createFileRoute("/_authenticated")({
     const isAdmin = roles.some((r) => r.role === "admin");
     return { user: data.user, isPro, isAdmin, isAnonymous };
   },
+  pendingComponent: RoutePending,
+  pendingMs: 0,
+  pendingMinMs: 0,
   component: LayoutRoute,
 });
 

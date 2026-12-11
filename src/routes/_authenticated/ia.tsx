@@ -27,7 +27,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { aiChat, transcribeVoice } from "@/lib/aiChat.functions";
 import { enqueueMe, cancelMyQueue } from "@/lib/queue.functions";
-import { loadPrefs, AI_HISTORY_KEY, type PrivacyPrefs } from "@/lib/privacyPrefs";
+import { loadPrefs, aiHistoryKey, clearAiHistory, type PrivacyPrefs } from "@/lib/privacyPrefs";
 import { assessRisk, FALLBACK_REPLY, type RiskLevel } from "@/lib/aiSafety";
 import { EllaVoiceMode } from "@/components/EllaVoiceMode";
 
@@ -149,6 +149,8 @@ function Page() {
   const [mediaError, setMediaError] = useState("");
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [endedNotice, setEndedNotice] = useState(false);
+  const [chatError, setChatError] = useState("");
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(
     () => () => {
@@ -165,27 +167,40 @@ function Page() {
   );
 
   useEffect(() => {
-    const p = loadPrefs();
-    setPrefs(p);
-    if (p.keepAiHistory) {
-      try {
-        const s = JSON.parse(localStorage.getItem(AI_HISTORY_KEY) || "null") as {
-          at: number;
-          msgs: M[];
-        } | null;
-        const maxAge = (p.retentionDays || 0) * 86400000;
-        if (s && maxAge && Date.now() - s.at < maxAge) {
-          const cleaned = Array.isArray(s.msgs)
-            ? s.msgs.filter((message) => !isStaleTechnicalReply(message))
-            : [];
-          setMsgs(cleaned.length ? cleaned : [GREETING]);
-          if (cleaned.length !== s.msgs.length)
-            localStorage.setItem(AI_HISTORY_KEY, JSON.stringify({ at: Date.now(), msgs: cleaned }));
-        } else localStorage.removeItem(AI_HISTORY_KEY);
-      } catch {
-        /* ignore */
+    let alive = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      const uid = data.session?.user.id ?? null;
+      setUserId(uid);
+      // Consentimento/histórico são da conta atual, nunca herdados de outra.
+      const p = loadPrefs(uid);
+      setPrefs(p);
+      if (p.keepAiHistory && uid) {
+        try {
+          const stored = JSON.parse(localStorage.getItem(aiHistoryKey(uid)) || "null") as {
+            at: number;
+            msgs: M[];
+          } | null;
+          const maxAge = (p.retentionDays || 0) * 86400000;
+          if (stored && maxAge && Date.now() - stored.at < maxAge) {
+            const cleaned = Array.isArray(stored.msgs)
+              ? stored.msgs.filter((message) => !isStaleTechnicalReply(message))
+              : [];
+            setMsgs(cleaned.length ? cleaned : [GREETING]);
+            if (cleaned.length !== stored.msgs.length)
+              localStorage.setItem(
+                aiHistoryKey(uid),
+                JSON.stringify({ at: Date.now(), msgs: cleaned }),
+              );
+          } else clearAiHistory(uid);
+        } catch {
+          /* ignore */
+        }
       }
-    }
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
   useEffect(() => {
     if (!queueId) return;
@@ -294,9 +309,9 @@ function Page() {
   useEffect(() => {
     const container = chatScroll.current;
     if (container) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
-    if (prefs?.keepAiHistory && prefs.retentionDays)
-      localStorage.setItem(AI_HISTORY_KEY, JSON.stringify({ at: Date.now(), msgs }));
-  }, [msgs, prefs]);
+    if (prefs?.keepAiHistory && prefs.retentionDays && userId)
+      localStorage.setItem(aiHistoryKey(userId), JSON.stringify({ at: Date.now(), msgs }));
+  }, [msgs, prefs, userId]);
 
   function addMediaFiles(files: File[]) {
     for (const file of files) {
@@ -436,6 +451,8 @@ function Page() {
       setRisk((current) => (current === "urgent" ? current : localRisk.level));
     if (localRisk.offerHuman) setOfferHuman(true);
     setMsgs(next);
+    setChatError("");
+    setEndedNotice(false);
     if (!override) setText("");
     if (!override) setMedia([]);
     setBusy(true);
@@ -473,7 +490,8 @@ function Page() {
           consent: prefs?.aiConsent === true,
           rememberContext: prefs?.rememberAiContext === true,
           retentionDays: prefs?.retentionDays ?? 0,
-          messages: next.slice(1),
+          // Janela recente: histórico longo não quebra o limite do servidor (32).
+          messages: next.slice(1).slice(-32),
           attachments,
         },
       });
@@ -481,17 +499,11 @@ function Page() {
       setDegraded(r.degraded);
       if (r.risk.level !== "none") setRisk((cur) => (cur === "urgent" ? cur : r.risk.level));
       if (r.risk.offerHuman) setOfferHuman(true);
-    } catch (error) {
-      setMsgs([
-        ...next,
-        {
-          role: "assistant",
-          content:
-            error instanceof Error
-              ? error.message
-              : "Não consegui processar sua mensagem agora. Você pode tentar novamente ou falar com um voluntário.",
-        },
-      ]);
+    } catch {
+      // Erro técnico não entra como resposta da Ella nem no histórico salvo.
+      setChatError(
+        "Não consegui responder agora. Sua mensagem ficou na conversa — tente enviar de novo ou fale com um voluntário.",
+      );
       setDegraded(true);
       setOfferHuman(true);
       setRisk((current) =>
@@ -513,10 +525,18 @@ function Page() {
     setRisk("none");
     setOfferHuman(false);
     setMedia([]);
-    localStorage.removeItem(AI_HISTORY_KEY);
+    setChatError("");
+    clearAiHistory(userId);
   }
 
-  if (prefs && !prefs.aiConsent)
+  if (!prefs)
+    return (
+      <div className="reading-column p-6 text-sm text-muted-foreground" role="status">
+        Carregando suas preferências…
+      </div>
+    );
+
+  if (!prefs.aiConsent)
     return (
       <div className="reading-column space-y-4 p-6">
         <Bot className="h-10 w-10 text-primary" aria-hidden />
@@ -741,9 +761,20 @@ function Page() {
           </Button>
         )}
       </div>
+      {confirmEnd && (
+        <p className="text-xs text-muted-foreground" role="status">
+          Encerrar apaga esta conversa da tela{userId ? " e o histórico salvo deste aparelho" : ""}.
+          Toque em “Confirmar encerramento” para continuar ou em “Continuar conversando” para ficar.
+        </p>
+      )}
       {endedNotice && (
         <p className="text-xs text-muted-foreground" role="status">
           Conversa encerrada. Você pode começar outra quando quiser.
+        </p>
+      )}
+      {chatError && (
+        <p className="text-sm text-destructive" role="alert">
+          {chatError}
         </p>
       )}
       {mediaError && (
@@ -776,6 +807,7 @@ function Page() {
         </div>
       )}
       <form
+        noValidate
         className="flex min-w-0 items-end gap-2"
         onSubmit={(e) => {
           e.preventDefault();

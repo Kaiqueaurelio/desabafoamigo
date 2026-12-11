@@ -129,6 +129,9 @@ function Landing() {
                 <a href="tel:190" className="hover:underline">
                   Polícia 190
                 </a>
+                <a href="tel:193" className="hover:underline">
+                  Bombeiros 193
+                </a>
               </p>
             </div>
           </section>
@@ -185,7 +188,7 @@ function Header() {
         </nav>
         <div className="flex shrink-0 items-center gap-2">
           <Link
-            to="/inicio"
+            to="/auth"
             className="btn-primary !min-h-10 !px-3 !py-2 text-xs sm:!px-4 sm:text-sm"
           >
             Entrar
@@ -271,9 +274,13 @@ function Hero() {
             transition={{ duration: 0.3 }}
             className="mt-8 flex flex-wrap gap-3"
           >
-            <Link to="/inicio" className="btn-primary inline-flex items-center gap-2">
+            <Link
+              to="/auth"
+              search={{ guest: true }}
+              className="btn-primary inline-flex items-center gap-2"
+            >
               <MessageSquareText className="size-5" />
-              Começar agora
+              Começar como convidado
               <ArrowRight className="size-4" />
             </Link>
             <a
@@ -813,6 +820,24 @@ function Footer() {
                 Ser voluntário(a)
               </Link>
             </li>
+            <li>
+              <Link to="/sobre" className="hover:text-primary inline-flex items-center gap-1">
+                <ChevronRight className="size-3" aria-hidden />
+                Sobre
+              </Link>
+            </li>
+            <li>
+              <Link to="/impacto" className="hover:text-primary inline-flex items-center gap-1">
+                <ChevronRight className="size-3" aria-hidden />
+                Impacto
+              </Link>
+            </li>
+            <li>
+              <Link to="/privacidade" className="hover:text-primary inline-flex items-center gap-1">
+                <ChevronRight className="size-3" aria-hidden />
+                Privacidade
+              </Link>
+            </li>
           </ul>
         </div>
         <div className="text-sm">
@@ -826,6 +851,12 @@ function Footer() {
             </li>
             <li>
               <strong className="text-foreground">Polícia:</strong> 190
+            </li>
+            <li>
+              <strong className="text-foreground">Bombeiros:</strong>{" "}
+              <a href="tel:193" className="hover:text-primary hover:underline">
+                193
+              </a>
             </li>
           </ul>
           <p className="mt-3 text-xs text-muted-foreground">

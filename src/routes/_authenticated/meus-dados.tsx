@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -72,12 +72,23 @@ function PrivacyPage() {
   const [format, setFormat] = useState<"json" | "csv">("json");
   const [busy, setBusy] = useState<null | "export" | "delete">(null);
   const [confirmDelete, setConfirmDelete] = useState("");
+  const [isAnonymous, setIsAnonymous] = useState<boolean | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [actionError, setActionError] = useState("");
 
   useEffect(() => {
     let alive = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (alive) setIsAnonymous(data.session?.user.is_anonymous === true);
+    });
     list()
       .then((rows) => alive && setRequests(rows as Req[]))
-      .catch(() => {})
+      .catch(() => {
+        if (alive)
+          setLoadError(
+            "Não foi possível carregar suas solicitações agora. Tente novamente em instantes.",
+          );
+      })
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
@@ -126,6 +137,13 @@ function PrivacyPage() {
   }, []);
 
   async function submit(kind: "export" | "delete") {
+    setActionError("");
+    if (isAnonymous) {
+      setActionError(
+        "Como visitante você ainda não tem senha. Finalize seu cadastro para exportar ou excluir com confirmação de identidade.",
+      );
+      return;
+    }
     if (!password) {
       toast.error("Confirme sua senha para prosseguir.");
       return;
@@ -145,7 +163,9 @@ function PrivacyPage() {
           : "Solicitação de exclusão recebida. Aguarde a confirmação abaixo.",
       );
     } catch (e) {
-      toast.error((e as Error).message);
+      const message = e instanceof Error ? e.message : "Não foi possível registrar a solicitação.";
+      setActionError(message);
+      toast.error(message);
     } finally {
       setBusy(null);
     }
@@ -179,6 +199,35 @@ function PrivacyPage() {
           real.
         </p>
       </header>
+
+      {isAnonymous && (
+        <section
+          role="status"
+          className="rounded-2xl border border-primary/30 bg-brand-soft/60 p-5 space-y-2"
+        >
+          <h2 className="font-semibold text-primary">Você está como visitante, sem senha</h2>
+          <p className="text-sm text-muted-foreground">
+            Exportar e excluir pedem confirmação com senha para proteger seus dados. Como visitante
+            ainda não há senha nesta conta, então essas ações ficam desativadas aqui. Finalize seu
+            cadastro (e-mail + senha, mantendo esta mesma conta) e volte a esta página para exercer
+            seus direitos LGPD.
+          </p>
+          <Link
+            to="/finalizar-cadastro"
+            className="inline-flex min-h-10 items-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90"
+          >
+            Finalizar cadastro
+          </Link>
+        </section>
+      )}
+      {(loadError || actionError) && (
+        <p
+          role="alert"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+        >
+          {actionError || loadError}
+        </p>
+      )}
 
       <section
         aria-labelledby="export-h"
@@ -245,14 +294,20 @@ function PrivacyPage() {
             value={password}
             onChange={setPassword}
             autoComplete="current-password"
-            placeholder="Sua senha atual"
+            placeholder={isAnonymous ? "Visitante ainda não tem senha" : "Sua senha atual"}
+            disabled={!!isAnonymous}
           />
         </label>
+        {!password && !isAnonymous && (
+          <p className="text-xs text-muted-foreground">
+            Digite sua senha para liberar a exportação.
+          </p>
+        )}
 
         <button
           type="button"
           onClick={() => submit("export")}
-          disabled={busy !== null}
+          disabled={busy !== null || !password || !!isAnonymous}
           className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60"
         >
           {busy === "export" ? (
@@ -289,7 +344,8 @@ function PrivacyPage() {
             value={password}
             onChange={setPassword}
             autoComplete="current-password"
-            placeholder="Sua senha atual"
+            placeholder={isAnonymous ? "Visitante ainda não tem senha" : "Sua senha atual"}
+            disabled={!!isAnonymous}
           />
         </label>
 
@@ -298,6 +354,7 @@ function PrivacyPage() {
             Digite <span className="font-mono">EXCLUIR</span> para confirmar
           </span>
           <input
+            disabled={!!isAnonymous}
             value={confirmDelete}
             onChange={(e) => setConfirmDelete(e.target.value)}
             className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
@@ -312,7 +369,12 @@ function PrivacyPage() {
         <button
           type="button"
           onClick={() => submit("delete")}
-          disabled={busy !== null}
+          disabled={
+            busy !== null ||
+            !password ||
+            confirmDelete.trim().toUpperCase() !== "EXCLUIR" ||
+            !!isAnonymous
+          }
           className="inline-flex items-center gap-2 rounded-full bg-rose-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-600 disabled:opacity-60"
         >
           {busy === "delete" ? (

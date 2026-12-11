@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -28,6 +28,9 @@ import {
 import { BreathingButton } from "@/components/BreathingExercise";
 
 export const Route = createFileRoute("/_authenticated/relaxar")({
+  validateSearch: (search: Record<string, unknown>): { audio?: string } => ({
+    audio: typeof search.audio === "string" ? search.audio : undefined,
+  }),
   component: RelaxarPage,
 });
 
@@ -56,6 +59,7 @@ const FAV_KEY = "desabafa:relaxar:favs";
 const VOL_KEY = "desabafa:relaxar:vol";
 
 function RelaxarPage() {
+  const { audio: initialAudioId } = Route.useSearch();
   const [tab, setTab] = useState<Tab>("audios");
   const [loading, setLoading] = useState(true);
   const [audios, setAudios] = useState<Audio[]>([]);
@@ -73,7 +77,8 @@ function RelaxarPage() {
   const setQuery = (value: string) => setQueries((prev) => ({ ...prev, [tab]: value }));
 
   // player state
-  const [currentIdx, setCurrentIdx] = useState<number | null>(null);
+  const [currentId, setCurrentId] = useState<string | null>(null);
+  const [playerError, setPlayerError] = useState("");
   const [playing, setPlaying] = useState(false);
   const [loadingTrack, setLoadingTrack] = useState(false);
   const [signedUrl, setSignedUrl] = useState<string | null>(null);
@@ -121,12 +126,16 @@ function RelaxarPage() {
           .order("sort_order")
           .order("created_at", { ascending: false }),
       ]);
-      setAudios((a.data ?? []) as Audio[]);
+      const loadedAudios = (a.data ?? []) as Audio[];
+      setAudios(loadedAudios);
+      if (initialAudioId && loadedAudios.some((audio) => audio.id === initialAudioId)) {
+        setCurrentId(initialAudioId);
+      }
       setPhrases((p.data ?? []) as Phrase[]);
       setImages((i.data ?? []) as ImgRow[]);
       setLoading(false);
     })();
-  }, []);
+  }, [initialAudioId]);
 
   const normalizedQuery = query
     .trim()
@@ -194,7 +203,9 @@ function RelaxarPage() {
   }
 
   const queue = filteredAudios;
-  const current = currentIdx !== null ? (queue[currentIdx] ?? null) : null;
+  // Faixa atual por ID: filtrar/buscar não troca o que está tocando.
+  const current = currentId ? (audios.find((audio) => audio.id === currentId) ?? null) : null;
+  const effectiveDuration = duration > 0 ? duration : (current?.duration_seconds ?? 0);
 
   // Load signed URLs when track changes
   useEffect(() => {
@@ -205,15 +216,30 @@ function RelaxarPage() {
     }
     let cancelled = false;
     setLoadingTrack(true);
+    setPlayerError("");
+    setProgress(0);
+    setDuration(0);
     (async () => {
-      const [u, c] = await Promise.all([
-        libraryMediaUrl(current.audio_url),
-        libraryMediaUrl(current.cover_url),
-      ]);
-      if (cancelled) return;
-      setSignedUrl(u);
-      setSignedCover(c);
-      setLoadingTrack(false);
+      try {
+        const [u, c] = await Promise.all([
+          libraryMediaUrl(current.audio_url),
+          libraryMediaUrl(current.cover_url),
+        ]);
+        if (cancelled) return;
+        if (!u)
+          setPlayerError(
+            "Não foi possível carregar este áudio agora. Tente outra faixa ou volte em instantes.",
+          );
+        setSignedUrl(u);
+        setSignedCover(c);
+      } catch {
+        if (!cancelled)
+          setPlayerError(
+            "Não foi possível carregar este áudio agora. Tente outra faixa ou volte em instantes.",
+          );
+      } finally {
+        if (!cancelled) setLoadingTrack(false);
+      }
     })();
     return () => {
       cancelled = true;
@@ -227,7 +253,10 @@ function RelaxarPage() {
     audioRef.current
       .play()
       .then(() => setPlaying(true))
-      .catch(() => setPlaying(false));
+      .catch(() => {
+        setPlaying(false);
+        setPlayerError("Toque em reproduzir para ouvir esta faixa.");
+      });
   }, [signedUrl]);
 
   // Volume/muted persistence
@@ -252,53 +281,51 @@ function RelaxarPage() {
     }
   }, [favs]);
 
-  const playIndex = useCallback(
-    (idx: number) => {
-      if (idx < 0 || idx >= queue.length) return;
-      setCurrentIdx(idx);
-    },
-    [queue.length],
-  );
+  const playTrack = useCallback((id: string) => {
+    setCurrentId(id);
+  }, []);
 
   const toggle = useCallback(() => {
     if (!audioRef.current || !signedUrl) return;
     if (playing) audioRef.current.pause();
     else
       audioRef.current.play().catch(() => {
-        // Autoplay may be blocked until the user interacts with the page.
+        setPlayerError("Não foi possível reproduzir este áudio agora.");
       });
   }, [playing, signedUrl]);
 
   const next = useCallback(() => {
-    if (queue.length === 0) return;
+    const list = queue.some((audio) => audio.id === currentId) ? queue : audios;
+    if (list.length === 0) return;
+    const idx = list.findIndex((audio) => audio.id === currentId);
     if (shuffle) {
-      let n = Math.floor(Math.random() * queue.length);
-      if (queue.length > 1 && n === currentIdx) n = (n + 1) % queue.length;
-      setCurrentIdx(n);
+      let n = Math.floor(Math.random() * list.length);
+      if (list.length > 1 && n === idx) n = (n + 1) % list.length;
+      setCurrentId(list[n].id);
       return;
     }
-    const n = (currentIdx ?? -1) + 1;
-    if (n >= queue.length) {
-      if (repeat === "all") setCurrentIdx(0);
-      else {
-        setPlaying(false);
-      }
-    } else setCurrentIdx(n);
-  }, [currentIdx, queue.length, shuffle, repeat]);
+    const n = idx + 1;
+    if (n >= list.length) {
+      if (repeat === "all") setCurrentId(list[0].id);
+      else setPlaying(false);
+    } else setCurrentId(list[n].id);
+  }, [audios, currentId, queue, shuffle, repeat]);
 
   const prev = useCallback(() => {
-    if (queue.length === 0) return;
+    const list = queue.some((audio) => audio.id === currentId) ? queue : audios;
+    if (list.length === 0) return;
     if (audioRef.current && audioRef.current.currentTime > 3) {
       audioRef.current.currentTime = 0;
       return;
     }
-    const p = (currentIdx ?? 0) - 1;
-    setCurrentIdx(p < 0 ? queue.length - 1 : p);
-  }, [currentIdx, queue.length]);
+    const idx = list.findIndex((audio) => audio.id === currentId);
+    const p = idx - 1;
+    setCurrentId(list[p < 0 ? list.length - 1 : p].id);
+  }, [audios, currentId, queue]);
 
   function seekTo(pct: number) {
-    if (!audioRef.current || !duration) return;
-    audioRef.current.currentTime = pct * duration;
+    if (!audioRef.current || !effectiveDuration) return;
+    audioRef.current.currentTime = pct * effectiveDuration;
   }
 
   function toggleFav(id: string) {
@@ -324,7 +351,10 @@ function RelaxarPage() {
         <div>
           <h1 className="text-2xl font-semibold text-foreground">Relaxar um pouco</h1>
           <p className="text-sm text-muted-foreground">
-            Escolha pelo que você precisa agora: ouvir, ler ou respirar.
+            Player da Central de Apoio: ouvir, ler ou respirar.{" "}
+            <Link to="/apoio" className="font-medium text-primary underline underline-offset-2">
+              Voltar à Central de Apoio
+            </Link>
           </p>
         </div>
       </header>
@@ -420,7 +450,7 @@ function RelaxarPage() {
                   playing={playing && current?.id === a.id}
                   loading={loadingTrack && current?.id === a.id}
                   fav={favs.has(a.id)}
-                  onPlay={() => (current?.id === a.id ? toggle() : playIndex(i))}
+                  onPlay={() => (current?.id === a.id ? toggle() : playTrack(a.id))}
                   onFav={() => toggleFav(a.id)}
                 />
               ))}
@@ -474,8 +504,16 @@ function RelaxarPage() {
         ref={audioRef}
         preload="metadata"
         onTimeUpdate={(e) => setProgress(e.currentTarget.currentTime)}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)}
-        onDurationChange={(e) => setDuration(e.currentTarget.duration || 0)}
+        onLoadedMetadata={(e) =>
+          setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)
+        }
+        onDurationChange={(e) =>
+          setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)
+        }
+        onError={() => {
+          setPlaying(false);
+          setPlayerError("Este áudio não pôde ser reproduzido. Tente outra faixa.");
+        }}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => {
@@ -495,7 +533,8 @@ function RelaxarPage() {
           playing={playing}
           loading={loadingTrack}
           progress={progress}
-          duration={duration}
+          duration={effectiveDuration}
+          error={playerError}
           volume={volume}
           muted={muted}
           shuffle={shuffle}
@@ -515,7 +554,8 @@ function RelaxarPage() {
           onFav={() => toggleFav(current.id)}
           onClose={() => {
             audioRef.current?.pause();
-            setCurrentIdx(null);
+            setCurrentId(null);
+            setPlayerError("");
           }}
         />
       )}
@@ -677,6 +717,7 @@ function PlayerBar(props: {
   loading: boolean;
   progress: number;
   duration: number;
+  error?: string;
   volume: number;
   muted: boolean;
   shuffle: boolean;
@@ -700,6 +741,7 @@ function PlayerBar(props: {
     loading,
     progress,
     duration,
+    error,
     volume,
     muted,
     shuffle,
@@ -721,7 +763,12 @@ function PlayerBar(props: {
   const RepeatIcon = repeat === "one" ? Repeat1 : Repeat;
 
   return (
-    <div className="fixed inset-x-0 bottom-14 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom,0px)] md:left-[var(--app-sidebar-width,16rem)] md:bottom-0">
+    <div className="fixed inset-x-0 bottom-14 z-30 max-w-full border-t border-border bg-card pb-[env(safe-area-inset-bottom,0px)] md:bottom-0 md:left-[var(--app-sidebar-width,16rem)] md:w-[calc(100%-var(--app-sidebar-width,16rem))]">
+      {error && (
+        <p role="alert" className="px-4 pt-2 text-center text-xs font-medium text-destructive">
+          {error}
+        </p>
+      )}
       {/* progress bar */}
       <SeekBar pct={pct} onSeek={onSeek} />
 

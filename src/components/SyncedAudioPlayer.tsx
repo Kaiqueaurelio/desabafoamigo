@@ -25,6 +25,7 @@ export function SyncedAudioPlayer({
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const el = audioRef.current;
@@ -38,19 +39,22 @@ export function SyncedAudioPlayer({
     el.addEventListener("play", onPlay);
     el.addEventListener("pause", onPause);
     el.addEventListener("ended", onPause);
+    const onError = () => setError("Este áudio não pôde ser reproduzido.");
+    el.addEventListener("error", onError);
     return () => {
       el.removeEventListener("timeupdate", onTime);
       el.removeEventListener("loadedmetadata", onMeta);
       el.removeEventListener("play", onPlay);
       el.removeEventListener("pause", onPause);
       el.removeEventListener("ended", onPause);
+      el.removeEventListener("error", onError);
     };
   }, [src]);
 
   function toggle() {
     const el = audioRef.current;
     if (!el) return;
-    if (el.paused) void el.play();
+    if (el.paused) void el.play().catch(() => setError("Não foi possível reproduzir este áudio."));
     else el.pause();
   }
 
@@ -88,6 +92,11 @@ export function SyncedAudioPlayer({
         </span>
       </div>
       <audio ref={audioRef} src={src} preload="metadata" className="hidden" />
+      {error && (
+        <p role="alert" className="mt-1 text-xs text-destructive">
+          {error}
+        </p>
+      )}
 
       {(showOriginal || visibleTracks.length > 0) && (
         <div className="mt-2 space-y-2">

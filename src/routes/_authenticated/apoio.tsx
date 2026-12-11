@@ -61,6 +61,7 @@ const CONTACTS = [
   { name: "CVV — Valorização da Vida", phone: "188", desc: "24h, gratuito e sigiloso." },
   { name: "SAMU", phone: "192", desc: "Emergências médicas." },
   { name: "Polícia Militar", phone: "190", desc: "Emergências gerais." },
+  { name: "Bombeiros", phone: "193", desc: "Resgate, salvamento e incêndios." },
   { name: "Disque 100", phone: "100", desc: "Direitos humanos e violência." },
 ];
 
@@ -250,6 +251,7 @@ function Apoio() {
                   <Link
                     key={a.id}
                     to="/relaxar"
+                    search={{ audio: a.id }}
                     className="group flex items-center gap-3 rounded-xl border border-border bg-card p-3 transition-all hover:border-primary/35 sm:gap-4 sm:p-4"
                   >
                     <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:size-12">

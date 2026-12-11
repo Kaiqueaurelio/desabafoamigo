@@ -9,6 +9,7 @@ type Props = {
   placeholder?: string;
   autoComplete?: string;
   required?: boolean;
+  disabled?: boolean;
   className?: string;
 };
 
@@ -20,6 +21,7 @@ export function PasswordInput({
   placeholder,
   autoComplete = "current-password",
   required,
+  disabled,
   className,
 }: Props) {
   const [show, setShow] = useState(false);
@@ -37,6 +39,7 @@ export function PasswordInput({
         autoCorrect="off"
         spellCheck={false}
         required={required}
+        disabled={disabled}
         style={{
           WebkitTextFillColor: "hsl(var(--foreground))",
           WebkitBoxShadow: "0 0 0 1000px hsl(var(--background)) inset",
@@ -49,6 +52,7 @@ export function PasswordInput({
       />
       <button
         type="button"
+        disabled={disabled}
         onClick={() => setShow((s) => !s)}
         aria-label={show ? "Ocultar senha" : "Mostrar senha"}
         aria-pressed={show}

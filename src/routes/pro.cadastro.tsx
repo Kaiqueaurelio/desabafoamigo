@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { PasswordInput } from "@/components/PasswordInput";
 import { z } from "zod";
+import { getAuthErrorMessage } from "@/lib/authErrors";
 
 export const Route = createFileRoute("/pro/cadastro")({
   head: () => ({ meta: [{ title: "Cadastro de voluntário(a) — Desabafo Amigo" }] }),
@@ -11,13 +12,36 @@ export const Route = createFileRoute("/pro/cadastro")({
 });
 
 const schema = z.object({
-  full_name: z.string().trim().min(3).max(120),
-  email: z.string().trim().email().max(255),
-  password: z.string().min(6).max(72),
-  specialty: z.string().trim().min(2).max(80),
-  bio: z.string().trim().min(20, "Escreva ao menos 20 caracteres").max(600),
-  credentials: z.string().trim().min(3, "Informe sua formação").max(200),
-  motivation: z.string().trim().min(10).max(600),
+  full_name: z
+    .string()
+    .trim()
+    .min(3, "Digite seu nome completo (pelo menos 3 caracteres).")
+    .max(120, "Nome muito longo."),
+  email: z.string().trim().email("Digite um e-mail válido.").max(255, "E-mail muito longo."),
+  password: z
+    .string()
+    .min(6, "Use uma senha com pelo menos 6 caracteres.")
+    .max(128, "Senha muito longa."),
+  specialty: z
+    .string()
+    .trim()
+    .min(2, "Informe sua especialidade ou área.")
+    .max(80, "Especialidade muito longa."),
+  bio: z
+    .string()
+    .trim()
+    .min(20, "Escreva uma biografia com pelo menos 20 caracteres.")
+    .max(600, "Biografia muito longa (máximo de 600 caracteres)."),
+  credentials: z
+    .string()
+    .trim()
+    .min(3, "Informe sua formação ou experiência.")
+    .max(200, "Formação muito longa."),
+  motivation: z
+    .string()
+    .trim()
+    .min(10, "Conte por que quer participar (pelo menos 10 caracteres).")
+    .max(600, "Texto muito longo (máximo de 600 caracteres)."),
 });
 
 function ProSignup() {
@@ -34,6 +58,7 @@ function ProSignup() {
 
   const [err, setErr] = useState("");
   const [ok, setOk] = useState(false);
+  const [okMessage, setOkMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
   function set<K extends keyof typeof form>(k: K, v: (typeof form)[K]) {
@@ -75,10 +100,17 @@ function ProSignup() {
       });
 
       if (vErr) throw vErr;
+      setOkMessage(
+        signup.session
+          ? "Sua inscrição foi enviada para análise. Você será notificado por e-mail quando for aprovado."
+          : "Conta criada e inscrição registrada. Confirme seu e-mail pelo link enviado para ativar o acesso; a análise da inscrição continua com a equipe.",
+      );
       setOk(true);
       setTimeout(() => navigate({ to: "/auth" }), 3000);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Erro");
+      setErr(
+        getAuthErrorMessage(e, typeof navigator !== "undefined" ? navigator.onLine : undefined),
+      );
     } finally {
       setBusy(false);
     }
@@ -89,10 +121,7 @@ function ProSignup() {
       <main className="flex min-h-dvh items-center justify-center bg-brand-soft px-4">
         <div className="max-w-md rounded-3xl bg-card p-8 text-center shadow-[var(--shadow-calm)]">
           <h1 className="text-xl font-semibold text-primary">Cadastro enviado</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Sua inscrição foi enviada para análise. Você será notificado por e-mail quando for
-            aprovado.
-          </p>
+          <p className="mt-2 text-sm text-muted-foreground">{okMessage}</p>
         </div>
       </main>
     );
@@ -101,17 +130,26 @@ function ProSignup() {
   return (
     <main className="min-h-dvh bg-brand-soft px-4 py-10">
       <div className="mx-auto max-w-2xl rounded-3xl bg-card p-8 shadow-[var(--shadow-calm)]">
-        <Link to="/" className="mb-6 flex items-center gap-2">
-          <Logo size={28} />
-          <span className="text-sm font-semibold text-primary">Desabafo Amigo</span>
-        </Link>
+        <div className="mb-6 flex items-center justify-between gap-3">
+          <Link
+            to="/"
+            className="flex min-w-0 items-center gap-2"
+            aria-label="Desabafo Amigo — página inicial"
+          >
+            <Logo size={28} decorative />
+            <span className="truncate text-sm font-semibold text-primary">Desabafo Amigo</span>
+          </Link>
+          <Link to="/" className="shrink-0 text-sm font-medium text-primary hover:underline">
+            ← Voltar ao início
+          </Link>
+        </div>
         <h1 className="text-2xl font-bold text-primary">Cadastro de voluntário(a)</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Após envio, um administrador irá revisar e aprovar seu cadastro. Só então você aparecerá
           para quem busca escuta.
         </p>
 
-        <form onSubmit={submit} className="mt-6 grid gap-3 sm:grid-cols-2">
+        <form onSubmit={submit} noValidate className="mt-6 grid gap-3 sm:grid-cols-2">
           <Field label="Nome completo">
             <input
               value={form.full_name}
@@ -167,7 +205,11 @@ function ProSignup() {
             />
           </Field>
 
-          {err && <p className="col-span-full text-sm text-destructive">{err}</p>}
+          {err && (
+            <p role="alert" className="col-span-full text-sm text-destructive">
+              {err}
+            </p>
+          )}
           <button disabled={busy} type="submit" className="btn-primary col-span-full">
             {busy ? "Enviando..." : "Enviar cadastro"}
           </button>
