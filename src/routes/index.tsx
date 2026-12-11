@@ -8,7 +8,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { MotionStagger, MotionItem, useSmoothAnchors } from "@/components/LandingMotion";
-import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import {
   MessageSquareText,
   Bot,
@@ -222,25 +222,15 @@ function Header() {
 }
 
 function Hero() {
-  const reduce = useReducedMotion();
-  const { scrollY } = useScroll();
-  const orb1Y = useTransform(scrollY, [0, 600], [0, reduce ? 0 : 120]);
-  const orb2Y = useTransform(scrollY, [0, 600], [0, reduce ? 0 : -120]);
-  const heroScale = useTransform(scrollY, [0, 400], [1, reduce ? 1 : 0.96]);
-  const heroOpacity = useTransform(scrollY, [0, 400], [1, reduce ? 1 : 0.6]);
-
   return (
-    <section className="relative isolate">
-      <motion.div
-        style={{ scale: heroScale, opacity: heroOpacity }}
-        className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-16 md:grid-cols-2 md:py-24"
-      >
+    <section className="relative isolate border-b border-border/70">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-16 md:grid-cols-[1.05fr_0.95fr] md:py-24">
         <div className="flex flex-col justify-center">
           <motion.span
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-xs font-medium text-brand-green shadow-sm backdrop-blur"
+            className="eyebrow mb-5 inline-flex w-fit items-center gap-2"
           >
             Escuta por mensagens, com apelido no app
           </motion.span>
@@ -263,7 +253,7 @@ function Hero() {
             className="mt-8 flex flex-wrap gap-3"
           >
             <motion.div
-              whileHover={{ scale: 1.04 }}
+              whileHover={{ scale: 1.015 }}
               whileTap={{ scale: 0.97 }}
               transition={{ type: "spring", stiffness: 300, damping: 18 }}
             >
@@ -287,11 +277,8 @@ function Hero() {
               { k: "Acolhimento", v: "Com respeito" },
               { k: "Sem custo", v: "Para usar" },
             ].map((s) => (
-              <MotionItem
-                key={s.v}
-                className="rounded-2xl border border-border/60 bg-card/60 p-3 backdrop-blur transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-calm)]"
-              >
-                <dt className="text-xl font-bold text-primary">{s.k}</dt>
+              <MotionItem key={s.v} className="border-l border-border px-3 py-1 text-left">
+                <dt className="text-sm font-semibold text-foreground">{s.k}</dt>
                 <dd className="text-[11px] uppercase tracking-wide text-muted-foreground">{s.v}</dd>
               </MotionItem>
             ))}
@@ -299,15 +286,13 @@ function Hero() {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 24, rotateX: 8 }}
-          animate={{ opacity: 1, y: 0, rotateX: 0 }}
-          transition={{ delay: 0.3, duration: 0.9, ease: [0.22, 0.9, 0.28, 1] }}
-          whileHover={{ rotateY: 2, rotateX: -2, scale: 1.01 }}
-          style={{ transformPerspective: 1000 }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.12, duration: 0.45, ease: [0.22, 0.9, 0.28, 1] }}
         >
           <ChatDemo />
         </motion.div>
-      </motion.div>
+      </div>
     </section>
   );
 }
@@ -350,10 +335,7 @@ function WaysToTalk() {
       </div>
       <div className="mt-9 grid gap-4 md:grid-cols-2">
         {options.map((option) => (
-          <article
-            key={option.title}
-            className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8"
-          >
+          <article key={option.title} className="surface-card p-6 sm:p-8">
             <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-brand-soft text-primary">
               {option.icon}
             </div>
@@ -438,8 +420,8 @@ function Origin() {
 
 function OriginCard({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
-    <div className="group spotlight-card rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-[var(--shadow-calm)]">
-      <div className="mb-3 grid size-10 place-items-center rounded-xl bg-brand-soft text-primary transition-transform group-hover:scale-110">
+    <div className="surface-card group p-5 transition-colors hover:border-primary/35">
+      <div className="mb-3 grid size-10 place-items-center rounded-xl bg-brand-soft text-primary">
         {icon}
       </div>
       <p className="font-semibold text-foreground">{title}</p>
@@ -483,13 +465,6 @@ function Mission() {
   ];
   return (
     <section id="missao" className="relative overflow-hidden bg-brand-soft/40 py-20 md:py-28">
-      {/* Aurora animada de fundo */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-0 bg-[radial-gradient(circle_at_15%_20%,hsl(var(--brand-green)/0.15),transparent_50%),radial-gradient(circle_at_85%_80%,hsl(var(--brand-sky)/0.15),transparent_50%)]"
-        animate={{ opacity: [0.6, 1, 0.6] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-      />
       <div className="relative mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-2xl text-center">
           <motion.span
@@ -526,7 +501,7 @@ function Mission() {
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
-            className="mx-auto mt-6 h-[2px] w-24 origin-center rounded-full bg-gradient-to-r from-transparent via-brand-green to-transparent"
+            className="mx-auto mt-6 h-px w-16 origin-center bg-border"
           />
         </div>
 
@@ -534,15 +509,11 @@ function Mission() {
           {items.map((it) => (
             <MotionItem
               key={it.title}
-              className="h-full spotlight-card rounded-2xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:shadow-[var(--shadow-calm)]"
+              className="surface-card h-full p-6 transition-colors hover:border-primary/35"
             >
-              <motion.div
-                whileHover={{ scale: 1.12, rotate: -6 }}
-                transition={{ type: "spring", stiffness: 260, damping: 14 }}
-                className="mb-4 grid size-11 place-items-center rounded-xl bg-brand-soft text-primary"
-              >
+              <div className="mb-4 grid size-11 place-items-center rounded-xl bg-brand-soft text-primary">
                 {it.icon}
-              </motion.div>
+              </div>
               <p className="text-lg font-semibold text-foreground">{it.title}</p>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{it.text}</p>
             </MotionItem>
@@ -593,13 +564,13 @@ function Journey() {
           </div>
         </Reveal>
 
-        <ol className="relative mt-14 space-y-6 before:absolute before:left-6 before:top-2 before:bottom-2 before:w-px before:bg-gradient-to-b before:from-brand-green/40 before:via-brand-sky/40 before:to-transparent md:before:left-1/2">
+        <ol className="relative mt-14 space-y-6 before:absolute before:left-6 before:top-2 before:bottom-2 before:w-px before:bg-border md:before:left-1/2">
           {steps.map((s, i) => (
             <Reveal key={s.title} delay={i * 90}>
               <li
                 className={`relative grid gap-4 md:grid-cols-2 md:gap-10 ${i % 2 ? "md:[&>div:first-child]:col-start-2" : ""}`}
               >
-                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                <div className="surface-card p-5">
                   <div className="mb-2 flex items-center gap-3">
                     <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-primary">
                       {s.icon}
@@ -715,7 +686,7 @@ function HowTo() {
   return (
     <section className="mx-auto max-w-6xl px-6 pb-20 md:pb-28">
       <Reveal>
-        <div className="rounded-3xl bg-primary p-8 text-primary-foreground shadow-[var(--shadow-calm)] md:p-12">
+        <div className="rounded-2xl bg-primary p-8 text-primary-foreground md:p-12">
           <div className="grid gap-10 md:grid-cols-2 md:items-center">
             <div>
               <span className="text-xs font-semibold uppercase tracking-widest text-primary-foreground/70">
@@ -727,7 +698,7 @@ function HowTo() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <motion.div
-                  whileHover={{ scale: 1.05 }}
+                  whileHover={{ scale: 1.015 }}
                   whileTap={{ scale: 0.97 }}
                   transition={{ type: "spring", stiffness: 300, damping: 18 }}
                 >
@@ -757,7 +728,7 @@ function HowTo() {
             <ol className="space-y-3">
               {steps.map((s, i) => (
                 <Reveal key={s.n} delay={i * 120}>
-                  <li className="flex gap-4 rounded-2xl bg-primary-foreground/10 p-4 backdrop-blur">
+                  <li className="flex gap-4 rounded-xl border border-primary-foreground/15 p-4">
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-foreground/20 text-sm font-bold">
                       {s.n}
                     </span>

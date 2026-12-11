@@ -61,7 +61,7 @@ export function OnboardingTour() {
     >
       <div
         ref={panelRef}
-        className="w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl"
       >
         <div className="mb-3 flex items-start justify-between">
           <div className="grid size-11 place-items-center rounded-2xl bg-brand-soft text-primary">
@@ -74,6 +74,22 @@ export function OnboardingTour() {
           >
             <X className="size-4" />
           </button>
+        </div>
+        <p className="eyebrow mb-2">
+          Passo {step + 1} de {STEPS.length}
+        </p>
+        <div
+          className="mb-5 h-1 overflow-hidden rounded-full bg-muted"
+          role="progressbar"
+          aria-label="Progresso da apresentação"
+          aria-valuemin={1}
+          aria-valuemax={STEPS.length}
+          aria-valuenow={step + 1}
+        >
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-300"
+            style={{ width: `${((step + 1) / STEPS.length) * 100}%` }}
+          />
         </div>
         <h2 id="tour-title" className="text-lg font-semibold text-foreground">
           {S.title}
@@ -90,6 +106,14 @@ export function OnboardingTour() {
             ))}
           </div>
           <div className="flex gap-2">
+            {step > 0 && (
+              <button
+                onClick={() => setStep(step - 1)}
+                className="rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted"
+              >
+                Voltar
+              </button>
+            )}
             <button
               onClick={finish}
               className="rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted"

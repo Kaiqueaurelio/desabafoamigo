@@ -49,37 +49,38 @@
 
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-calm: 0 10px 30px -12px oklch(0.24 0.06 250 / 0.25);
+  --shadow-calm:
+    0 1px 2px oklch(0.24 0.04 250 / 0.06), 0 12px 32px -24px oklch(0.24 0.04 250 / 0.28);
 }
 
 :root {
-  --radius: 0.9rem;
+  --radius: 0.75rem;
 
   /* Brand */
   --brand-deep: oklch(0.28 0.07 250);
   --brand-sky: oklch(0.68 0.14 245);
-  --brand-soft: oklch(0.96 0.02 245);
+  --brand-soft: oklch(0.955 0.018 235);
   --brand-green: oklch(0.72 0.16 148);
 
   /* Semantic */
-  --background: oklch(0.99 0.005 240);
+  --background: oklch(0.985 0.006 95);
   --foreground: oklch(0.22 0.05 250);
-  --card: oklch(1 0 0);
+  --card: oklch(0.998 0.003 95);
   --card-foreground: oklch(0.22 0.05 250);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.05 250);
   --primary: oklch(0.28 0.07 250);
   --primary-foreground: oklch(0.99 0.005 240);
-  --secondary: oklch(0.96 0.02 245);
+  --secondary: oklch(0.955 0.014 235);
   --secondary-foreground: oklch(0.28 0.07 250);
-  --muted: oklch(0.96 0.015 245);
+  --muted: oklch(0.955 0.01 235);
   --muted-foreground: oklch(0.42 0.03 250);
   --accent: oklch(0.68 0.14 245);
   --accent-foreground: oklch(0.99 0.005 240);
   --destructive: oklch(0.58 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.92 0.015 245);
-  --input: oklch(0.92 0.015 245);
+  --border: oklch(0.9 0.012 235);
+  --input: oklch(0.88 0.014 235);
   --ring: oklch(0.68 0.14 245);
 
   /* Chat bubbles */
@@ -148,6 +149,18 @@
     outline-offset: 3px;
     border-radius: 6px;
   }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--color-primary) 18%, transparent);
+  }
   /* Skip link — hidden until focused via Tab. */
   .skip-link {
     position: absolute;
@@ -193,13 +206,12 @@
     transform 0.15s ease,
     box-shadow 0.2s ease,
     background-color 0.2s ease;
-  box-shadow: var(--shadow-calm);
+  box-shadow: 0 1px 2px oklch(0.24 0.04 250 / 0.12);
   &:hover {
-    transform: translateY(-1px);
     background-color: color-mix(in oklch, var(--color-primary) 92%, black);
   }
   &:active {
-    transform: translateY(0);
+    transform: scale(0.99);
   }
   &:disabled {
     opacity: 0.6;
@@ -218,11 +230,8 @@
     border-color 0.18s ease,
     box-shadow 0.18s ease,
     color 0.18s ease;
-  &:hover {
-    transform: translateY(-1px);
-  }
   &:active {
-    transform: translateY(0) scale(0.98);
+    transform: scale(0.99);
   }
   &:focus-visible {
     outline: none;
@@ -460,7 +469,7 @@
     box-shadow 0.25s ease,
     border-color 0.25s ease;
   &:hover {
-    transform: translateY(-2px);
+    transform: translateY(-1px);
     box-shadow: var(--shadow-calm);
   }
   &:active {
@@ -500,6 +509,52 @@
   }
 }
 
+@utility surface-card {
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-card);
+  box-shadow: 0 1px 2px oklch(0.24 0.04 250 / 0.04);
+}
+
+@utility eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-brand-green);
+}
+
+@utility filter-chip {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-card);
+  padding: 0.45rem 0.8rem;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--color-muted-foreground);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+  &:hover {
+    border-color: color-mix(in oklch, var(--color-primary) 35%, var(--color-border));
+    color: var(--color-foreground);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+  &[aria-pressed="true"] {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-blob,
   .animate-float,
@@ -521,6 +576,9 @@
   .hover-lift,
   .press {
     transition: none !important;
+  }
+  html {
+    scroll-behavior: auto !important;
   }
 }
 

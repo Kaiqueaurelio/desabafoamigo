@@ -86,11 +86,11 @@ const BLOCKS: {
 ];
 
 const TONE_ICON: Record<BlockTone, string> = {
-  sky: "bg-sky-500/10 text-sky-300",
-  blue: "bg-blue-500/10 text-blue-300",
-  amber: "bg-amber-500/10 text-amber-300",
-  emerald: "bg-emerald-500/10 text-emerald-300",
-  rose: "bg-rose-500/10 text-rose-300",
+  sky: "bg-brand-soft text-primary",
+  blue: "bg-brand-soft text-primary",
+  amber: "bg-brand-soft text-primary",
+  emerald: "bg-brand-soft text-primary",
+  rose: "bg-destructive/10 text-destructive",
 };
 
 function Apoio() {
@@ -132,18 +132,12 @@ function Apoio() {
   });
 
   return (
-    <div className="relative min-h-full w-full max-w-full overflow-x-clip bg-gradient-to-b from-background via-background to-[#0a0f1c]">
-      {/* Ambient glow */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-72 bg-[radial-gradient(60%_60%_at_50%_0%,theme(colors.blue.500/12),transparent_70%)]"
-      />
-
+    <div className="relative min-h-full w-full max-w-full overflow-x-clip bg-background">
       <div className="relative mx-auto w-full max-w-5xl overflow-x-clip px-4 py-6 sm:px-6 sm:py-12">
         {/* Hero — compacto em mobile */}
         <header className="flex items-start gap-3 sm:gap-4">
-          <div className="shrink-0 rounded-2xl border border-blue-500/25 bg-blue-500/10 p-2.5 shadow-[0_0_40px_-10px_theme(colors.blue.500/40)] sm:p-3">
-            <BookOpen className="size-6 text-blue-300 sm:size-7" />
+          <div className="shrink-0 rounded-xl border border-border bg-brand-soft p-2.5 sm:p-3">
+            <BookOpen className="size-6 text-primary sm:size-7" />
           </div>
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
@@ -166,13 +160,13 @@ function Apoio() {
               const active = tab === b.id;
               const isEmergency = b.tone === "rose";
               const base =
-                "group relative flex min-w-0 flex-col items-start rounded-2xl border p-3.5 text-left transition-all duration-200 sm:rounded-3xl sm:p-5";
+                "group relative flex min-w-0 flex-col items-start rounded-xl border p-3.5 text-left transition-colors duration-200 sm:p-5";
               const inactive = isEmergency
-                ? "border-rose-500/20 bg-rose-500/[0.04] hover:bg-rose-500/10"
-                : "border-white/10 bg-white/[0.04] hover:bg-white/[0.08] sm:hover:-translate-y-0.5";
+                ? "border-destructive/25 bg-card hover:bg-destructive/5"
+                : "border-border bg-card hover:border-primary/35";
               const activeCls = isEmergency
-                ? "border-rose-500/50 bg-rose-500/15 shadow-[0_0_30px_-8px_theme(colors.rose.500/50)]"
-                : "border-blue-500/40 bg-blue-500/15 shadow-[0_0_30px_-8px_theme(colors.blue.500/50)] ring-1 ring-blue-500/30";
+                ? "border-destructive/50 bg-destructive/10"
+                : "border-primary bg-brand-soft";
               return (
                 <button
                   key={b.id}
@@ -184,8 +178,8 @@ function Apoio() {
                     className={`mb-2.5 grid size-9 place-items-center rounded-xl transition-transform group-hover:scale-110 sm:mb-4 sm:size-10 ${
                       active
                         ? isEmergency
-                          ? "bg-rose-500 text-white shadow-lg shadow-rose-500/30"
-                          : "bg-blue-500 text-white shadow-lg shadow-blue-500/30"
+                          ? "bg-destructive text-destructive-foreground"
+                          : "bg-primary text-primary-foreground"
                         : TONE_ICON[b.tone]
                     }`}
                   >
@@ -194,23 +188,17 @@ function Apoio() {
                   <span
                     className={`text-sm font-semibold sm:text-base ${
                       active && isEmergency
-                        ? "text-rose-100"
-                        : active
-                          ? "text-white"
-                          : isEmergency
-                            ? "text-rose-200"
-                            : "text-foreground"
+                        ? "text-destructive"
+                        : isEmergency
+                          ? "text-destructive"
+                          : "text-foreground"
                     }`}
                   >
                     {b.label}
                   </span>
                   <span
                     className={`mt-0.5 line-clamp-2 text-[11px] leading-snug sm:mt-1 sm:text-xs ${
-                      active && !isEmergency
-                        ? "text-blue-200"
-                        : isEmergency
-                          ? "text-rose-400/80"
-                          : "text-muted-foreground"
+                      isEmergency ? "text-destructive/80" : "text-muted-foreground"
                     }`}
                   >
                     {b.desc}
@@ -224,11 +212,11 @@ function Apoio() {
           <TabsContent value="tecnicas" className="mt-6 focus-visible:ring-0 sm:mt-10">
             <Link
               to="/respirar"
-              className="group block rounded-2xl border border-sky-400/30 bg-gradient-to-br from-sky-500/15 via-blue-500/10 to-transparent p-4 transition hover:border-sky-400/60 sm:rounded-3xl sm:p-6"
+              className="group block surface-card block p-4 transition-colors hover:border-primary/40 sm:p-6"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-sky-500/20 text-sky-300 sm:size-12">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-primary sm:size-12">
                     <Wind className="size-5 sm:size-6" />
                   </span>
                   <div className="min-w-0">
@@ -240,12 +228,12 @@ function Apoio() {
                     </p>
                   </div>
                 </div>
-                <span className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-sky-500 px-4 py-2.5 text-sm font-semibold text-white transition group-hover:bg-sky-400 sm:w-auto">
+                <span className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition group-hover:opacity-90 sm:w-auto">
                   <Play className="size-4" /> Começar agora
                 </span>
               </div>
             </Link>
-            <div className="mt-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:rounded-3xl sm:p-6">
+            <div className="mt-4 rounded-2xl border border-border bg-card p-4  sm:p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground">Só uma pausa rápida?</p>
@@ -260,9 +248,9 @@ function Apoio() {
               {TIPS.map((t) => (
                 <article
                   key={t.title}
-                  className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 transition hover:bg-white/[0.07] sm:rounded-3xl sm:p-6"
+                  className="rounded-2xl border border-border bg-card p-4 transition hover:border-primary/35  sm:p-6"
                 >
-                  <div className="mb-3 grid size-10 place-items-center rounded-xl bg-sky-500/10 text-sky-300 sm:mb-4 sm:size-11">
+                  <div className="mb-3 grid size-10 place-items-center rounded-xl bg-brand-soft text-primary sm:mb-4 sm:size-11">
                     <t.icon className="size-5" />
                   </div>
                   <h3 className="text-base font-semibold text-foreground">{t.title}</h3>
@@ -283,9 +271,9 @@ function Apoio() {
                   <Link
                     key={a.id}
                     to="/relaxar"
-                    className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3 transition-all hover:border-white/20 hover:bg-white/[0.08] sm:gap-4 sm:p-4"
+                    className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-all hover:border-primary/35 sm:gap-4 sm:p-4"
                   >
-                    <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-500/20 text-blue-300 transition-colors group-hover:bg-blue-500 group-hover:text-white sm:size-12">
+                    <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:size-12">
                       <Play className="ml-0.5 size-5 fill-current" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -313,9 +301,9 @@ function Apoio() {
                 {phrases.map((p) => (
                   <blockquote
                     key={p.id}
-                    className="rounded-2xl border border-white/10 bg-gradient-to-br from-amber-500/[0.08] via-white/[0.03] to-transparent p-4 sm:rounded-3xl sm:p-6"
+                    className="rounded-2xl border border-border bg-card p-4  sm:p-6"
                   >
-                    <Quote className="mb-2 size-5 text-amber-300/80 sm:mb-3 sm:size-6" />
+                    <Quote className="mb-2 size-5 text-primary/70 sm:mb-3 sm:size-6" />
                     <p className="text-sm leading-relaxed text-foreground sm:text-base">
                       "{p.text}"
                     </p>
@@ -340,7 +328,7 @@ function Apoio() {
                 {images.map((im) => (
                   <figure
                     key={im.id}
-                    className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:border-white/20"
+                    className="overflow-hidden rounded-2xl border border-border bg-card transition hover:border-primary/35"
                   >
                     {imgUrls[im.id] ? (
                       <img
@@ -350,7 +338,7 @@ function Apoio() {
                         className="aspect-square w-full object-cover"
                       />
                     ) : (
-                      <div className="aspect-square w-full animate-pulse bg-white/5" />
+                      <div className="aspect-square w-full animate-pulse bg-muted" />
                     )}
                     <figcaption className="p-2.5 sm:p-3">
                       <p className="truncate text-sm font-medium text-foreground">{im.title}</p>
@@ -371,7 +359,7 @@ function Apoio() {
               {CONTACTS.map((c) => (
                 <div
                   key={c.name}
-                  className="flex flex-col gap-3 rounded-2xl border border-rose-500/15 bg-rose-500/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-2xl border border-destructive/25 bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <p className="font-medium text-foreground">{c.name}</p>
@@ -380,7 +368,7 @@ function Apoio() {
                   <a
                     href={`tel:${c.phone}`}
                     aria-label={`Ligar para ${c.name} no número ${c.phone}`}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-rose-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-900/30 transition hover:bg-rose-500 active:scale-95 sm:w-auto sm:py-2.5"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-destructive px-5 py-3 text-sm font-semibold text-destructive-foreground transition hover:opacity-90 active:scale-[0.99] sm:w-auto sm:py-2.5"
                   >
                     <PhoneCall className="size-4" /> Ligar {c.phone}
                   </a>
@@ -390,7 +378,7 @@ function Apoio() {
           </TabsContent>
         </Tabs>
 
-        <p className="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-xs text-muted-foreground sm:mt-12">
+        <p className="mt-8 rounded-2xl border border-border bg-card p-4 text-xs text-muted-foreground sm:mt-12">
           Os conteúdos desta página são informativos e não substituem atendimento profissional de
           saúde.
         </p>
@@ -406,7 +394,7 @@ function SectionHeader({ title, to, cta }: { title: string; to?: "/relaxar"; cta
       {to && cta && (
         <Link
           to={to}
-          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-blue-400 transition-colors hover:text-blue-300"
+          className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:underline"
         >
           {cta} <ArrowRight className="size-4" />
         </Link>
@@ -417,7 +405,7 @@ function SectionHeader({ title, to, cta }: { title: string; to?: "/relaxar"; cta
 
 function EmptyMsg({ text }: { text: string }) {
   return (
-    <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.03] p-10 text-center text-sm text-muted-foreground">
+    <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
       {text}
     </div>
   );

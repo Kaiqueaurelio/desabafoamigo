@@ -110,7 +110,8 @@ function Metricas() {
         >
           <ArrowLeft className="size-3" /> Voltar ao painel
         </Link>
-        <h1 className="text-2xl font-bold text-primary">Métricas da comunidade</h1>
+        <p className="eyebrow">Admin</p>
+        <h1 className="mt-1 text-2xl font-bold text-foreground">Métricas da comunidade</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Visão geral em tempo real. Dados anonimizados.
         </p>
@@ -118,65 +119,101 @@ function Metricas() {
         {loading || !s ? (
           <MetricsGridSkeleton count={11} />
         ) : (
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Card
-              icon={<Users className="size-5" />}
-              label="Usuários cadastrados"
-              value={s.totalUsers}
-            />
-            <Card
-              icon={<ShieldAlert className="size-5" />}
-              label="Voluntários aprovados"
-              value={s.totalVolunteers}
-            />
-            <Card
-              icon={<Activity className="size-5" />}
-              label="Voluntários disponíveis"
-              value={s.activeVolunteers}
-              accent
-            />
-            <Card
-              icon={<MessageCircleHeart className="size-5" />}
-              label="Conversas ativas"
-              value={s.conversationsActive}
-            />
-            <Card
-              icon={<MessageCircleHeart className="size-5" />}
-              label="Conversas totais"
-              value={s.conversationsTotal}
-            />
-            <Card
-              icon={<Clock className="size-5" />}
-              label="Iniciadas hoje"
-              value={s.todayStarted}
-            />
-            <Card icon={<Clock className="size-5" />} label="Na fila agora" value={s.waitingNow} />
-            <Card
-              icon={<Clock className="size-5" />}
-              label="Espera média (min)"
-              value={s.avgWaitMin === null ? "—" : s.avgWaitMin.toFixed(1)}
-            />
-            <Card
-              icon={<Star className="size-5" />}
-              label="Nota média"
-              value={s.avgRating === null ? "—" : s.avgRating.toFixed(2) + "★"}
-            />
-            <Card
-              icon={<ShieldAlert className="size-5" />}
-              label="Incidentes (30d)"
-              value={s.incidents30d}
-              accent={s.incidents30d > 0}
-            />
-            <Card
-              icon={<ShieldAlert className="size-5" />}
-              label="Denúncias abertas"
-              value={s.reportsOpen}
-              accent={s.reportsOpen > 0}
-            />
+          <div className="mt-8 space-y-8">
+            <DashboardSection
+              title="Comunidade"
+              description="Quem faz parte e quem está disponível agora."
+            >
+              <Card
+                icon={<Users className="size-5" />}
+                label="Usuários cadastrados"
+                value={s.totalUsers}
+              />
+              <Card
+                icon={<ShieldAlert className="size-5" />}
+                label="Voluntários aprovados"
+                value={s.totalVolunteers}
+              />
+              <Card
+                icon={<Activity className="size-5" />}
+                label="Voluntários disponíveis"
+                value={s.activeVolunteers}
+                accent
+              />
+            </DashboardSection>
+            <DashboardSection title="Atendimento" description="Volume e espera das conversas.">
+              <Card
+                icon={<MessageCircleHeart className="size-5" />}
+                label="Conversas ativas"
+                value={s.conversationsActive}
+              />
+              <Card
+                icon={<MessageCircleHeart className="size-5" />}
+                label="Conversas totais"
+                value={s.conversationsTotal}
+              />
+              <Card
+                icon={<Clock className="size-5" />}
+                label="Iniciadas hoje"
+                value={s.todayStarted}
+              />
+              <Card
+                icon={<Clock className="size-5" />}
+                label="Na fila agora"
+                value={s.waitingNow}
+              />
+              <Card
+                icon={<Clock className="size-5" />}
+                label="Espera média (min)"
+                value={s.avgWaitMin === null ? "—" : s.avgWaitMin.toFixed(1)}
+              />
+            </DashboardSection>
+            <DashboardSection
+              title="Qualidade e segurança"
+              description="Avaliação e pontos que pedem atenção."
+            >
+              <Card
+                icon={<Star className="size-5" />}
+                label="Nota média"
+                value={s.avgRating === null ? "—" : s.avgRating.toFixed(2) + "★"}
+              />
+              <Card
+                icon={<ShieldAlert className="size-5" />}
+                label="Incidentes (30d)"
+                value={s.incidents30d}
+                accent={s.incidents30d > 0}
+              />
+              <Card
+                icon={<ShieldAlert className="size-5" />}
+                label="Denúncias abertas"
+                value={s.reportsOpen}
+                accent={s.reportsOpen > 0}
+              />
+            </DashboardSection>
           </div>
         )}
       </div>
     </main>
+  );
+}
+
+function DashboardSection({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section>
+      <div className="mb-3">
+        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{children}</div>
+    </section>
   );
 }
 
@@ -193,13 +230,13 @@ function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border p-4 ${accent ? "border-primary/40 bg-brand-soft/50" : "border-border bg-card"}`}
+      className={`rounded-xl border p-4 ${accent ? "border-primary/40 bg-brand-soft/60" : "border-border bg-card"}`}
     >
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <span className={accent ? "text-primary" : "text-brand-green"}>{icon}</span>
         {label}
       </div>
-      <p className="mt-2 text-2xl font-semibold text-foreground">{value}</p>
+      <p className="mt-2 text-2xl font-semibold tabular-nums text-foreground">{value}</p>
     </div>
   );
 }

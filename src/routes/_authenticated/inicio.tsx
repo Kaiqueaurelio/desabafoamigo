@@ -119,11 +119,7 @@ function Home() {
       <FollowUpPrompt />
 
       {/* Hero card */}
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-brand-soft/60 via-card to-card p-6 shadow-sm sm:p-8">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute right-0 top-0 size-32 rounded-full bg-primary/10 blur-3xl sm:size-56"
-        />
+      <section className="surface-card p-6 sm:p-8">
         <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 sm:gap-5">
           {alias && (
             <img
@@ -152,19 +148,15 @@ function Home() {
             Como você gostaria de conversar?
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Escolha o tipo de acolhimento que combina com seu momento.
+            Passo 1 de 1: escolha o tipo de acolhimento que combina com seu momento.
           </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Link
             to="/ia"
-            className="group interactive relative overflow-hidden rounded-2xl border border-primary/25 bg-gradient-to-br from-brand-soft via-card to-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md sm:p-6"
+            className="group interactive surface-card p-5 transition-colors hover:border-primary/45 sm:p-6"
           >
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full bg-brand-sky/20 blur-2xl transition group-hover:scale-125"
-            />
-            <div className="relative flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-3">
               <span className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
                 <Bot className="size-6" />
               </span>
@@ -172,26 +164,20 @@ function Home() {
                 IA
               </span>
             </div>
-            <h3 className="relative mt-4 text-base font-bold text-foreground">
-              Conversar com o Amigo IA
-            </h3>
-            <p className="relative mt-1 text-sm leading-relaxed text-muted-foreground">
+            <h3 className="mt-4 text-base font-bold text-foreground">Conversar com o Amigo IA</h3>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               Desabafe com uma inteligência artificial de apoio, no seu ritmo.
             </p>
-            <span className="relative mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">
               Começar conversa{" "}
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
             </span>
           </Link>
           <Link
             to="/conversar"
-            className="group interactive relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md sm:p-6"
+            className="group interactive surface-card p-5 transition-colors hover:border-primary/40 sm:p-6"
           >
-            <div
-              aria-hidden
-              className="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full bg-brand-green/15 blur-2xl transition group-hover:scale-125"
-            />
-            <div className="relative flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-3">
               <span className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-primary">
                 <HeartHandshake className="size-6" />
               </span>
@@ -199,13 +185,11 @@ function Home() {
                 Humano
               </span>
             </div>
-            <h3 className="relative mt-4 text-base font-bold text-foreground">
-              Conversar com voluntário
-            </h3>
-            <p className="relative mt-1 text-sm leading-relaxed text-muted-foreground">
+            <h3 className="mt-4 text-base font-bold text-foreground">Conversar com voluntário</h3>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
               Peça para conversar com uma pessoa treinada em escuta acolhedora.
             </p>
-            <span className="relative mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">
               Encontrar acolhimento{" "}
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
             </span>

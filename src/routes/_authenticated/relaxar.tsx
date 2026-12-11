@@ -22,6 +22,7 @@ import {
   Repeat,
   Repeat1,
   Heart,
+  Search,
   X,
 } from "lucide-react";
 import { BreathingButton } from "@/components/BreathingExercise";
@@ -63,6 +64,7 @@ function RelaxarPage() {
   const [audioCat, setAudioCat] = useState<string>("all");
   const [phraseCat, setPhraseCat] = useState<string>("all");
   const [imageCat, setImageCat] = useState<string>("all");
+  const [query, setQuery] = useState("");
 
   // player state
   const [currentIdx, setCurrentIdx] = useState<number | null>(null);
@@ -120,18 +122,70 @@ function RelaxarPage() {
     })();
   }, []);
 
+  const normalizedQuery = query
+    .trim()
+    .toLocaleLowerCase("pt-BR")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  const matchesQuery = (...values: Array<string | null | undefined>) =>
+    !normalizedQuery ||
+    values.some((value) =>
+      (value ?? "")
+        .toLocaleLowerCase("pt-BR")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .includes(normalizedQuery),
+    );
+
   const filteredAudios = useMemo(
-    () => (audioCat === "all" ? audios : audios.filter((x) => x.category === audioCat)),
-    [audios, audioCat],
+    () =>
+      audios.filter(
+        (x) =>
+          (audioCat === "all" || x.category === audioCat) &&
+          matchesQuery(x.title, x.description, x.category),
+      ),
+    // matchesQuery is derived from normalizedQuery.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [audios, audioCat, normalizedQuery],
   );
   const filteredPhrases = useMemo(
-    () => (phraseCat === "all" ? phrases : phrases.filter((x) => x.category === phraseCat)),
-    [phrases, phraseCat],
+    () =>
+      phrases.filter(
+        (x) =>
+          (phraseCat === "all" || x.category === phraseCat) &&
+          matchesQuery(x.text, x.author, x.category),
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [phrases, phraseCat, normalizedQuery],
   );
   const filteredImages = useMemo(
-    () => (imageCat === "all" ? images : images.filter((x) => x.category === imageCat)),
-    [images, imageCat],
+    () =>
+      images.filter(
+        (x) =>
+          (imageCat === "all" || x.category === imageCat) &&
+          matchesQuery(x.title, x.caption, x.category),
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [images, imageCat, normalizedQuery],
   );
+  const resultCount =
+    tab === "audios"
+      ? filteredAudios.length
+      : tab === "frases"
+        ? filteredPhrases.length
+        : filteredImages.length;
+  const hasActiveFilter =
+    query.trim().length > 0 ||
+    (tab === "audios" && audioCat !== "all") ||
+    (tab === "frases" && phraseCat !== "all") ||
+    (tab === "imagens" && imageCat !== "all");
+
+  function clearFilters() {
+    setQuery("");
+    setAudioCat("all");
+    setPhraseCat("all");
+    setImageCat("all");
+  }
 
   const queue = filteredAudios;
   const current = currentIdx !== null ? (queue[currentIdx] ?? null) : null;
@@ -290,6 +344,47 @@ function RelaxarPage() {
         })}
       </div>
 
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <label className="relative block flex-1">
+          <span className="sr-only">Buscar na biblioteca de apoio</span>
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Buscar por título, frase ou tema"
+            className="input min-h-11 pl-10 pr-10"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Limpar busca"
+              className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </label>
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
+          <p className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
+            {resultCount} {resultCount === 1 ? "resultado" : "resultados"}
+          </p>
+          {hasActiveFilter && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-xs font-semibold text-primary hover:underline"
+            >
+              Limpar filtros
+            </button>
+          )}
+        </div>
+      </div>
+
       {loading ? (
         <div className="flex items-center justify-center py-16">
           <Loader2 className="size-6 animate-spin text-primary" />
@@ -302,7 +397,7 @@ function RelaxarPage() {
             options={AUDIO_CATEGORIES.filter((c) => audios.some((a) => a.category === c.id))}
           />
           {filteredAudios.length === 0 ? (
-            <EmptyBox text="Nenhum áudio nesta categoria." />
+            <EmptyBox text="Nenhum áudio encontrado com esses filtros." />
           ) : (
             <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
               {filteredAudios.map((a, i) => (
@@ -329,7 +424,7 @@ function RelaxarPage() {
             options={PHRASE_CATEGORIES.filter((c) => phrases.some((p) => p.category === c.id))}
           />
           {filteredPhrases.length === 0 ? (
-            <EmptyBox text="Sem frases nesta categoria." />
+            <EmptyBox text="Nenhuma frase encontrada com esses filtros." />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {filteredPhrases.map((p) => (
@@ -352,7 +447,7 @@ function RelaxarPage() {
             options={IMAGE_CATEGORIES.filter((c) => images.some((i) => i.category === c.id))}
           />
           {filteredImages.length === 0 ? (
-            <EmptyBox text="Sem imagens nesta categoria." />
+            <EmptyBox text="Nenhuma imagem encontrada com esses filtros." />
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {filteredImages.map((im) => (
@@ -450,14 +545,7 @@ function Pill({
   children: React.ReactNode;
 }) {
   return (
-    <button
-      onClick={onClick}
-      className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-        active
-          ? "bg-primary text-primary-foreground"
-          : "bg-secondary text-secondary-foreground hover:bg-muted"
-      }`}
-    >
+    <button type="button" onClick={onClick} aria-pressed={active} className="filter-chip">
       {children}
     </button>
   );
@@ -502,7 +590,7 @@ function AudioRow({
       <button
         onClick={onPlay}
         aria-label={playing ? "Pausar" : `Tocar ${audio.title}`}
-        className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-gradient-to-br from-primary/30 to-brand-soft text-primary"
+        className="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-brand-soft text-primary"
       >
         {cover ? (
           <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />
@@ -628,7 +716,7 @@ function PlayerBar(props: {
       <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-3">
         {/* left: track info */}
         <div className="flex min-w-0 items-center gap-3">
-          <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-primary/30 to-brand-soft">
+          <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-brand-soft">
             {coverUrl && (
               <img src={coverUrl} alt="" className="absolute inset-0 size-full object-cover" />
             )}

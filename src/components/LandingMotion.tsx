@@ -13,8 +13,8 @@ import { useEffect, useRef } from "react";
 export function MotionStagger({
   children,
   className,
-  delayChildren = 0.05,
-  stagger = 0.09,
+  delayChildren = 0.03,
+  stagger = 0.055,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -48,7 +48,7 @@ export function MotionStagger({
 export function MotionItem({
   children,
   className,
-  y = 24,
+  y = 12,
   as = "div",
 }: {
   children: React.ReactNode;
@@ -58,12 +58,11 @@ export function MotionItem({
 }) {
   const reduce = useReducedMotion();
   const variants: Variants = {
-    hidden: { opacity: 0, y: reduce ? 0 : y, filter: reduce ? "none" : "blur(6px)" },
+    hidden: { opacity: 0, y: reduce ? 0 : y },
     show: {
       opacity: 1,
       y: 0,
-      filter: "blur(0px)",
-      transition: { duration: 0.7, ease: [0.22, 0.9, 0.28, 1] },
+      transition: { duration: 0.45, ease: [0.22, 0.9, 0.28, 1] },
     },
   };
   const MotionTag = motion[as] as typeof motion.div;
@@ -175,7 +174,8 @@ export function useSmoothAnchors() {
       const el = document.getElementById(id);
       if (!el) return;
       e.preventDefault();
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
       history.pushState(null, "", `#${id}`);
     };
     document.addEventListener("click", handler);
