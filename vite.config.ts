@@ -22,14 +22,25 @@ export default defineConfig(({ command }) => ({
     sourcemap: false,
   },
   resolve: {
-    alias: isVercel
-      ? [
-          {
-            find: "cloudflare:workers",
-            replacement: new URL("./src/lib/cloudflare-workers-stub.ts", import.meta.url).pathname,
-          },
-        ]
-      : [],
+    alias: [
+      // jsPDF só é usado para PDF de texto (dynamic import em
+      // transcriptExport.ts). As opcionais dele (HTML→PDF/SVG→PDF)
+      // viram stub para não emitir ~379 KB de chunks mortos.
+      // Ver src/lib/jspdf-optional-dep-stub.ts.
+      ...["html2canvas", "dompurify", "canvg"].map((name) => ({
+        find: new RegExp(`^${name}$`),
+        replacement: new URL("./src/lib/jspdf-optional-dep-stub.ts", import.meta.url).pathname,
+      })),
+      ...(isVercel
+        ? [
+            {
+              find: "cloudflare:workers",
+              replacement: new URL("./src/lib/cloudflare-workers-stub.ts", import.meta.url)
+                .pathname,
+            },
+          ]
+        : []),
+    ],
   },
   plugins: [
     ...(isVercel ? [nitro()] : [liveVoiceDev()]),

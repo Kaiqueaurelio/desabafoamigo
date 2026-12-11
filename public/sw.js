@@ -3,8 +3,8 @@
  * Nunca cacheia API, autenticação, admin ou páginas privadas.
  */
 
-const PUBLIC_HTML_CACHE = "public-html-v6";
-const ASSET_CACHE = "app-assets-v6";
+const PUBLIC_HTML_CACHE = "public-html-v7";
+const ASSET_CACHE = "app-assets-v7";
 const PUBLIC_PAGES = new Set([
   "/",
   "/sobre",
@@ -23,7 +23,6 @@ self.addEventListener("install", (event) => {
       caches.open(ASSET_CACHE).then((cache) =>
         cache.addAll([
           "/manifest.webmanifest",
-          "/favicon.png",
           "/favicon-32.png",
           "/apple-touch-icon.png",
           "/icon-192.png",

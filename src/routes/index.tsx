@@ -8,7 +8,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { MotionStagger, MotionItem, useSmoothAnchors } from "@/components/LandingMotion";
-import { motion } from "framer-motion";
 import {
   MessageSquareText,
   Bot,
@@ -85,22 +84,24 @@ function Reveal({
   children,
   delay = 0,
   className = "",
+  as: Tag = "div",
 }: {
   children: React.ReactNode;
   delay?: number;
   className?: string;
+  as?: "div" | "span" | "h2" | "p";
 }) {
-  const { ref, visible } = useReveal<HTMLDivElement>();
+  const { ref, visible } = useReveal<HTMLElement>();
   return (
-    <div
-      ref={ref}
+    <Tag
+      ref={ref as React.Ref<never>}
       style={{ transitionDelay: `${delay}ms` }}
       className={`transition-all duration-700 ease-out ${
         visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
       } ${className}`}
     >
       {children}
-    </div>
+    </Tag>
   );
 }
 
@@ -248,32 +249,17 @@ function Hero() {
     <section className="relative isolate border-b border-border/70">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-16 md:grid-cols-[1.05fr_0.95fr] md:py-24">
         <div className="flex flex-col justify-center">
-          <motion.span
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="eyebrow mb-5 inline-flex w-fit items-center gap-2"
-          >
+          <span className="eyebrow animate-fade-in-up mb-5 inline-flex w-fit items-center gap-2">
             Escuta por mensagens, com apelido no app
-          </motion.span>
+          </span>
           <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-primary sm:text-5xl md:text-6xl">
             Sua voz merece ser ouvida.
           </h1>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground"
-          >
+          <p className="animate-fade-in-up mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
             Converse com a Ella Ribeiro, uma inteligência artificial de apoio, peça para falar com
             um voluntário aprovado pela equipe ou use o diário e as ferramentas de calma.
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="mt-8 flex flex-wrap gap-3"
-          >
+          </p>
+          <div className="animate-fade-in-up mt-8 flex flex-wrap gap-3">
             <Link
               to="/auth"
               search={{ guest: true }}
@@ -289,7 +275,7 @@ function Hero() {
             >
               Nossa história
             </a>
-          </motion.div>
+          </div>
 
           <MotionStagger className="mt-10 grid max-w-md grid-cols-3 gap-4 text-center">
             {[
@@ -305,13 +291,9 @@ function Hero() {
           </MotionStagger>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.12, duration: 0.45, ease: [0.22, 0.9, 0.28, 1] }}
-        >
+        <div className="animate-fade-in-up" style={{ animationDelay: "120ms" }}>
           <ChatDemo />
-        </motion.div>
+        </div>
       </div>
     </section>
   );
@@ -496,42 +478,21 @@ function Mission() {
     <section id="missao" className="relative overflow-hidden bg-brand-soft/40 py-20 md:py-28">
       <div className="relative mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <motion.span
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5 }}
+          <Reveal
+            as="span"
             className="inline-block text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
             Nossa missão
-          </motion.span>
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 0.9, 0.28, 1] }}
-            className="mt-3 text-3xl font-bold text-primary md:text-4xl"
-            style={{ backgroundSize: "200% 200%" }}
-          >
+          </Reveal>
+          <Reveal as="h2" delay={100} className="mt-3 text-3xl font-bold text-primary md:text-4xl">
             O que você encontra aqui
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.6, delay: 0.35 }}
-            className="mt-4 text-muted-foreground"
-          >
+          </Reveal>
+          <Reveal as="p" delay={350} className="mt-4 text-muted-foreground">
             Recursos do app, sem promessas além do que ele realmente oferece.
-          </motion.p>
-          <motion.div
-            aria-hidden
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
-            className="mx-auto mt-6 h-px w-16 origin-center bg-border"
-          />
+          </Reveal>
+          <Reveal delay={500} className="mx-auto mt-6 h-px w-16 origin-center bg-border">
+            <span aria-hidden className="sr-only" />
+          </Reveal>
         </div>
 
         <MotionStagger className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" stagger={0.08}>
@@ -676,12 +637,12 @@ function FAQ() {
             >
               <AccordionTrigger className="group py-4 text-left text-sm font-semibold text-foreground hover:no-underline [&>svg]:hidden">
                 <span className="flex-1 pr-4">{it.q}</span>
-                <motion.span
+                <span
                   aria-hidden
                   className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-soft text-primary transition-colors group-data-[state=open]:bg-primary group-data-[state=open]:text-primary-foreground"
                 >
                   <Plus className="size-4 transition-transform duration-300 group-data-[state=open]:rotate-45 group-data-[state=open]:scale-110" />
-                </motion.span>
+                </span>
               </AccordionTrigger>
               <AccordionContent className="pb-4 pr-12 text-sm leading-relaxed text-muted-foreground">
                 {it.a}

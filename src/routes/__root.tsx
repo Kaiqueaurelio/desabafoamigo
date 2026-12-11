@@ -26,7 +26,7 @@ const ORG_JSONLD = JSON.stringify({
   "@type": "Organization",
   name: "Desabafo Amigo",
   url: "https://desabafoamigo.lovable.app",
-  logo: "https://desabafoamigo.lovable.app/favicon.png",
+  logo: "https://desabafoamigo.lovable.app/icon-512.png",
   description: "Escuta acolhedora por voluntários aprovados, via mensagens de texto.",
   sameAs: [],
 });
@@ -130,16 +130,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         property: "og:image",
-        content: "https://desabafoamigo.lovable.app/favicon.png",
+        content: "https://desabafoamigo.lovable.app/icon-512.png",
       },
       {
         name: "twitter:image",
-        content: "https://desabafoamigo.lovable.app/favicon.png",
+        content: "https://desabafoamigo.lovable.app/icon-512.png",
       },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],

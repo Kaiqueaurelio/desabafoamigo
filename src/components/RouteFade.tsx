@@ -1,26 +1,20 @@
-import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
 /**
  * Micro-animação sutil de entrada para o conteúdo autenticado.
- * Respeita `prefers-reduced-motion` e o toggle `.a11y-reduce-motion`.
+ * CSS puro (lote 7): o shell não importa mais framer-motion só para
+ * este fade — a lib fica restrita às rotas que usam animação complexa
+ * (ia, respirar, minha-fila, EllaVoiceMode), carregadas sob demanda.
+ * `prefers-reduced-motion` e `.a11y-reduce-motion` são respeitados
+ * pelas regras globais em styles.css.
  */
 export function RouteFade({ children }: { children: ReactNode }) {
-  const reduce =
-    typeof window !== "undefined" &&
-    (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
-      document.documentElement.classList.contains("a11y-reduce-motion"));
-
-  if (reduce) return <>{children}</>;
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: "easeOut" }}
-      className="flex min-h-0 min-w-0 flex-1 flex-col"
+    <div
+      className="animate-fade-in-up flex min-h-0 min-w-0 flex-1 flex-col"
+      style={{ animationDuration: "220ms" }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
