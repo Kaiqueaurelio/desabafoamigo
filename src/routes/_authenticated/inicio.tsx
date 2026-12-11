@@ -82,6 +82,11 @@ function Home() {
         return;
       }
       setMe(u.user.id);
+      try {
+        setAlias(localStorage.getItem(`desabafo:alias:${u.user.id}`) ?? "");
+      } catch {
+        // Apelido será buscado abaixo.
+      }
 
       const { data: prof } = await supabase
         .from("profiles")
@@ -89,6 +94,12 @@ function Home() {
         .eq("user_id", u.user.id)
         .maybeSingle();
       setAlias(prof?.display_name ?? "");
+      try {
+        if (prof?.display_name)
+          localStorage.setItem(`desabafo:alias:${u.user.id}`, prof.display_name);
+      } catch {
+        // Cache opcional.
+      }
 
       // fetch PAGE_SIZE + 1 to know if there are more pages
       const rows = await fetchPage(u.user.id, 0, PAGE_SIZE);
@@ -121,16 +132,21 @@ function Home() {
       {/* Hero card */}
       <section className="surface-card p-6 sm:p-8">
         <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 sm:gap-5">
-          {alias && (
+          {alias ? (
             <img
               src={avatarUrl(alias, 128)}
               alt="Seu avatar"
               className="size-14 shrink-0 rounded-full ring-2 ring-brand-soft sm:size-16"
             />
+          ) : (
+            <span
+              aria-hidden
+              className="grid size-14 shrink-0 animate-pulse place-items-center rounded-full bg-brand-soft sm:size-16"
+            />
           )}
           <div className="min-w-0">
             <h1 className="truncate text-xl font-bold text-primary sm:text-2xl">
-              Olá{alias ? `, ${alias}` : ""}
+              Olá{alias ? `, ${alias}` : "…"}
             </h1>
             <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
               Apelido e avatar gerados pelo app para preservar sua identidade.

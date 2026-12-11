@@ -20,7 +20,7 @@ const SCRIPT: Msg[] = [
 ];
 
 export function ChatDemo() {
-  const [visible, setVisible] = useState<number>(2);
+  const [visible, setVisible] = useState<number>(SCRIPT.length);
   const [typing, setTyping] = useState<"me" | "peer" | null>(null);
 
   useEffect(() => {
@@ -28,8 +28,8 @@ export function ChatDemo() {
     const timers: ReturnType<typeof setTimeout>[] = [];
 
     const run = () => {
-      setVisible(0);
-      setTyping(SCRIPT[0].side);
+      setVisible(2);
+      setTyping(SCRIPT[2].side);
       let acc = 0;
       SCRIPT.forEach((msg, i) => {
         acc += msg.delay;

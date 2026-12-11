@@ -739,3 +739,31 @@ html,
 body {
   overflow-x: hidden;
 }
+
+/* Alto contraste também precisa respeitar o tema escuro. */
+html.dark.a11y-hc {
+  --background: oklch(0.08 0 0);
+  --foreground: oklch(0.99 0 0);
+  --card: oklch(0.13 0 0);
+  --card-foreground: oklch(0.99 0 0);
+  --popover: oklch(0.13 0 0);
+  --popover-foreground: oklch(0.99 0 0);
+  --muted: oklch(0.2 0 0);
+  --muted-foreground: oklch(0.9 0 0);
+  --secondary: oklch(0.2 0 0);
+  --secondary-foreground: oklch(0.99 0 0);
+  --brand-soft: oklch(0.2 0.03 250);
+  --border: oklch(0.92 0 0);
+  --input: oklch(0.92 0 0);
+  --primary: oklch(0.82 0.13 245);
+  --primary-foreground: oklch(0.08 0 0);
+}
+html.a11y-large {
+  font-size: 125%;
+  line-height: 1.55;
+}
+html.a11y-dyslexia body {
+  letter-spacing: 0.035em;
+  word-spacing: 0.12em;
+  line-height: 1.65;
+}

@@ -193,7 +193,7 @@ function RespirarPage() {
   const transitionDur = reduce ? 0.2 : phase.seconds;
 
   return (
-    <div className="min-h-screen overflow-hidden bg-background text-foreground">
+    <div className="min-h-full overflow-x-clip bg-background pb-28 text-foreground md:pb-10">
       <div className="relative mx-auto max-w-3xl px-4 py-8">
         <div className="mb-6 flex items-center justify-between">
           <Link
@@ -329,6 +329,7 @@ function RespirarPage() {
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                   <motion.div
                     className="h-full bg-primary"
+                    initial={false}
                     animate={{ width: `${progress}%` }}
                     transition={{ duration: 1, ease: "linear" }}
                   />
@@ -408,7 +409,7 @@ function RespirarPage() {
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setRunning(false)}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-slate-200 hover:bg-muted"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-muted px-5 py-2.5 text-sm text-foreground hover:bg-muted"
                 >
                   <Pause className="size-4" /> Pausar
                 </motion.button>
@@ -416,7 +417,7 @@ function RespirarPage() {
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={reset}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-slate-200 hover:bg-muted"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-muted px-5 py-2.5 text-sm text-foreground hover:bg-muted"
                 >
                   <RotateCcw className="size-4" /> Recomeçar
                 </motion.button>
@@ -448,7 +449,7 @@ function RespirarPage() {
                 </button>
                 <button
                   onClick={reset}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-slate-200 hover:bg-muted"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-muted px-5 py-2.5 text-sm text-foreground hover:bg-muted"
                 >
                   <RotateCcw className="size-4" /> Recomeçar
                 </button>
@@ -486,7 +487,7 @@ function RespirarPage() {
                 </button>
                 <Link
                   to="/apoio"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-slate-200 hover:bg-muted"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-muted px-5 py-2.5 text-sm text-foreground hover:bg-muted"
                 >
                   Voltar para o apoio
                 </Link>

@@ -81,7 +81,7 @@ function decodeRemember(raw: string | null): RememberPayload | null {
 function AuthPage() {
   const navigate = useNavigate();
   const { next, guest } = Route.useSearch();
-  const [mode, setMode] = useState<"signin" | "signup" | "recovery">("signup");
+  const [mode, setMode] = useState<"signin" | "signup" | "recovery" | "forgot">("signup");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
@@ -217,6 +217,18 @@ function AuthPage() {
     setErr("");
     const normalizedEmail = email.trim().toLowerCase();
     const exactPassword = password;
+    if (mode === "forgot") {
+      await forgotPassword();
+      return;
+    }
+    if (!normalizedEmail) {
+      setErr("Digite seu e-mail.");
+      return;
+    }
+    if (!exactPassword) {
+      setErr("Digite sua senha.");
+      return;
+    }
     const parsed =
       mode === "recovery"
         ? z.object({ password: schema.shape.password }).safeParse({ password: exactPassword })
@@ -351,7 +363,7 @@ function AuthPage() {
     setInfo("");
     const normalizedEmail = email.trim().toLowerCase();
     if (!z.string().email().safeParse(normalizedEmail).success) {
-      setErr("Digite seu e-mail acima para receber o link de recuperação.");
+      setErr("Digite um e-mail válido para receber o link de recuperação.");
       return;
     }
     setResetLoading(true);
@@ -389,14 +401,22 @@ function AuthPage() {
           <span className="text-sm font-semibold text-primary">Desabafo Amigo</span>
         </Link>
         <h1 id="auth-title" className="text-2xl font-bold text-primary">
-          {mode === "signup" ? "Criar conta" : mode === "recovery" ? "Nova senha" : "Entrar"}
+          {mode === "signup"
+            ? "Criar conta"
+            : mode === "recovery"
+              ? "Nova senha"
+              : mode === "forgot"
+                ? "Recuperar senha"
+                : "Entrar"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {mode === "signup"
             ? "Cadastro gratuito. Nenhum nome pessoal é solicitado."
             : mode === "recovery"
               ? "Escolha uma nova senha para a sua conta."
-              : "Bem-vindo de volta."}
+              : mode === "forgot"
+                ? "Digite seu e-mail. Se houver uma conta, enviaremos um link para criar uma nova senha."
+                : "Bem-vindo de volta."}
         </p>
 
         {mode === "signup" && (
@@ -410,7 +430,7 @@ function AuthPage() {
           </div>
         )}
 
-        <form onSubmit={submit} aria-labelledby="auth-title" className="mt-5 space-y-3">
+        <form onSubmit={submit} noValidate aria-labelledby="auth-title" className="mt-5 space-y-3">
           {mode !== "recovery" && (
             <Input
               label="E-mail"
@@ -423,36 +443,42 @@ function AuthPage() {
               required
             />
           )}
-          <label className="block">
-            <span className="mb-1 block text-xs font-medium text-muted-foreground">
-              {mode === "recovery" ? "Nova senha" : "Senha"}
-            </span>
-            <PasswordInput
-              id="auth-password"
-              name="password"
-              value={password}
-              onChange={setPassword}
-              placeholder="••••••"
-              autoComplete={mode === "signin" ? "current-password" : "new-password"}
-              required
-            />
-            {mode !== "signin" && (
-              <span className="mt-1 block text-[11px] text-muted-foreground">
-                Mínimo de 6 caracteres.
+          {mode !== "forgot" && (
+            <label className="block">
+              <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                {mode === "recovery" ? "Nova senha" : "Senha"}
               </span>
-            )}
-          </label>
+              <PasswordInput
+                id="auth-password"
+                name="password"
+                value={password}
+                onChange={setPassword}
+                placeholder="Digite sua senha"
+                autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                required
+              />
+              {mode !== "signin" && (
+                <span className="mt-1 block text-[11px] text-muted-foreground">
+                  Mínimo de 6 caracteres.
+                </span>
+              )}
+            </label>
+          )}
           {mode === "signin" && (
             <button
               type="button"
-              onClick={() => void forgotPassword()}
-              disabled={resetLoading}
+              onClick={() => {
+                setErr("");
+                setInfo("");
+                setMode("forgot");
+              }}
+
               className="text-xs font-medium text-primary hover:underline disabled:opacity-60"
             >
-              {resetLoading ? "Enviando link..." : "Esqueci minha senha"}
+              Esqueci minha senha
             </button>
           )}
-          {mode !== "recovery" && (
+          {mode !== "recovery" && mode !== "forgot" && (
             <label className="flex items-start gap-2 rounded-lg bg-brand-soft/60 p-2.5 text-xs text-muted-foreground">
               <input
                 type="checkbox"
@@ -480,14 +506,16 @@ function AuthPage() {
             </p>
           )}
 
-          <button disabled={loading} type="submit" className="btn-primary w-full">
-            {loading
+          <button disabled={loading || resetLoading} type="submit" className="btn-primary w-full">
+            {loading || resetLoading
               ? "Enviando..."
-              : mode === "signup"
-                ? "Criar conta"
-                : mode === "recovery"
-                  ? "Salvar nova senha"
-                  : "Entrar"}
+              : mode === "forgot"
+                ? "Enviar link de recuperação"
+                : mode === "signup"
+                  ? "Criar conta"
+                  : mode === "recovery"
+                    ? "Salvar nova senha"
+                    : "Entrar"}
           </button>
         </form>
 
@@ -511,10 +539,16 @@ function AuthPage() {
         {mode !== "recovery" && (
           <button
             type="button"
-            onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
+            onClick={() =>
+              setMode(mode === "signup" ? "signin" : mode === "forgot" ? "signin" : "signup")
+            }
             className="mt-4 w-full text-center text-sm text-muted-foreground hover:text-primary"
           >
-            {mode === "signup" ? "Já tenho conta" : "Criar conta"}
+            {mode === "signup"
+              ? "Já tenho conta"
+              : mode === "forgot"
+                ? "Voltar para entrar"
+                : "Criar conta"}
           </button>
         )}
         <p className="mt-4 text-center text-xs text-muted-foreground">

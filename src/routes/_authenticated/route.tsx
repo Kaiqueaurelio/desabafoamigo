@@ -2,17 +2,21 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 
+let roleCache: { userId: string; roles: Array<{ role: string }>; expiresAt: number } | null = null;
+
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async ({ location }) => {
     const redirectToLogin = () => redirect({ to: "/auth", search: { next: location.pathname } });
 
-    let data: Awaited<ReturnType<typeof supabase.auth.getUser>>["data"];
+    let data: { user: Awaited<ReturnType<typeof supabase.auth.getUser>>["data"]["user"] };
     let error: Awaited<ReturnType<typeof supabase.auth.getUser>>["error"];
 
     try {
-      const result = await supabase.auth.getUser();
-      data = result.data;
+      // getSession lê a sessão já persistida no aparelho; getUser fazia uma
+      // chamada de rede em toda troca de aba e mantinha a tela anterior visível.
+      const result = await supabase.auth.getSession();
+      data = { user: result.data.session?.user ?? null };
       error = result.error;
     } catch (cause) {
       console.error("[AuthGuard] Falha ao consultar a sessão:", cause);
@@ -43,14 +47,21 @@ export const Route = createFileRoute("/_authenticated")({
     // A falha ao consultar papéis não concede privilégios: o usuário segue como
     // usuário comum até que o banco confirme explicitamente uma role privilegiada.
     let roles: Array<{ role: string }> = [];
+    const cachedRoles =
+      roleCache?.userId === data.user.id && roleCache.expiresAt > Date.now() ? roleCache : null;
     try {
-      const result = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
-      if (result.error) {
-        console.warn(
-          "[AuthGuard] Consulta de permissões indisponível; aplicando menor privilégio.",
-        );
+      if (cachedRoles) {
+        roles = cachedRoles.roles;
       } else {
-        roles = (result.data ?? []) as Array<{ role: string }>;
+        const result = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
+        if (result.error) {
+          console.warn(
+            "[AuthGuard] Consulta de permissões indisponível; aplicando menor privilégio.",
+          );
+        } else {
+          roles = (result.data ?? []) as Array<{ role: string }>;
+          roleCache = { userId: data.user.id, roles, expiresAt: Date.now() + 5 * 60_000 };
+        }
       }
     } catch (cause) {
       console.warn(

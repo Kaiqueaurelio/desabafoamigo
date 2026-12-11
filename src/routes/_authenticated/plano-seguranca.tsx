@@ -56,6 +56,17 @@ function SafetyPlanPage() {
   }, [load]);
 
   async function onSave() {
+    const hasContent = [
+      plan.emergency_contact_name,
+      plan.emergency_contact_phone,
+      plan.reasons_to_live,
+      plan.warning_signs,
+      plan.coping_strategies,
+    ].some((value) => value?.trim());
+    if (!hasContent) {
+      toast.error("Preencha pelo menos um campo antes de salvar seu plano.");
+      return;
+    }
     setSaving(true);
     try {
       await save({ data: plan });

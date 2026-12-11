@@ -57,11 +57,11 @@ export function OnboardingTour() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="tour-title"
-      className="fixed inset-0 z-[80] grid place-items-center bg-black/40 p-4"
+      className="fixed inset-0 z-[80] grid place-items-end overflow-y-auto bg-black/40 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:place-items-center"
     >
       <div
         ref={panelRef}
-        className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-xl"
       >
         <div className="mb-3 flex items-start justify-between">
           <div className="grid size-11 place-items-center rounded-2xl bg-brand-soft text-primary">

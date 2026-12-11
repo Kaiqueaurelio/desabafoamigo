@@ -148,6 +148,8 @@ function Page() {
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
   const [media, setMedia] = useState<PendingMedia[]>([]);
   const [mediaError, setMediaError] = useState("");
+  const [confirmEnd, setConfirmEnd] = useState(false);
+  const [endedNotice, setEndedNotice] = useState(false);
 
   useEffect(
     () => () => {
@@ -501,6 +503,13 @@ function Page() {
     }
   }
   function endSession() {
+    if (msgs.length > 1 && !confirmEnd) {
+      setConfirmEnd(true);
+      return;
+    }
+    setConfirmEnd(false);
+    setEndedNotice(true);
+    setText("");
     setMsgs([GREETING]);
     setRisk("none");
     setOfferHuman(false);
@@ -560,7 +569,7 @@ function Page() {
         para ajudar você a refletir. Não faz diagnóstico nem substitui atendimento profissional.{" "}
         {prefs?.keepAiHistory
           ? "Histórico salvo só neste aparelho."
-          : "Sessão temporária: nada é guardado."}{" "}
+          : "Sessão temporária: nada é guardado; ao sair desta tela, a conversa some."}{" "}
         A seção de apoio apresenta serviços e redes públicas; não significa que haja psicólogos
         atendendo dentro do app.
       </p>
@@ -724,11 +733,21 @@ function Page() {
         <Button size="sm" variant="ghost" asChild>
           <Link to="/diario">Escrever no diário</Link>
         </Button>
-        <Button size="sm" variant="ghost" onClick={endSession}>
+        <Button size="sm" variant={confirmEnd ? "destructive" : "ghost"} onClick={endSession}>
           <X className="mr-1 h-4 w-4" />
-          Encerrar conversa
+          {confirmEnd ? "Confirmar encerramento" : "Encerrar conversa"}
         </Button>
+        {confirmEnd && (
+          <Button size="sm" variant="outline" onClick={() => setConfirmEnd(false)}>
+            Continuar conversando
+          </Button>
+        )}
       </div>
+      {endedNotice && (
+        <p className="text-xs text-muted-foreground" role="status">
+          Conversa encerrada. Você pode começar outra quando quiser.
+        </p>
+      )}
       {mediaError && (
         <p className="text-xs text-destructive" role="alert">
           {mediaError}

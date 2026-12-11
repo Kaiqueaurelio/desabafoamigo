@@ -590,7 +590,7 @@ function Journey() {
           {steps.map((s, i) => (
             <Reveal key={s.title} delay={i * 90}>
               <li
-                className={`relative grid gap-4 md:grid-cols-2 md:gap-10 ${i % 2 ? "md:[&>div:first-child]:col-start-2" : ""}`}
+                className={`relative grid gap-4 pl-12 md:grid-cols-2 md:gap-10 md:pl-0 ${i % 2 ? "md:[&>div:first-child]:col-start-2" : ""}`}
               >
                 <div className="surface-card p-5">
                   <div className="mb-2 flex items-center gap-3">
@@ -836,9 +836,6 @@ function Footer() {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 py-4 text-xs text-muted-foreground md:flex-row">
           <p>{`© ${new Date().getFullYear()} Desabafo Amigo.`}</p>
-          <Link to="/admin/login" className="hover:text-primary">
-            Admin
-          </Link>
         </div>
       </div>
     </footer>

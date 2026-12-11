@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bell, BellOff, BellRing, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
@@ -6,6 +6,14 @@ import { usePushNotifications } from "@/hooks/usePushNotifications";
 export function PushNotificationCard() {
   const { status, busy, preview, configured, enable, disable, test } = usePushNotifications();
   const [dismissed, setDismissed] = useState(false);
+  useEffect(() => {
+    try {
+      const until = Number(localStorage.getItem("desabafo:push-dismissed-until") ?? 0);
+      if (until > Date.now()) setDismissed(true);
+    } catch {
+      // Preferência opcional quando o armazenamento está indisponível.
+    }
+  }, []);
 
   // Sem VAPID no servidor o push não funciona: não prometer nem mostrar o card.
   if (configured !== true) return null;
@@ -106,7 +114,17 @@ export function PushNotificationCard() {
             )}
             {status !== "granted" && (
               <button
-                onClick={() => setDismissed(true)}
+                onClick={() => {
+                  try {
+                    localStorage.setItem(
+                      "desabafo:push-dismissed-until",
+                      String(Date.now() + 30 * 24 * 60 * 60 * 1000),
+                    );
+                  } catch {
+                    // Mantém apenas o fechamento nesta tela.
+                  }
+                  setDismissed(true);
+                }}
                 className="text-xs text-muted-foreground hover:text-foreground"
               >
                 Agora não

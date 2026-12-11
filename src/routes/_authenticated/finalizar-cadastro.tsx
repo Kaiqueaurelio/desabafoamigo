@@ -142,7 +142,7 @@ function FinishRegistrationPage() {
         </p>
 
         {isAnonymous ? (
-          <form onSubmit={requestEmailLink} className="mt-7 space-y-4">
+          <form noValidate onSubmit={requestEmailLink} className="mt-7 space-y-4">
             <label className="block space-y-2">
               <span className="text-sm font-medium">Seu melhor e-mail</span>
               <span className="relative block">
@@ -171,7 +171,7 @@ function FinishRegistrationPage() {
             </p>
           </form>
         ) : (
-          <form onSubmit={savePassword} className="mt-7 space-y-4">
+          <form noValidate onSubmit={savePassword} className="mt-7 space-y-4">
             <div className="rounded-xl bg-brand-soft/60 p-3 text-sm">
               <span className="font-medium">E-mail confirmado:</span>{" "}
               {email || "confirmação concluída"}

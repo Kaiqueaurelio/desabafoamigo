@@ -52,8 +52,9 @@ function TransparenciaPage() {
           </div>
           <h1 className="text-2xl font-semibold text-foreground">O que aconteceu na sua conta</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Últimos 100 eventos em que você aparece como origem ou alvo. Nada aqui é compartilhado
-            com outros usuários — é só para você acompanhar.
+            Últimos 100 eventos de conta e moderação em que você aparece como origem ou alvo.
+            Conversas, diário e humor não entram nesta lista. Nada aqui é compartilhado com outros
+            usuários — é só para você acompanhar.
           </p>
         </div>
         <button
@@ -77,7 +78,10 @@ function TransparenciaPage() {
 
         {!loading && items.length === 0 && (
           <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center">
-            <p className="text-sm text-muted-foreground">Nenhum evento registrado ainda.</p>
+            <p className="text-sm text-muted-foreground">
+              Nenhum evento de conta ou moderação registrado ainda. Usar a Ella, o diário ou o humor
+              não gera itens aqui.
+            </p>
           </div>
         )}
 

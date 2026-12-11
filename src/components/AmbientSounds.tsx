@@ -11,7 +11,7 @@ type Track = {
 };
 
 const TRACKS: Track[] = [
-  { key: "waves", label: "Ondas do mar", Icon: Waves, color: "text-sky-300" },
+  { key: "waves", label: "Ondas do mar", Icon: Waves, color: "text-primary" },
   { key: "rain", label: "Chuva leve", Icon: CloudRain, color: "text-cyan-300" },
   { key: "forest", label: "Vento e mata", Icon: WindIcon, color: "text-emerald-300" },
 ];
@@ -232,17 +232,14 @@ export function AmbientSounds() {
   const anyVolume = Object.values(volumes).some((value) => value > 0);
 
   return (
-    <section
-      aria-label="Sons ambientais"
-      className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
-    >
+    <section aria-label="Sons ambientais" className="rounded-2xl border border-border bg-card p-4">
       {/* Região aria-live para anunciar pausa/retomada aos leitores de tela */}
       <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}
       </div>
       <div className="mb-3 flex items-center gap-2">
-        <Music4 className="size-4 text-sky-300" />
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+        <Music4 className="size-4 text-primary" />
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
           Sons ambientais
         </h2>
         <button
@@ -255,10 +252,10 @@ export function AmbientSounds() {
               : "Ativar silenciamento — sons ambientais ativos no momento (atalho: M)"
           }
           title={muted ? "Ativar som (M)" : "Silenciar (M)"}
-          className={`ml-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 ${
+          className={`ml-auto inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             muted
-              ? "border-rose-400/60 bg-rose-500/15 text-rose-100 hover:bg-rose-500/25 aria-pressed:shadow-[0_0_0_1px_rgba(244,63,94,0.35)_inset]"
-              : "border-white/10 bg-white/5 text-slate-200 hover:bg-white/10"
+              ? "border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/15 aria-pressed:shadow-[0_0_0_1px_rgba(244,63,94,0.35)_inset]"
+              : "border-border bg-card text-foreground hover:bg-muted"
           }`}
         >
           {muted ? (
@@ -275,33 +272,31 @@ export function AmbientSounds() {
                 : "Nenhum som ambiental selecionado"}
           </span>
           <kbd
-            className="ml-1 hidden rounded bg-black/30 px-1 text-[9px] tracking-widest text-slate-400 sm:inline"
+            className="ml-1 hidden rounded bg-muted px-1 text-[9px] tracking-widest text-muted-foreground sm:inline"
             aria-hidden="true"
           >
             M
           </kbd>
         </button>
       </div>
-      <p className="mb-3 text-xs text-slate-400">
+      <p className="mb-3 text-xs text-muted-foreground">
         Combine e ajuste o volume de cada som. Pressione{" "}
-        <kbd className="rounded bg-white/10 px-1 text-[10px]">M</kbd> para pausar tudo
+        <kbd className="rounded bg-muted px-1 text-[10px]">M</kbd> para pausar tudo
         instantaneamente.
       </p>
       <div className={`space-y-3 transition-opacity ${muted ? "opacity-60" : ""}`}>
         {TRACKS.map(({ key, label, Icon, color }) => (
           <div key={key} className="flex items-center gap-3">
-            <div
-              className={`grid size-8 shrink-0 place-items-center rounded-lg bg-white/5 ${color}`}
-            >
+            <div className={`grid size-8 shrink-0 place-items-center rounded-lg bg-muted ${color}`}>
               <Icon className="size-4" />
             </div>
             <label className="flex-1 min-w-0">
-              <div className="mb-1 flex items-center justify-between text-[11px] text-slate-300">
+              <div className="mb-1 flex items-center justify-between text-[11px] text-foreground">
                 <span>
                   {label}
                   {muted && volumes[key] > 0 ? " · silenciado" : ""}
                 </span>
-                <span className="tabular-nums text-slate-500">{volumes[key]}%</span>
+                <span className="tabular-nums text-muted-foreground">{volumes[key]}%</span>
               </div>
               <input
                 type="range"
@@ -311,14 +306,16 @@ export function AmbientSounds() {
                 value={volumes[key]}
                 onChange={(e) => handleChange(key, Number(e.target.value))}
                 aria-label={`Volume — ${label}`}
-                className="w-full accent-sky-400"
+                className="w-full accent-primary"
               />
             </label>
           </div>
         ))}
       </div>
       {!ready && (
-        <p className="mt-3 text-[10px] text-slate-500">Toque no controle para começar a ouvir.</p>
+        <p className="mt-3 text-[10px] text-muted-foreground">
+          Toque no controle para começar a ouvir.
+        </p>
       )}
     </section>
   );

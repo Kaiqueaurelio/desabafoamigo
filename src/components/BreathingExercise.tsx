@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Wind, X } from "lucide-react";
+import { Pause, Play, RotateCcw, Wind, X } from "lucide-react";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 
 // Ciclo 4-7-8: inspira 4s, segura 7s, solta 8s.
@@ -35,8 +35,11 @@ export function BreathingButton() {
 function BreathingModal({ onClose }: { onClose: () => void }) {
   const [phaseIdx, setPhaseIdx] = useState(0);
   const [remaining, setRemaining] = useState(PHASES[0].seconds);
+  const [running, setRunning] = useState(false);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
+    if (!running) return;
     const t = setInterval(() => {
       setRemaining((r) => {
         if (r > 1) return r - 1;
@@ -45,7 +48,7 @@ function BreathingModal({ onClose }: { onClose: () => void }) {
       });
     }, 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [running]);
 
   useEffect(() => {
     setRemaining(PHASES[phaseIdx].seconds);
@@ -76,13 +79,54 @@ function BreathingModal({ onClose }: { onClose: () => void }) {
         <div className="my-8 grid place-items-center">
           <div
             className="grid size-48 place-items-center rounded-full border border-primary/25 bg-brand-soft text-primary transition-transform ease-in-out"
-            style={{ transform: `scale(${phase.scale})`, transitionDuration: `${phase.seconds}s` }}
+            style={{
+              transform: `scale(${running ? phase.scale : 0.85})`,
+              transitionDuration: running ? `${phase.seconds}s` : "300ms",
+            }}
           >
             <span className="text-4xl font-bold">{remaining || phase.seconds}</span>
           </div>
         </div>
         <p className="text-lg font-semibold text-foreground">{phase.label}</p>
-        <p className="mt-2 text-xs text-muted-foreground">Repita se ajudar. Feche quando quiser.</p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {running
+            ? "Acompanhe a contagem."
+            : started
+              ? "Pausado. Continue quando quiser."
+              : "Toque em iniciar quando estiver pronto(a)."}
+        </p>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setStarted(true);
+              setRunning((value) => !value);
+            }}
+            className="btn-primary inline-flex items-center gap-2 text-sm"
+          >
+            {running ? <Pause className="size-4" /> : <Play className="size-4" />}
+            {running ? "Pausar" : started ? "Continuar" : "Iniciar"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRunning(false);
+              setStarted(false);
+              setPhaseIdx(0);
+              setRemaining(PHASES[0].seconds);
+            }}
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+          >
+            <RotateCcw className="size-4" /> Recomeçar
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted"
+          >
+            Fechar
+          </button>
+        </div>
       </div>
     </div>
   );

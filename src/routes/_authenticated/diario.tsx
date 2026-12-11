@@ -37,6 +37,9 @@ function Diario() {
   const [mood, setMood] = useState<number>(3);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const prompt = useMemo(() => todaysPrompt(), []);
 
   async function load(userId: string) {
@@ -71,16 +74,20 @@ function Diario() {
     if (!me || saving) return;
     setSaving(true);
     setError("");
+    const savedMood = MOODS.find((option) => option.value === mood)?.label ?? "humor";
     enqueueMoodEntry({ userId: me, mood, note: text });
     await syncPendingMoodEntries(me);
     setText("");
-    setMood(3);
+    setNotice(`Registro guardado com humor “${savedMood}”.`);
     await load(me);
     setSaving(false);
   }
 
   async function remove(entry: Entry) {
-    if (!confirm("Apagar este registro?")) return;
+    if (deletingId) return;
+    setDeletingId(entry.id);
+    setError("");
+    setNotice("");
     if (entry.pending) {
       removePendingMoodEntry(me, entry.id);
     } else {
@@ -90,10 +97,14 @@ function Diario() {
         .eq("id", entry.id);
       if (deleteError) {
         setError("Não foi possível apagar agora. Tente novamente quando estiver online.");
+        setDeletingId(null);
         return;
       }
     }
     setEntries((prev) => prev.filter((e) => e.id !== entry.id));
+    setConfirmDeleteId(null);
+    setDeletingId(null);
+    setNotice("Registro apagado.");
   }
 
   return (
@@ -167,6 +178,11 @@ function Diario() {
           placeholder="O que está passando pela sua cabeça hoje?"
           className="journal-textarea mt-4"
         />
+        {notice && (
+          <p className="mt-3 text-sm text-muted-foreground" role="status">
+            {notice}
+          </p>
+        )}
         {error && (
           <p className="mt-3 text-sm text-destructive" role="alert">
             {error}
@@ -210,13 +226,35 @@ function Diario() {
                     </p>
                   )}
                 </div>
-                <button
-                  onClick={() => remove(e)}
-                  aria-label="Apagar"
-                  className="self-start rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-destructive"
-                >
-                  <Trash2 className="size-4" />
-                </button>
+                {confirmDeleteId === e.id ? (
+                  <span className="flex shrink-0 flex-col gap-1">
+                    <button
+                      type="button"
+                      disabled={deletingId === e.id}
+                      onClick={() => void remove(e)}
+                      className="rounded-full bg-destructive px-3 py-1.5 text-xs font-semibold text-destructive-foreground disabled:opacity-60"
+                    >
+                      {deletingId === e.id ? "Apagando…" : "Confirmar apagar"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deletingId === e.id}
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted"
+                    >
+                      Cancelar
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteId(e.id)}
+                    aria-label="Apagar registro"
+                    className="self-start rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-destructive"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                )}
               </li>
             ))}
           </ul>

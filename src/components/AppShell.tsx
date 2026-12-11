@@ -130,7 +130,10 @@ export function AppShell({
   };
 
   return (
-    <div className="flex h-dvh min-h-0 w-full max-w-full overflow-hidden bg-background">
+    <div
+      className="flex h-dvh min-h-0 w-full max-w-full overflow-hidden bg-background"
+      style={{ "--app-sidebar-width": collapsed ? "3.5rem" : "16rem" } as React.CSSProperties}
+    >
       {!collapsed && (
         <aside className="hidden h-full min-h-0 w-64 shrink-0 flex-col border-r border-border bg-card md:flex animate-fade-in">
           <Link
@@ -255,7 +258,7 @@ export function AppShell({
             </Tooltip>
 
             <div className="mt-2 flex flex-col items-center gap-1">
-              {patientNav.slice(0, 5).map((it) => {
+              {patientNav.map((it) => {
                 const active = isActive(it.to);
                 return (
                   <Tooltip key={it.to}>

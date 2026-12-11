@@ -64,7 +64,13 @@ function RelaxarPage() {
   const [audioCat, setAudioCat] = useState<string>("all");
   const [phraseCat, setPhraseCat] = useState<string>("all");
   const [imageCat, setImageCat] = useState<string>("all");
-  const [query, setQuery] = useState("");
+  const [queries, setQueries] = useState<Record<Tab, string>>({
+    audios: "",
+    frases: "",
+    imagens: "",
+  });
+  const query = queries[tab];
+  const setQuery = (value: string) => setQueries((prev) => ({ ...prev, [tab]: value }));
 
   // player state
   const [currentIdx, setCurrentIdx] = useState<number | null>(null);
@@ -181,7 +187,7 @@ function RelaxarPage() {
     (tab === "imagens" && imageCat !== "all");
 
   function clearFilters() {
-    setQuery("");
+    setQueries((prev) => ({ ...prev, [tab]: "" }));
     setAudioCat("all");
     setPhraseCat("all");
     setImageCat("all");
@@ -300,6 +306,11 @@ function RelaxarPage() {
       const n = new Set(prev);
       if (n.has(id)) n.delete(id);
       else n.add(id);
+      try {
+        localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(n)));
+      } catch {
+        // Favorito continua valendo nesta sessão.
+      }
       return n;
     });
   }
@@ -625,6 +636,7 @@ function AudioRow({
       <button
         onClick={onFav}
         aria-label={fav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+        aria-pressed={fav}
         className={`rounded-full p-2 transition ${fav ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
       >
         <Heart className={`size-4 ${fav ? "fill-current" : ""}`} />
@@ -709,7 +721,7 @@ function PlayerBar(props: {
   const RepeatIcon = repeat === "one" ? Repeat1 : Repeat;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom,0px)]">
+    <div className="fixed inset-x-0 bottom-14 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom,0px)] md:left-[var(--app-sidebar-width,16rem)] md:bottom-0">
       {/* progress bar */}
       <SeekBar pct={pct} onSeek={onSeek} />
 
@@ -730,6 +742,7 @@ function PlayerBar(props: {
           <button
             onClick={onFav}
             aria-label={fav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+            aria-pressed={fav}
             className={`ml-1 hidden rounded-full p-2 transition sm:block ${fav ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
           >
             <Heart className={`size-4 ${fav ? "fill-current" : ""}`} />

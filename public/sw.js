@@ -3,8 +3,8 @@
  * Nunca cacheia API, autenticação, admin ou páginas privadas.
  */
 
-const PUBLIC_HTML_CACHE = "public-html-v1";
-const ASSET_CACHE = "app-assets-v1";
+const PUBLIC_HTML_CACHE = "public-html-v2";
+const ASSET_CACHE = "app-assets-v2";
 const PUBLIC_PAGES = new Set([
   "/",
   "/sobre",
@@ -17,6 +17,7 @@ const PUBLIC_PAGES = new Set([
 const STATIC_ASSET = /\.(?:js|css|woff2?|png|svg|webp|ico|jpg|jpeg)$/;
 
 self.addEventListener("install", (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches
       .open(ASSET_CACHE)

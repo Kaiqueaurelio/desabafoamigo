@@ -202,32 +202,40 @@ function PrivacyPage() {
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">Formato do arquivo</legend>
           <div className="flex gap-2" role="radiogroup" aria-label="Formato">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={format === "json"}
-              onClick={() => setFormat("json")}
-              className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition ${
+            <label
+              className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm transition ${
                 format === "json"
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border hover:bg-muted"
               }`}
             >
+              <input
+                type="radio"
+                name="export-format"
+                value="json"
+                checked={format === "json"}
+                onChange={() => setFormat("json")}
+                className="sr-only"
+              />
               <FileJson className="h-4 w-4" aria-hidden /> JSON
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={format === "csv"}
-              onClick={() => setFormat("csv")}
-              className={`flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition ${
+            </label>
+            <label
+              className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm transition ${
                 format === "csv"
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border hover:bg-muted"
               }`}
             >
+              <input
+                type="radio"
+                name="export-format"
+                value="csv"
+                checked={format === "csv"}
+                onChange={() => setFormat("csv")}
+                className="sr-only"
+              />
               <FileSpreadsheet className="h-4 w-4" aria-hidden /> CSV
-            </button>
+            </label>
           </div>
         </fieldset>
 
