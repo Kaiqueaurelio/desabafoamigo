@@ -24,6 +24,26 @@ describe("categorias de áudio da biblioteca", () => {
       'const AUDIO_CATS = ["asmr", "meditacao", "autoajuda", "natureza", "sono", "respiracao"];',
     );
   });
+
+  it("migration move somente os cinco áudios de autoajuda de forma idempotente", () => {
+    const migration = readFileSync(
+      join(process.cwd(), "supabase/migrations/20261211183000_autoajuda_audios_category.sql"),
+      "utf8",
+    );
+
+    expect(migration).toContain("UPDATE public.library_audios");
+    expect(migration).toContain("SET category = 'autoajuda'");
+    expect(migration).toContain("AND category <> 'autoajuda'");
+    for (const title of [
+      "Você é suficiente com Ella Ribeiro",
+      "Voltando para o presente com Ella Ribeiro",
+      "Um colo para a saudade com Ella Ribeiro",
+      "Organizando a mente com Ella Ribeiro",
+      "Desligando o dia com Ella Ribeiro",
+    ]) {
+      expect(migration).toContain(`'${title}'`);
+    }
+  });
 });
 
 describe("validateLibraryFile", () => {
