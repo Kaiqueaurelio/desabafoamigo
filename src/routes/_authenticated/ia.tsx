@@ -31,6 +31,7 @@ import { enqueueMe, cancelMyQueue } from "@/lib/queue.functions";
 import { loadPrefs, aiHistoryKey, clearAiHistory, type PrivacyPrefs } from "@/lib/privacyPrefs";
 import { assessRisk, FALLBACK_REPLY, type RiskLevel } from "@/lib/aiSafety";
 import { EllaVoiceMode } from "@/components/EllaVoiceMode";
+import { ellaAvatarUrl } from "@/assets/ella-avatar";
 import { GentleClosing } from "@/components/GentleClosing";
 
 export const Route = createFileRoute("/_authenticated/ia")({
@@ -592,7 +593,7 @@ function Page() {
     <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl min-w-0 flex-col gap-3 overflow-hidden p-3 sm:p-5">
       <div className="flex shrink-0 items-center justify-between gap-2">
         <div className="grid min-w-0 flex-1 grid-cols-3 gap-2">
-          <ModeCard icon={Bot} label="Ella Ribeiro" active />
+          <ModeCard icon={Bot} image={ellaAvatarUrl} label="Ella Ribeiro" active />
           <ModeCard icon={HeartHandshake} label="Voluntário" to="/conversar" />
           <ModeCard icon={Stethoscope} label="Profissional" to="/apoio" />
         </div>
@@ -958,11 +959,13 @@ function Page() {
 
 function ModeCard({
   icon: Icon,
+  image,
   label,
   active,
   to,
 }: {
   icon: typeof Bot;
+  image?: string;
   label: string;
   active?: boolean;
   to?: "/conversar" | "/apoio";
@@ -975,7 +978,11 @@ function ModeCard({
     </Link>
   ) : (
     <div className={cls} aria-current="page">
-      <Icon className="h-5 w-5" />
+      {image ? (
+        <img src={image} alt="" className="size-8 shrink-0 rounded-full object-cover" />
+      ) : (
+        <Icon className="h-5 w-5" />
+      )}
       {label}
     </div>
   );

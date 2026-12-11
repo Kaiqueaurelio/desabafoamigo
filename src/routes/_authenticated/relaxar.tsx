@@ -25,6 +25,9 @@ import {
   MoonStar,
   Search,
   X,
+  ChevronDown,
+  ChevronUp,
+  Music2,
 } from "lucide-react";
 import { BreathingButton } from "@/components/BreathingExercise";
 import {
@@ -878,6 +881,7 @@ function PlayerBar(props: {
     onClose,
   } = props;
 
+  const [expanded, setExpanded] = useState(false);
   const pct = duration ? Math.min(1, progress / duration) : 0;
   const RepeatIcon = repeat === "one" ? Repeat1 : Repeat;
 
@@ -891,14 +895,23 @@ function PlayerBar(props: {
       {/* progress bar */}
       <SeekBar pct={pct} onSeek={onSeek} />
 
-      <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-3">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:px-4 sm:py-3">
         {/* left: track info */}
         <div className="flex min-w-0 items-center gap-3">
-          <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-brand-soft">
-            {coverUrl && (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            aria-label="Abrir player em tela cheia"
+            className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-brand-soft"
+          >
+            {coverUrl ? (
               <img src={coverUrl} alt="" className="absolute inset-0 size-full object-cover" />
+            ) : (
+              <span className="grid size-full place-items-center text-primary">
+                <Music2 className="size-5" />
+              </span>
             )}
-          </div>
+          </button>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-foreground">{track.title}</p>
             <p className="truncate text-xs text-muted-foreground">
@@ -917,12 +930,16 @@ function PlayerBar(props: {
 
         {/* center: controls */}
         <div className="flex items-center gap-2">
-          <IconBtn onClick={onShuffle} active={shuffle} label="Aleatório">
-            <Shuffle className="size-4" />
-          </IconBtn>
-          <IconBtn onClick={onPrev} label="Anterior">
-            <SkipBack className="size-5" />
-          </IconBtn>
+          <span className="hidden sm:contents">
+            <IconBtn onClick={onShuffle} active={shuffle} label="Aleatório">
+              <Shuffle className="size-4" />
+            </IconBtn>
+          </span>
+          <span className="hidden sm:contents">
+            <IconBtn onClick={onPrev} label="Anterior">
+              <SkipBack className="size-5" />
+            </IconBtn>
+          </span>
           <button
             onClick={onToggle}
             aria-label={playing ? "Pausar" : "Tocar"}
@@ -939,13 +956,23 @@ function PlayerBar(props: {
           <IconBtn onClick={onNext} label="Próximo">
             <SkipForward className="size-5" />
           </IconBtn>
-          <IconBtn onClick={onRepeat} active={repeat !== "off"} label="Repetir">
-            <RepeatIcon className="size-4" />
-          </IconBtn>
+          <span className="hidden sm:contents">
+            <IconBtn onClick={onRepeat} active={repeat !== "off"} label="Repetir">
+              <RepeatIcon className="size-4" />
+            </IconBtn>
+          </span>
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            aria-label="Expandir player"
+            className="rounded-full p-2 text-muted-foreground hover:text-foreground sm:hidden"
+          >
+            <ChevronUp className="size-5" />
+          </button>
         </div>
 
         {/* right: time + volume */}
-        <div className="flex items-center justify-end gap-3">
+        <div className="hidden items-center justify-end gap-3 sm:flex">
           <span className="hidden text-[11px] tabular-nums text-muted-foreground sm:block">
             {fmt(progress)} / {fmt(duration)}
           </span>
@@ -1001,6 +1028,145 @@ function PlayerBar(props: {
             <X className="size-4" />
           </button>
         </div>
+      </div>
+      {expanded && <FullPlayer {...props} pct={pct} onMinimize={() => setExpanded(false)} />}
+    </div>
+  );
+}
+
+function FullPlayer(
+  props: Parameters<typeof PlayerBar>[0] & { pct: number; onMinimize: () => void },
+) {
+  const {
+    track,
+    coverUrl,
+    playing,
+    loading,
+    progress,
+    duration,
+    pct,
+    shuffle,
+    repeat,
+    fav,
+    sleepChoice,
+    sleepRemaining,
+    onSleepChoice,
+    onToggle,
+    onNext,
+    onPrev,
+    onSeek,
+    onShuffle,
+    onRepeat,
+    onFav,
+    onMinimize,
+  } = props;
+  const RepeatIcon = repeat === "one" ? Repeat1 : Repeat;
+  const category = AUDIO_CATEGORIES.find((c) => c.id === track.category)?.label ?? track.category;
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Player: ${track.title}`}
+      className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-background px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]"
+    >
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
+        <div className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={onMinimize}
+            aria-label="Minimizar player"
+            className="grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <ChevronDown className="size-6" />
+          </button>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Relaxar · {category}
+          </p>
+          <span className="size-11" aria-hidden />
+        </div>
+        <div className="relative mx-auto mt-6 aspect-square w-full max-w-sm shrink-0 overflow-hidden rounded-2xl bg-brand-soft shadow-calm">
+          {coverUrl ? (
+            <img src={coverUrl} alt="" className="absolute inset-0 size-full object-cover" />
+          ) : (
+            <span className="grid size-full place-items-center text-primary">
+              <Music2 className="size-20" />
+            </span>
+          )}
+        </div>
+        <div className="mt-6 flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="truncate text-xl font-bold text-foreground">{track.title}</h2>
+            <p className="truncate text-sm text-muted-foreground">Ella Ribeiro · {category}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onFav}
+            aria-label={fav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+            aria-pressed={fav}
+            className={`grid size-11 shrink-0 place-items-center rounded-full ${fav ? "text-primary" : "text-muted-foreground"}`}
+          >
+            <Heart className={`size-6 ${fav ? "fill-current" : ""}`} />
+          </button>
+        </div>
+        <div className="mt-4">
+          <SeekBar pct={pct} onSeek={onSeek} />
+          <div className="flex justify-between text-xs tabular-nums text-muted-foreground">
+            <span>{fmt(progress)}</span>
+            <span>{fmt(duration)}</span>
+          </div>
+        </div>
+        <div className="mt-2 flex items-center justify-between">
+          <IconBtn onClick={onShuffle} active={shuffle} label="Aleatório">
+            <Shuffle className="size-5" />
+          </IconBtn>
+          <IconBtn onClick={onPrev} label="Anterior">
+            <SkipBack className="size-8" />
+          </IconBtn>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={playing ? "Pausar" : "Tocar"}
+            className="grid size-16 place-items-center rounded-full bg-primary text-primary-foreground transition hover:opacity-90"
+          >
+            {loading ? (
+              <Loader2 className="size-7 animate-spin" />
+            ) : playing ? (
+              <Pause className="size-7" />
+            ) : (
+              <Play className="size-7 translate-x-[2px]" />
+            )}
+          </button>
+          <IconBtn onClick={onNext} label="Próximo">
+            <SkipForward className="size-8" />
+          </IconBtn>
+          <IconBtn onClick={onRepeat} active={repeat !== "off"} label="Repetir">
+            <RepeatIcon className="size-5" />
+          </IconBtn>
+        </div>
+        <label className="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+          <MoonStar className="size-5" aria-hidden /> Timer para dormir
+          <select
+            aria-label="Timer para dormir"
+            value={String(sleepChoice)}
+            onChange={(e) =>
+              onSleepChoice(
+                e.target.value === "end" ? "end" : (Number(e.target.value) as SleepTimerChoice),
+              )
+            }
+            className="min-h-11 rounded-full border border-border bg-card px-3 py-2 text-sm text-foreground"
+          >
+            {SLEEP_TIMER_OPTIONS.map((option) => (
+              <option key={String(option.value)} value={String(option.value)}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          {sleepChoice !== 0 && sleepRemaining !== null && (
+            <span aria-live="polite" className="tabular-nums">
+              pausa em {fmt(Math.max(0, Math.ceil(sleepRemaining)))}
+            </span>
+          )}
+        </label>
       </div>
     </div>
   );

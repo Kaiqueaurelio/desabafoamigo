@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { avatarUrl } from "@/lib/avatar";
+import { ellaAvatarUrl } from "@/assets/ella-avatar";
 
 type Msg = { side: "me" | "peer"; text: string; delay: number };
 
@@ -61,8 +61,8 @@ export function ChatDemo() {
       <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
           <img
-            src={avatarUrl("Ella Ribeiro", 96)}
-            alt=""
+            src={ellaAvatarUrl}
+            alt="Ella Ribeiro"
             className="size-11 shrink-0 rounded-full object-cover ring-2 ring-brand-soft"
           />
           <div className="flex-1">
