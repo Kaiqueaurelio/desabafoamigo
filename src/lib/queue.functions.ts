@@ -9,12 +9,29 @@ export const enqueueMe = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { urgency, preferredLang } = data;
-    // cancel any old waiting entries from me
-    await supabase
+    // Idempotent: reuse my live waiting entry instead of cancelling/recreating
+    // (which lost place and could duplicate notifications).
+    await supabase.rpc("my_queue_position"); // expires stale entries first
+    const { data: existingRows, error: existingError } = await supabase
       .from("queue")
-      .update({ status: "cancelled" })
+      .select("id")
       .eq("user_id", userId)
-      .eq("status", "waiting");
+      .eq("status", "waiting")
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (existingError) throw existingError;
+    const existing = existingRows?.[0];
+    if (existing) {
+      const { error: updateError } = await supabase
+        .from("queue")
+        .update({ topic: data.topic, urgency, preferred_lang: preferredLang })
+        .eq("id", existing.id)
+        .eq("user_id", userId)
+        .eq("status", "waiting");
+      if (updateError) throw updateError;
+      await withPendingDatabaseTypes(supabase).rpc("touch_my_queue", { _queue_id: existing.id });
+      return { queueId: existing.id, reused: true };
+    }
     const { data: row, error } = await supabase
       .from("queue")
       .insert({
@@ -31,25 +48,31 @@ export const enqueueMe = createServerFn({ method: "POST" })
     // Notifica voluntários aprovados sobre nova pessoa na fila (best-effort, não bloqueia)
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { sendPushToRole } = await import("@/lib/push.server");
+      const { sendPushToUsers } = await import("@/lib/push.server");
       const urgencyLabel =
         urgency === "high"
           ? "🔴 Urgência alta"
           : urgency === "medium"
             ? "🟡 Urgência média"
             : "🟢 Fila aberta";
-      await sendPushToRole(supabaseAdmin, "volunteer", {
-        title: "Alguém precisa de escuta 💙",
-        body: `${urgencyLabel} — nova pessoa aguardando na fila.`,
-        url: "/pro/fila",
-        tag: "queue-new",
-        icon: "/icon-192.png",
-      });
+      const { data: available } =
+        await withPendingDatabaseTypes(supabaseAdmin).rpc("available_volunteer_ids");
+      await sendPushToUsers(
+        supabaseAdmin,
+        (available ?? []).map((v) => v.user_id),
+        {
+          title: "Alguém precisa de escuta 💙",
+          body: `${urgencyLabel} — nova pessoa aguardando na fila.`,
+          url: "/pro/fila",
+          tag: "queue-new",
+          icon: "/icon-192.png",
+        },
+      );
     } catch (e) {
       console.warn("[push] queue notify failed", e);
     }
 
-    return { queueId: row.id };
+    return { queueId: row.id, reused: false };
   });
 
 export const cancelMyQueue = createServerFn({ method: "POST" })
@@ -57,12 +80,15 @@ export const cancelMyQueue = createServerFn({ method: "POST" })
   .validator((data: unknown) => queueIdSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    await supabase
+    const { data: rows, error } = await supabase
       .from("queue")
       .update({ status: "cancelled" })
       .eq("id", data.queueId)
-      .eq("user_id", userId);
-    return { ok: true };
+      .eq("user_id", userId)
+      .eq("status", "waiting")
+      .select("id");
+    if (error) throw error;
+    return { ok: true, cancelled: (rows?.length ?? 0) > 0 };
   });
 
 // Volunteer picks up next person or a specific queue entry
@@ -70,7 +96,10 @@ export const matchQueueEntry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => queueIdSchema.parse(data))
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
+    const { supabase, claims } = context;
+    if ((claims as { aal?: string } | undefined)?.aal !== "aal2") {
+      throw new Error("Confirme o segundo fator para atender a fila.");
+    }
     // Atomic claim + appointment + conversation creation. The database function
     // verifies the volunteer role and locks the waiting queue row in one transaction.
     const { data: matches, error: matchError } = await withPendingDatabaseTypes(supabase).rpc(

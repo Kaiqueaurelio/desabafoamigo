@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo";
 import { EmergencyButton } from "@/components/EmergencyButton";
 import { supabase } from "@/integrations/supabase/client";
 import { avatarUrl } from "@/lib/avatar";
+import { completePendingVolunteerApplication } from "@/lib/volunteerApplication";
 import { useSidebarToggle } from "@/lib/useSidebarToggle";
 import {
   Home,
@@ -61,6 +62,10 @@ export function AppShell({
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    void completePendingVolunteerApplication(user);
+  }, [user]);
 
   useEffect(() => {
     let cancelled = false;
@@ -430,6 +435,8 @@ export function AppShell({
         </header>
 
         <main
+          id="conteudo"
+          tabIndex={-1}
           key={pathname}
           className="min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto pb-28 md:pb-6"
         >

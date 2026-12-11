@@ -11,7 +11,7 @@ import { QueueSkeleton } from "@/components/QueueSkeleton";
 import { WellbeingCard } from "@/components/WellbeingCard";
 import { registerConversationStart } from "@/lib/volunteerWellbeing";
 import { VolunteerAvailability } from "@/components/VolunteerAvailability";
-import { setOwnVolunteerStatus } from "@/lib/volunteerAvailability";
+import { setOwnVolunteerStatus, type VolunteerStatus } from "@/lib/volunteerAvailability";
 import { ensureProAal2 } from "@/lib/proGuard";
 
 export const Route = createFileRoute("/_authenticated/pro/fila")({
@@ -40,15 +40,23 @@ function Fila() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [showPause, setShowPause] = useState(false);
+  const [loadError, setLoadError] = useState("");
+  const [availability, setAvailability] = useState<VolunteerStatus | null>(null);
   const match = useServerFn(matchQueueEntry);
   const navigate = useNavigate();
 
   async function load() {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("queue")
       .select("id, user_id, topic, created_at, urgency, preferred_lang")
       .eq("status", "waiting")
       .order("created_at");
+    if (error) {
+      setLoadError("Não foi possível carregar a fila. Tente novamente.");
+      setLoading(false);
+      return;
+    }
+    setLoadError("");
     const list = (data ?? []) as Row[];
     // Reorder: urgency desc, then age asc
     list.sort((a, b) => {
@@ -80,11 +88,13 @@ function Fila() {
 
   useEffect(() => {
     load();
+    const poll = window.setInterval(() => void load(), 10000);
     const ch = supabase
       .channel("queue-list")
       .on("postgres_changes", { event: "*", schema: "public", table: "queue" }, () => load())
       .subscribe();
     return () => {
+      window.clearInterval(poll);
       supabase.removeChannel(ch);
     };
   }, []);
@@ -117,12 +127,28 @@ function Fila() {
         <QueueNotifier count={rows.length} />
       </div>
 
-      <VolunteerAvailability />
+      <VolunteerAvailability onStatus={setAvailability} />
 
       <WellbeingCard visible={showPause} onClose={() => setShowPause(false)} />
 
       {loading ? (
         <QueueSkeleton rows={3} />
+      ) : loadError ? (
+        <div
+          className="rounded-xl border border-destructive/40 bg-destructive/5 p-6 text-center text-sm"
+          role="alert"
+        >
+          <p>{loadError}</p>
+          <button
+            className="btn-primary mt-3 text-sm"
+            onClick={() => {
+              setLoading(true);
+              void load();
+            }}
+          >
+            Tentar novamente
+          </button>
+        </div>
       ) : rows.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
           Ninguém esperando agora. Obrigado por estar disponível.
@@ -177,10 +203,19 @@ function Fila() {
                 </div>
                 <button
                   onClick={() => accept(r.id)}
-                  disabled={busy === r.id}
+                  disabled={busy === r.id || availability !== "available"}
+                  title={
+                    availability !== "available"
+                      ? "Marque-se como disponível para atender"
+                      : undefined
+                  }
                   className="btn-primary shrink-0 whitespace-normal text-center text-sm"
                 >
-                  {busy === r.id ? "Abrindo..." : "Atender"}
+                  {busy === r.id
+                    ? "Abrindo..."
+                    : availability !== "available"
+                      ? "Indisponível"
+                      : "Atender"}
                 </button>
               </div>
             </li>

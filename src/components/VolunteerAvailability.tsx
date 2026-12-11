@@ -1,7 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { setOwnVolunteerStatus, type VolunteerStatus } from "@/lib/volunteerAvailability";
+import {
+  setOwnVolunteerStatus,
+  touchVolunteerPresence,
+  type VolunteerStatus,
+} from "@/lib/volunteerAvailability";
 
 const OPTIONS: Array<{ value: VolunteerStatus; label: string; detail: string }> = [
   {
@@ -21,9 +25,14 @@ const OPTIONS: Array<{ value: VolunteerStatus; label: string; detail: string }> 
   },
 ];
 
-export function VolunteerAvailability() {
+export function VolunteerAvailability({
+  onStatus,
+}: { onStatus?: (s: VolunteerStatus | null) => void } = {}) {
   const [status, setStatus] = useState<VolunteerStatus | null>(null);
   const [saving, setSaving] = useState<VolunteerStatus | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const onStatusRef = useRef(onStatus);
+  onStatusRef.current = onStatus;
 
   useEffect(() => {
     let cancelled = false;
@@ -35,17 +44,30 @@ export function VolunteerAvailability() {
         .select("status")
         .eq("user_id", auth.user.id)
         .maybeSingle();
-      if (!cancelled && !error && data) setStatus(data.status);
+      if (cancelled) return;
+      if (error) setLoadError("Não foi possível carregar sua disponibilidade.");
+      else if (data) {
+        setStatus(data.status);
+        onStatusRef.current?.(data.status);
+      }
     })();
     return () => {
       cancelled = true;
     };
   }, []);
 
+  useEffect(() => {
+    if (status !== "available") return;
+    void touchVolunteerPresence();
+    const t = window.setInterval(() => void touchVolunteerPresence(), 60000);
+    return () => window.clearInterval(t);
+  }, [status]);
+
   async function choose(next: VolunteerStatus) {
     if (saving || next === status) return;
     const previous = status;
     setStatus(next);
+    onStatusRef.current?.(next);
     setSaving(next);
     try {
       await setOwnVolunteerStatus(next);
@@ -58,6 +80,7 @@ export function VolunteerAvailability() {
       );
     } catch (error) {
       setStatus(previous);
+      onStatusRef.current?.(previous);
       toast.error(error instanceof Error ? error.message : "Não foi possível atualizar o status.");
     } finally {
       setSaving(null);
@@ -81,6 +104,11 @@ export function VolunteerAvailability() {
         </span>
       </div>
 
+      {loadError && (
+        <p className="mt-2 text-xs text-destructive" role="alert">
+          {loadError}
+        </p>
+      )}
       <div
         className="mt-4 grid gap-2 sm:grid-cols-3"
         role="group"

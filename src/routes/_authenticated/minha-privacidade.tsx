@@ -93,7 +93,7 @@ function Page() {
         <CardContent className="space-y-4">
           <Row
             label="Consinto que minhas mensagens sejam processadas por IA"
-            hint="As mensagens são enviadas ao NVIDIA NIM apenas para gerar a resposta. Não usamos seu nome nem e-mail no pedido."
+            hint="As mensagens e anexos são enviados ao NVIDIA NIM e, como reserva, ao gateway de IA da Lovable, apenas para gerar a resposta; áudios podem ser transcritos por esse gateway (modelo OpenAI). Não usamos seu nome nem e-mail no pedido."
           >
             <Switch
               checked={p.aiConsent}
@@ -180,8 +180,10 @@ function Page() {
             abordagens.
           </p>
           <p>
-            • Mensagens e anexos enviados à IA são processados pelo NVIDIA NIM. Evite incluir
-            senhas, documentos, endereços ou dados que identifiquem você ou outras pessoas.
+            • Mensagens e anexos enviados à IA são processados pelo NVIDIA NIM e, como reserva, pelo
+            gateway de IA da Lovable; áudios podem ser transcritos por esse gateway (modelo OpenAI)
+            e a leitura em voz alta usa a voz do navegador. Evite incluir senhas, documentos,
+            endereços ou dados que identifiquem você ou outras pessoas.
           </p>
           <p>
             • O histórico completo da IA, quando ativado, fica no armazenamento local deste

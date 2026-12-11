@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 
 export type VolunteerStatus = "available" | "busy" | "offline";
 
@@ -11,4 +12,9 @@ export async function setOwnVolunteerStatus(status: VolunteerStatus) {
     .update({ status, updated_at: new Date().toISOString() })
     .eq("user_id", auth.user.id);
   if (error) throw error;
+  if (status === "available") await touchVolunteerPresence();
+}
+
+export async function touchVolunteerPresence() {
+  await withPendingDatabaseTypes(supabase).rpc("touch_volunteer_presence");
 }

@@ -89,9 +89,11 @@ function PrivacyPage() {
           </p>
           <h2 className="text-lg font-semibold text-foreground">Terceiros</h2>
           <p>
-            Banco de dados e autenticação: Supabase. Respostas de IA e transcrição de áudio: NVIDIA
-            NIM, conforme os recursos habilitados no servidor. Nenhum dado é vendido ou usado para
-            treinar modelos de terceiros.
+            Banco de dados e autenticação: Supabase. Respostas de IA: NVIDIA NIM e, como reserva,
+            gateway de IA da Lovable. Transcrição de áudio: gateway da Lovable (modelo OpenAI).
+            Leitura em voz alta: voz do navegador. Hospedagem do site: Lovable e Vercel.
+            Notificações push: serviço de push do navegador do aparelho, conforme os recursos
+            habilitados no servidor. Nenhum dado é vendido.
           </p>
           <h2 className="text-lg font-semibold text-foreground">Contato</h2>
           <p>

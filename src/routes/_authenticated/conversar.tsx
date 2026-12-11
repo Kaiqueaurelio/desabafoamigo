@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { enqueueMe, cancelMyQueue } from "@/lib/queue.functions";
+import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 import { Loader2, HeartHandshake, X, Bot, Pencil } from "lucide-react";
 import { BreathingButton } from "@/components/BreathingExercise";
 import { TriageBot } from "@/components/TriageBot";
@@ -22,6 +23,20 @@ function Instant() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void supabase.rpc("my_queue_position").then(({ data }) => {
+      const row = data?.[0];
+      if (alive && row?.in_queue && row.queue_id) {
+        setQueueId(row.queue_id);
+        setPosition(row.queue_position ?? null);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!queueId) return;
@@ -66,20 +81,21 @@ function Instant() {
             navigate({ to: "/consulta/$id", params: { id: conv.appointment_id } });
           return;
         }
-        if (current.status === "cancelled") {
+        if (current.status === "cancelled" || current.status === "expired") {
           setQueueId(null);
           setPosition(null);
-          setErr("A entrada na fila foi cancelada. Você pode tentar novamente.");
+          setErr(
+            current.status === "expired"
+              ? "Sua espera expirou por inatividade. Entre novamente se ainda quiser conversar."
+              : "A entrada na fila foi cancelada. Você pode tentar novamente.",
+          );
           return;
         }
-        const { data } = await supabase
-          .from("queue")
-          .select("id")
-          .eq("status", "waiting")
-          .lte("created_at", new Date().toISOString())
-          .order("created_at");
-        const idx = (data ?? []).findIndex((r) => r.id === queueId);
-        setPosition(idx >= 0 ? idx + 1 : null);
+        await withPendingDatabaseTypes(supabase).rpc("touch_my_queue", { _queue_id: queueId });
+        const { data } = await supabase.rpc("my_queue_position");
+        const row = data?.[0];
+        setPosition(row?.in_queue ? (row.queue_position ?? null) : null);
+        if (!row?.in_queue) setQueueId(null);
       } finally {
         checking = false;
       }

@@ -187,3 +187,21 @@ export async function sendPushToRole(
   );
   return { recipients: userIds.length, sent, failed };
 }
+
+export async function sendPushToUsers(
+  supabaseAdmin: SupabaseClient<Database>,
+  userIds: string[],
+  payload: PushPayload,
+): Promise<{ recipients: number; sent: number; failed: number }> {
+  const unique = Array.from(new Set(userIds));
+  let sent = 0;
+  let failed = 0;
+  await Promise.all(
+    unique.map(async (uid) => {
+      const r = await sendPushToUser(supabaseAdmin, uid, payload);
+      sent += r.sent;
+      failed += r.failed;
+    }),
+  );
+  return { recipients: unique.length, sent, failed };
+}

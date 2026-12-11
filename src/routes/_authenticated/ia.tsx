@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { aiChat, transcribeVoice } from "@/lib/aiChat.functions";
+import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 import { enqueueMe, cancelMyQueue } from "@/lib/queue.functions";
 import { loadPrefs, aiHistoryKey, clearAiHistory, type PrivacyPrefs } from "@/lib/privacyPrefs";
 import { assessRisk, FALLBACK_REPLY, type RiskLevel } from "@/lib/aiSafety";
@@ -137,6 +138,8 @@ function Page() {
   const [queuePosition, setQueuePosition] = useState<number | null>(null);
   const [handoffBusy, setHandoffBusy] = useState(false);
   const [handoffError, setHandoffError] = useState("");
+  const [handoffPreview, setHandoffPreview] = useState<string | null>(null);
+  const [handoffUrgency, setHandoffUrgency] = useState<"low" | "medium" | "high">("low");
   const end = useRef<HTMLDivElement>(null);
   const chatScroll = useRef<HTMLDivElement>(null);
   const mediaInput = useRef<HTMLInputElement>(null);
@@ -172,6 +175,14 @@ function Page() {
       if (!alive) return;
       const uid = data.session?.user.id ?? null;
       setUserId(uid);
+      void supabase.rpc("my_queue_position").then(({ data: rows }) => {
+        const row = rows?.[0];
+        if (alive && row?.in_queue && row.queue_id) {
+          setQueueId(row.queue_id);
+          setQueuePosition(row.queue_position ?? null);
+          setOfferHuman(true);
+        }
+      });
       // Consentimento/histórico são da conta atual, nunca herdados de outra.
       const p = loadPrefs(uid);
       setPrefs(p);
@@ -220,7 +231,7 @@ function Page() {
               .maybeSingle();
             if (active && conv?.appointment_id)
               window.location.assign(`/consulta/${conv.appointment_id}`);
-          } else if (row.status === "cancelled" && active) {
+          } else if ((row.status === "cancelled" || row.status === "expired") && active) {
             setQueueId(null);
             setQueuePosition(null);
           }
@@ -244,19 +255,21 @@ function Page() {
           window.location.assign(`/consulta/${conv.appointment_id}`);
         return;
       }
-      if (current.status === "cancelled") {
+      if (current.status === "cancelled" || current.status === "expired") {
         setQueueId(null);
         setQueuePosition(null);
+        if (current.status === "expired")
+          setHandoffError(
+            "Sua espera expirou por inatividade. Você pode pedir encaminhamento de novo.",
+          );
         return;
       }
-      const { data } = await supabase
-        .from("queue")
-        .select("id")
-        .eq("status", "waiting")
-        .order("created_at");
+      await withPendingDatabaseTypes(supabase).rpc("touch_my_queue", { _queue_id: queueId });
+      const { data } = await supabase.rpc("my_queue_position");
       if (!active) return;
-      const index = (data ?? []).findIndex((item) => item.id === queueId);
-      setQueuePosition(index >= 0 ? index + 1 : null);
+      const row = data?.[0];
+      setQueuePosition(row?.in_queue ? (row.queue_position ?? null) : null);
+      if (!row?.in_queue) setQueueId(null);
     };
     void refresh();
     const poll = window.setInterval(() => void refresh(), 5000);
@@ -267,26 +280,36 @@ function Page() {
     };
   }, [queueId]);
 
+  function prepareHandoff() {
+    setOfferHuman(true);
+    const recent = msgs
+      .filter((m) => m.role === "user")
+      .slice(-3)
+      .map((m) => m.content.trim())
+      .filter(Boolean)
+      .join(" | ");
+    setHandoffPreview(recent.slice(-360) || "Pessoa pediu acolhimento humano.");
+    setHandoffUrgency(risk === "urgent" ? "high" : risk === "attention" ? "medium" : "low");
+  }
   async function transferToVolunteer() {
     if (queueId || handoffBusy) return;
+    if (handoffPreview === null) {
+      prepareHandoff();
+      return;
+    }
     setHandoffBusy(true);
     setHandoffError("");
     try {
-      const recent = msgs
-        .filter((m) => m.role === "user")
-        .slice(-3)
-        .map((m) => m.content.trim())
-        .filter(Boolean)
-        .join(" | ");
-      const topic = `Encaminhamento solicitado após conversa com Ella Ribeiro. Contexto compartilhado: ${recent.slice(-360) || "Pessoa pediu acolhimento humano."}`;
+      const topic = `Encaminhamento solicitado após conversa com Ella Ribeiro. Contexto compartilhado: ${handoffPreview.trim() || "Pessoa pediu acolhimento humano."}`;
       const result = await enqueue({
         data: {
           topic: topic.slice(0, 500),
-          urgency: risk === "urgent" ? "high" : risk === "attention" ? "medium" : "low",
+          urgency: handoffUrgency,
           preferredLang: navigator.language || "pt-BR",
         },
       });
       setQueueId(result.queueId);
+      setHandoffPreview(null);
     } catch (error) {
       setHandoffError(
         error instanceof Error ? error.message : "Não foi possível entrar na fila agora.",
@@ -326,7 +349,7 @@ function Page() {
         setMediaError("Envie uma imagem, áudio ou vídeo.");
         continue;
       }
-      const limit = kind === "image" ? 5 : kind === "audio" ? 40 : 25;
+      const limit = kind === "video" ? 25 : 5;
       if (file.size > limit * 1024 * 1024) {
         setMediaError(`O arquivo excede o limite de ${limit} MB.`);
         continue;
@@ -375,6 +398,9 @@ function Page() {
       };
       recorder.start();
       recorderRef.current = recorder;
+      window.setTimeout(() => {
+        if (recorder.state !== "inactive") recorder.stop();
+      }, 120000);
       setRecording(true);
       setMediaError("");
     } catch {
@@ -423,7 +449,8 @@ function Page() {
         setMediaError("Não consegui ouvir nada no áudio. Tente gravar de novo.");
         return;
       }
-      await submit(r.text);
+      setText((current) => [current.trim(), r.text].filter(Boolean).join(" "));
+      setMediaError("Transcrição pronta no campo abaixo. Revise antes de enviar.");
     } catch (error) {
       setMediaError(error instanceof Error ? error.message : "Falha ao transcrever o áudio.");
     } finally {
@@ -514,7 +541,7 @@ function Page() {
     }
   }
   function endSession() {
-    if (msgs.length > 1 && !confirmEnd) {
+    if (!confirmEnd) {
       setConfirmEnd(true);
       return;
     }
@@ -542,9 +569,11 @@ function Page() {
         <Bot className="h-10 w-10 text-primary" aria-hidden />
         <h1 className="text-2xl font-semibold text-foreground">Antes de conversar com a Ella</h1>
         <p className="text-muted-foreground">
-          A Ella Ribeiro é uma inteligência artificial. Suas mensagens são processadas por um
-          provedor de IA para gerar respostas. Ela não diagnostica, não prescreve e não substitui
-          ajuda profissional ou de emergência.
+          A Ella Ribeiro é uma inteligência artificial. Suas mensagens e anexos são processados pela
+          NVIDIA NIM e, como reserva, pelo gateway de IA da Lovable; áudios podem ser transcritos
+          por esse gateway (modelo de transcrição OpenAI) e a leitura em voz alta usa a voz do seu
+          navegador. Ela não diagnostica, não prescreve e não substitui ajuda profissional ou de
+          emergência.
         </p>
         <Button asChild>
           <Link to="/minha-privacidade">Revisar e dar consentimento</Link>
@@ -598,9 +627,37 @@ function Page() {
             Acho que conversar com uma pessoa pode ajudar neste momento.
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Posso avisar os voluntários e colocar você na fila. Compartilharei apenas um breve
-            contexto das últimas mensagens para ajudar no acolhimento.
+            Posso avisar os voluntários e colocar você na fila. Você revisa e pode editar o breve
+            contexto antes de compartilhar.
           </p>
+          {handoffPreview !== null && (
+            <div className="mt-3 space-y-2">
+              <label className="block text-xs font-medium" htmlFor="handoff-preview">
+                Revise o contexto que será compartilhado
+              </label>
+              <textarea
+                id="handoff-preview"
+                value={handoffPreview}
+                maxLength={360}
+                onChange={(e) => setHandoffPreview(e.target.value)}
+                rows={3}
+                className="w-full rounded-md border border-border bg-background p-2 text-sm"
+              />
+              <label className="block text-xs font-medium" htmlFor="handoff-urgency">
+                Urgência
+              </label>
+              <select
+                id="handoff-urgency"
+                value={handoffUrgency}
+                onChange={(e) => setHandoffUrgency(e.target.value as "low" | "medium" | "high")}
+                className="rounded-md border border-border bg-background p-2 text-sm"
+              >
+                <option value="low">Baixa</option>
+                <option value="medium">Média</option>
+                <option value="high">Alta</option>
+              </select>
+            </div>
+          )}
           <Button
             className="mt-3"
             size="sm"
@@ -612,7 +669,11 @@ function Page() {
             ) : (
               <HeartHandshake className="mr-2 h-4 w-4" />
             )}
-            {handoffBusy ? "Encaminhando..." : "Conversar com um voluntário"}
+            {handoffBusy
+              ? "Encaminhando..."
+              : handoffPreview === null
+                ? "Revisar e conversar com um voluntário"
+                : "Confirmar encaminhamento"}
           </Button>
           {handoffError && (
             <p className="mt-2 text-xs text-destructive" role="alert">

@@ -63,6 +63,9 @@ type PendingDatabase = Omit<Database, "public"> & {
         Args: { _queue_id: string };
         Returns: { user_id: string; appointment_id: string; conversation_id: string }[];
       };
+      touch_my_queue: { Args: { _queue_id: string }; Returns: boolean };
+      touch_volunteer_presence: { Args: Record<string, never>; Returns: boolean };
+      available_volunteer_ids: { Args: Record<string, never>; Returns: { user_id: string }[] };
     };
   };
 };

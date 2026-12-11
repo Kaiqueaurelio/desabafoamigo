@@ -80,7 +80,17 @@ function ProSignup() {
         password: form.password,
         options: {
           emailRedirectTo: `${window.location.origin}/pro`,
-          data: { display_name: form.full_name },
+          data: {
+            display_name: form.full_name,
+            volunteer_application: {
+              full_name: form.full_name,
+              email: form.email,
+              specialty: form.specialty,
+              bio: form.bio,
+              credentials: form.credentials,
+              motivation: form.motivation,
+            },
+          },
         },
       });
       if (error) throw error;
@@ -99,11 +109,13 @@ function ProSignup() {
         approval_status: "pending",
       });
 
-      if (vErr) throw vErr;
+      // Without a session (e-mail confirmation pending) RLS blocks the insert;
+      // the application stays in auth metadata and is completed on first login.
+      if (vErr && signup.session) throw vErr;
       setOkMessage(
         signup.session
-          ? "Sua inscrição foi enviada para análise. Você será notificado por e-mail quando for aprovado."
-          : "Conta criada e inscrição registrada. Confirme seu e-mail pelo link enviado para ativar o acesso; a análise da inscrição continua com a equipe.",
+          ? "Sua inscrição foi enviada para análise. Acompanhe o resultado entrando no app; não prometemos aviso por e-mail de aprovação."
+          : "Conta criada. Confirme seu e-mail pelo link enviado e entre no app para concluir o registro da inscrição; depois a equipe analisa.",
       );
       setOk(true);
       setTimeout(() => navigate({ to: "/auth" }), 3000);
