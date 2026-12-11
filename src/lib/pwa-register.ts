@@ -96,7 +96,7 @@ export async function registerPwa(): Promise<void> {
     // era controlada pela versão anterior.
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (!hadController || reloadingForUpdate) return;
-      const guardKey = "desabafo-sw-reloaded-at";
+      const guardKey = "desabafo-sw-reloaded-v4-at";
       const lastReload = Number(sessionStorage.getItem(guardKey) ?? 0);
       if (Date.now() - lastReload < 60_000) return;
       reloadingForUpdate = true;

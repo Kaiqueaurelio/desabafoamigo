@@ -23,7 +23,6 @@ import { downloadTxt, downloadPdf, type TranscriptExport } from "@/lib/transcrip
 import { Watermark, IdentityWatermark } from "@/components/Watermark";
 import { ScreenshotGuard } from "@/components/ScreenshotGuard";
 import { detectRisk } from "@/lib/riskWords";
-import { EmergencyButton } from "@/components/EmergencyButton";
 import { RiskAlert } from "@/components/RiskAlert";
 import { CrisisVolunteerPanel } from "@/components/CrisisVolunteerPanel";
 import { ReportButton } from "@/components/ReportDialog";
@@ -513,7 +512,6 @@ function Consulta() {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            {!isPro && <EmergencyButton inline />}
             {!isPro && (
               <ReportButton appointmentId={appt.id} reportedUserId={appt.professional_id} />
             )}

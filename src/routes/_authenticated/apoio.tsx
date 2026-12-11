@@ -90,7 +90,7 @@ const TONE_ICON: Record<BlockTone, string> = {
   blue: "bg-brand-soft text-primary",
   amber: "bg-brand-soft text-primary",
   emerald: "bg-brand-soft text-primary",
-  rose: "bg-destructive/10 text-destructive",
+  rose: "bg-brand-soft text-primary",
 };
 
 function Apoio() {
@@ -158,15 +158,10 @@ function Apoio() {
           <div className="grid w-full max-w-full grid-cols-2 gap-2 pb-2 sm:grid-cols-3 sm:gap-4 sm:pb-0 md:grid-cols-5">
             {visibleBlocks.map((b) => {
               const active = tab === b.id;
-              const isEmergency = b.tone === "rose";
               const base =
                 "group relative flex min-w-0 flex-col items-start rounded-xl border p-3.5 text-left transition-colors duration-200 sm:p-5";
-              const inactive = isEmergency
-                ? "border-destructive/25 bg-card hover:bg-destructive/5"
-                : "border-border bg-card hover:border-primary/35";
-              const activeCls = isEmergency
-                ? "border-destructive/50 bg-destructive/10"
-                : "border-primary bg-brand-soft";
+              const inactive = "border-border bg-card hover:border-primary/35";
+              const activeCls = "border-primary bg-brand-soft";
               return (
                 <button
                   key={b.id}
@@ -176,31 +171,15 @@ function Apoio() {
                 >
                   <span
                     className={`mb-2.5 grid size-9 place-items-center rounded-xl sm:mb-4 sm:size-10 ${
-                      active
-                        ? isEmergency
-                          ? "bg-destructive text-destructive-foreground"
-                          : "bg-primary text-primary-foreground"
-                        : TONE_ICON[b.tone]
+                      active ? "bg-primary text-primary-foreground" : TONE_ICON[b.tone]
                     }`}
                   >
                     <b.icon className="size-4 sm:size-5" />
                   </span>
-                  <span
-                    className={`text-sm font-semibold sm:text-base ${
-                      active && isEmergency
-                        ? "text-destructive"
-                        : isEmergency
-                          ? "text-destructive"
-                          : "text-foreground"
-                    }`}
-                  >
+                  <span className="text-sm font-semibold text-foreground sm:text-base">
                     {b.label}
                   </span>
-                  <span
-                    className={`mt-0.5 line-clamp-2 text-[11px] leading-snug sm:mt-1 sm:text-xs ${
-                      isEmergency ? "text-destructive/80" : "text-muted-foreground"
-                    }`}
-                  >
+                  <span className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground sm:mt-1 sm:text-xs">
                     {b.desc}
                   </span>
                 </button>
@@ -359,7 +338,7 @@ function Apoio() {
               {CONTACTS.map((c) => (
                 <div
                   key={c.name}
-                  className="flex flex-col gap-3 rounded-xl border border-destructive/25 bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <p className="font-medium text-foreground">{c.name}</p>
@@ -368,7 +347,7 @@ function Apoio() {
                   <a
                     href={`tel:${c.phone}`}
                     aria-label={`Ligar para ${c.name} no número ${c.phone}`}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-destructive px-5 py-3 text-sm font-semibold text-destructive-foreground transition hover:opacity-90 active:scale-[0.99] sm:w-auto sm:py-2.5"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90 active:scale-[0.99] sm:w-auto"
                   >
                     <PhoneCall className="size-4" /> Ligar {c.phone}
                   </a>

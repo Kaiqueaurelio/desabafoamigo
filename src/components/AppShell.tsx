@@ -301,7 +301,7 @@ export function AppShell({
 
       <div className="flex h-full min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden">
         <header className="hidden shrink-0 items-center justify-end border-b border-border bg-card px-6 py-2 md:flex">
-          <EmergencyButton variant="header" />
+          <EmergencyButton />
         </header>
         <header className="safe-top grid w-full max-w-full shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-border bg-card px-2 py-2.5 md:hidden">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -423,7 +423,7 @@ export function AppShell({
             </span>
           </Link>
 
-          <EmergencyButton variant="header" />
+          <EmergencyButton />
         </header>
 
         <main

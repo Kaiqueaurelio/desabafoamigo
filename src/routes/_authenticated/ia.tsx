@@ -29,7 +29,6 @@ import { aiChat, transcribeVoice } from "@/lib/aiChat.functions";
 import { enqueueMe, cancelMyQueue } from "@/lib/queue.functions";
 import { loadPrefs, AI_HISTORY_KEY, type PrivacyPrefs } from "@/lib/privacyPrefs";
 import { assessRisk, FALLBACK_REPLY, type RiskLevel } from "@/lib/aiSafety";
-import { EmergencyButton } from "@/components/EmergencyButton";
 import { EllaVoiceMode } from "@/components/EllaVoiceMode";
 
 export const Route = createFileRoute("/_authenticated/ia")({
@@ -557,7 +556,6 @@ function Page() {
         >
           <Mic className="mr-1 h-4 w-4" /> <span className="hidden sm:inline">Voz</span>
         </Button>
-        <EmergencyButton inline />
       </div>
       <p className="shrink-0 break-words rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
         A Ella Ribeiro é uma{" "}

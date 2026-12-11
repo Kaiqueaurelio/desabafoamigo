@@ -12,14 +12,7 @@ type Plan = {
   share_location_with_contact: boolean;
 } | null;
 
-export function EmergencyButton({
-  inline = false,
-  variant,
-}: {
-  inline?: boolean;
-  variant?: "inline" | "sidebar" | "rail" | "header";
-}) {
-  const placement = variant ?? "inline";
+export function EmergencyButton() {
   const [open, setOpen] = useState(false);
   const [plan, setPlan] = useState<Plan>(null);
   const [sharing, setSharing] = useState(false);
@@ -71,45 +64,18 @@ export function EmergencyButton({
 
   return (
     <>
-      {/* Atalho único de emergência: sempre visível e abre diretamente os recursos de ajuda. */}
-      <div className={placement === "sidebar" ? "w-full" : "shrink-0"}>
+      {/* Único acesso de emergência: discreto na barra superior, sem botão
+          vermelho grande ou flutuante sobre o conteúdo. */}
+      <div className="shrink-0">
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Ajuda urgente"
           title="Ajuda urgente"
-          className={
-            placement === "sidebar"
-              ? "flex min-h-12 w-full items-center gap-3 rounded-xl bg-destructive px-3 py-2.5 text-left text-destructive-foreground transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
-              : placement === "rail"
-                ? "grid size-10 place-items-center rounded-xl bg-destructive text-destructive-foreground transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
-                : placement === "header"
-                  ? "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
-                  : "inline-flex min-h-10 items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive transition hover:bg-destructive/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
-          }
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
-          <LifeBuoy
-            className={
-              placement === "sidebar"
-                ? "size-5 shrink-0"
-                : placement === "header"
-                  ? "size-3.5 shrink-0 text-destructive/80"
-                  : "size-4 shrink-0"
-            }
-            aria-hidden
-          />
-          {placement === "sidebar" ? (
-            <span className="min-w-0 leading-tight">
-              <span className="block text-sm font-bold">Emergência</span>
-              <span className="block text-[11px] opacity-90">Ajuda agora · CVV 188 · SAMU 192</span>
-            </span>
-          ) : placement === "rail" ? (
-            <span className="sr-only">Ajuda urgente</span>
-          ) : placement === "header" ? (
-            "Ajuda"
-          ) : (
-            "Ajuda agora"
-          )}
+          <LifeBuoy className="size-3.5 shrink-0" aria-hidden />
+          Ajuda
         </button>
       </div>
 
