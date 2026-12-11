@@ -37,6 +37,16 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/admin/biblioteca")({
   ssr: false,
@@ -268,6 +278,63 @@ function EmptyState({
   );
 }
 
+/**
+ * Confirmação de exclusão própria (não usa o confirm() nativo do navegador,
+ * que pode ser cancelado automaticamente e não é estilizável/acessível).
+ */
+function RemoveConfirmDialog({
+  open,
+  title,
+  description,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  open: boolean;
+  title: string;
+  description: string;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <AlertDialog
+      open={open}
+      onOpenChange={(o) => {
+        if (!o && !busy) onCancel();
+      }}
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+          <AlertDialogAction
+            disabled={busy}
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            onClick={(e) => {
+              // Mantém o diálogo aberto durante a exclusão; quem fecha é o
+              // estado do gerenciador ao concluir (sucesso ou erro).
+              e.preventDefault();
+              onConfirm();
+            }}
+          >
+            {busy ? (
+              <>
+                <Loader2 className="mr-2 size-4 animate-spin" /> Excluindo…
+              </>
+            ) : (
+              "Excluir"
+            )}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
 /* ---------- Áudios ---------- */
 
 function AudiosManager() {
@@ -277,6 +344,8 @@ function AudiosManager() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<Audio | null>(null);
+  const [removing, setRemoving] = useState<Audio | null>(null);
+  const [removeBusy, setRemoveBusy] = useState(false);
 
   const [form, setForm] = useState({
     title: "",
@@ -467,12 +536,23 @@ function AudiosManager() {
     await supabase.from("library_audios").update({ published: !row.published }).eq("id", row.id);
     load();
   }
-  async function remove(row: Audio) {
-    if (!confirm(`Remover "${row.title}"?`)) return;
-    await removeLibraryFile(row.audio_url);
-    if (row.cover_url) await removeLibraryFile(row.cover_url);
-    await supabase.from("library_audios").delete().eq("id", row.id);
-    load();
+  async function confirmRemove() {
+    const row = removing;
+    if (!row || removeBusy) return;
+    setRemoveBusy(true);
+    try {
+      await removeLibraryFile(row.audio_url);
+      if (row.cover_url) await removeLibraryFile(row.cover_url);
+      const { error } = await supabase.from("library_audios").delete().eq("id", row.id);
+      if (error) throw error;
+      toast.success("Áudio removido.");
+      setRemoving(null);
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao remover o áudio.");
+    } finally {
+      setRemoveBusy(false);
+    }
   }
 
   return (
@@ -804,7 +884,7 @@ function AudiosManager() {
                 <RowActions
                   published={r.published}
                   onToggle={() => togglePublished(r)}
-                  onRemove={() => remove(r)}
+                  onRemove={() => setRemoving(r)}
                   onEdit={() => setEditing(r)}
                 />
               </li>
@@ -813,6 +893,18 @@ function AudiosManager() {
         )}
       </SectionCard>
       <EditAudioDialog row={editing} onClose={() => setEditing(null)} onSaved={load} />
+      <RemoveConfirmDialog
+        open={!!removing}
+        title="Remover este áudio?"
+        description={
+          removing
+            ? `"${removing.title}" será apagado da biblioteca, junto com o arquivo. Essa ação não pode ser desfeita.`
+            : ""
+        }
+        busy={removeBusy}
+        onCancel={() => setRemoving(null)}
+        onConfirm={confirmRemove}
+      />
     </div>
   );
 }
@@ -828,6 +920,8 @@ function PhrasesManager() {
   const [q, setQ] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [editing, setEditing] = useState<Phrase | null>(null);
+  const [removing, setRemoving] = useState<Phrase | null>(null);
+  const [removeBusy, setRemoveBusy] = useState(false);
 
   async function aiFill() {
     if (!form.text.trim()) return toast.error("Escreva a frase antes.");
@@ -888,10 +982,21 @@ function PhrasesManager() {
     await supabase.from("library_phrases").update({ published: !row.published }).eq("id", row.id);
     load();
   }
-  async function remove(row: Phrase) {
-    if (!confirm("Remover esta frase?")) return;
-    await supabase.from("library_phrases").delete().eq("id", row.id);
-    load();
+  async function confirmRemove() {
+    const row = removing;
+    if (!row || removeBusy) return;
+    setRemoveBusy(true);
+    try {
+      const { error } = await supabase.from("library_phrases").delete().eq("id", row.id);
+      if (error) throw error;
+      toast.success("Frase removida.");
+      setRemoving(null);
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao remover a frase.");
+    } finally {
+      setRemoveBusy(false);
+    }
   }
 
   return (
@@ -1000,7 +1105,7 @@ function PhrasesManager() {
                 <RowActions
                   published={r.published}
                   onToggle={() => togglePublished(r)}
-                  onRemove={() => remove(r)}
+                  onRemove={() => setRemoving(r)}
                   onEdit={() => setEditing(r)}
                 />
               </li>
@@ -1009,6 +1114,18 @@ function PhrasesManager() {
         )}
       </SectionCard>
       <EditPhraseDialog row={editing} onClose={() => setEditing(null)} onSaved={load} />
+      <RemoveConfirmDialog
+        open={!!removing}
+        title="Remover esta frase?"
+        description={
+          removing
+            ? `"${removing.text}" será apagada da biblioteca. Essa ação não pode ser desfeita.`
+            : ""
+        }
+        busy={removeBusy}
+        onCancel={() => setRemoving(null)}
+        onConfirm={confirmRemove}
+      />
     </div>
   );
 }
@@ -1030,6 +1147,8 @@ function ImagesManager() {
   const [q, setQ] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [editing, setEditing] = useState<Image | null>(null);
+  const [removing, setRemoving] = useState<Image | null>(null);
+  const [removeBusy, setRemoveBusy] = useState(false);
 
   async function aiFill() {
     if (!file && !form.image_url) return toast.error("Selecione a imagem antes.");
@@ -1111,11 +1230,22 @@ function ImagesManager() {
     await supabase.from("library_images").update({ published: !row.published }).eq("id", row.id);
     load();
   }
-  async function remove(row: Image) {
-    if (!confirm(`Remover "${row.title}"?`)) return;
-    await removeLibraryFile(row.image_url);
-    await supabase.from("library_images").delete().eq("id", row.id);
-    load();
+  async function confirmRemove() {
+    const row = removing;
+    if (!row || removeBusy) return;
+    setRemoveBusy(true);
+    try {
+      await removeLibraryFile(row.image_url);
+      const { error } = await supabase.from("library_images").delete().eq("id", row.id);
+      if (error) throw error;
+      toast.success("Imagem removida.");
+      setRemoving(null);
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao remover a imagem.");
+    } finally {
+      setRemoveBusy(false);
+    }
   }
 
   return (
@@ -1238,7 +1368,7 @@ function ImagesManager() {
                   <RowActions
                     published={r.published}
                     onToggle={() => togglePublished(r)}
-                    onRemove={() => remove(r)}
+                    onRemove={() => setRemoving(r)}
                     onEdit={() => setEditing(r)}
                   />
                 </div>
@@ -1248,6 +1378,18 @@ function ImagesManager() {
         )}
       </SectionCard>
       <EditImageDialog row={editing} onClose={() => setEditing(null)} onSaved={load} />
+      <RemoveConfirmDialog
+        open={!!removing}
+        title="Remover esta imagem?"
+        description={
+          removing
+            ? `"${removing.title}" será apagada da biblioteca, junto com o arquivo. Essa ação não pode ser desfeita.`
+            : ""
+        }
+        busy={removeBusy}
+        onCancel={() => setRemoving(null)}
+        onConfirm={confirmRemove}
+      />
     </div>
   );
 }
