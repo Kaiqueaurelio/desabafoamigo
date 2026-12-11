@@ -2,6 +2,8 @@ import { withPendingDatabaseTypes } from "./pending-database-types";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { queueEnqueueSchema, queueIdSchema } from "@/lib/server-input-schemas";
+import { assertVolunteerOrAdminAal2 } from "./assertAal2";
+import { writeAudit } from "./audit-log.server";
 
 export const enqueueMe = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -96,10 +98,11 @@ export const matchQueueEntry = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => queueIdSchema.parse(data))
   .handler(async ({ data, context }) => {
-    const { supabase, claims } = context;
-    if ((claims as { aal?: string } | undefined)?.aal !== "aal2") {
-      throw new Error("Confirme o segundo fator para atender a fila.");
-    }
+    const { supabase, userId } = context;
+    // AAL2 server-side (antes era só uma checagem inline de claims aqui) +
+    // papel voluntário/admin. O `claim_queue_entry` no banco também verifica
+    // papel e, com o lote 5, `has_role` exige AAL2 — defesa em profundidade.
+    await assertVolunteerOrAdminAal2(context);
     // Atomic claim + appointment + conversation creation. The database function
     // verifies the volunteer role and locks the waiting queue row in one transaction.
     const { data: matches, error: matchError } = await withPendingDatabaseTypes(supabase).rpc(
@@ -118,6 +121,19 @@ export const matchQueueEntry = createServerFn({ method: "POST" })
     }
     const appointmentId = match.appointment_id;
     const conversationId = match.conversation_id;
+
+    // Abertura de conversa auditada com o paciente como sujeito: ele vê o
+    // evento na própria trilha de transparência. Falha de auditoria lança
+    // erro (writeAudit nunca silencia) — a conversa já existe, mas o
+    // voluntário fica sabendo que a auditoria falhou.
+    await writeAudit({
+      actorId: userId,
+      action: "conversation.opened",
+      targetType: "conversation",
+      targetId: conversationId,
+      subjectId: match.user_id,
+      metadata: { appointment_id: appointmentId, queue_id: data.queueId },
+    });
 
     // Notifica o solicitante que um voluntário aceitou (match) — best-effort
     try {

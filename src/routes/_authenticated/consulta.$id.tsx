@@ -184,11 +184,15 @@ function Consulta() {
 
       if (!a.conversation_id) return;
 
-      // Log de acesso: se sou admin/voluntário abrindo essa conversa
+      // Log de acesso: se sou admin/voluntário abrindo essa conversa.
+      // Falha de auditoria não é silenciada: vira erro visível no console.
       if (a.professional_id === u.user.id) {
         supabase
           .rpc("log_conversation_access", { _conversation_id: a.conversation_id })
-          .then(() => {});
+          .then((res) => {
+            if (res.error)
+              console.error("[audit] log_conversation_access failed:", res.error.message);
+          });
       }
 
       // If I'm the volunteer, load returning-user summary

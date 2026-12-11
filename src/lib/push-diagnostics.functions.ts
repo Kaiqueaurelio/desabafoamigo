@@ -1,18 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { Database } from "@/integrations/supabase/types";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { assertAdminAal2, type Aal2Context } from "./assertAal2";
+import { writeAudit } from "./audit-log.server";
 
 type JsonRow = Record<string, unknown>;
 
-async function assertAdmin(context: { supabase: SupabaseClient<Database>; userId: string }) {
-  const { data, error } = await context.supabase.rpc("has_role", {
-    _user_id: context.userId,
-    _role: "admin",
-  });
-  if (error) throw new Error("role check failed");
-  if (!data) throw new Error("Forbidden");
+async function assertAdmin(context: Aal2Context) {
+  await assertAdminAal2(context);
 }
 
 export const getPushConfigStatus = createServerFn({ method: "GET" })
@@ -179,6 +174,14 @@ export const sendTestPushToUser = createServerFn({ method: "POST" })
       body: "Teste enviado pelo painel administrativo.",
       url: "/inicio",
       tag: "push-diagnostic",
+    });
+    await writeAudit({
+      actorId: context.userId,
+      action: "push.test.sent",
+      targetType: "user",
+      targetId: data.userId,
+      subjectId: data.userId,
+      metadata: { tag: "push-diagnostic", sent: result.sent ?? null },
     });
     return result;
   });

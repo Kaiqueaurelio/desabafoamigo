@@ -3,9 +3,19 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
+import { assertAdminAal2, assertVolunteerOrAdminAal2 } from "./assertAal2";
+import { writeAudit } from "./audit-log.server";
 
-type CrisisRole = "admin" | "volunteer";
 type CrisisSupabase = SupabaseClient<Database>;
+type CrisisContext = { supabase: CrisisSupabase; userId: string; claims?: unknown };
+
+async function assertAdmin(context: CrisisContext) {
+  await assertAdminAal2(context);
+}
+
+async function assertVolunteerOrAdmin(context: CrisisContext) {
+  return assertVolunteerOrAdminAal2(context);
+}
 
 const raiseEscalationSchema = z.object({
   conversationId: z.string().uuid(),
@@ -33,43 +43,13 @@ const safetyPlanSchema = z.object({
   share_location_with_contact: z.boolean().optional(),
 });
 
-async function hasCrisisRole(
-  supabase: CrisisSupabase,
-  userId: string,
-  role: CrisisRole,
-): Promise<boolean> {
-  const { data, error } = await supabase.rpc("has_role", {
-    _user_id: userId,
-    _role: role,
-  });
-  if (error) throw new Error("Não foi possível validar a permissão.");
-  return data === true;
-}
-
-async function assertAdmin(supabase: CrisisSupabase, userId: string) {
-  if (!(await hasCrisisRole(supabase, userId, "admin"))) {
-    throw new Error("Acesso permitido somente a administradores.");
-  }
-}
-
-async function assertVolunteerOrAdmin(supabase: CrisisSupabase, userId: string) {
-  const [isAdmin, isVolunteer] = await Promise.all([
-    hasCrisisRole(supabase, userId, "admin"),
-    hasCrisisRole(supabase, userId, "volunteer"),
-  ]);
-  if (!isAdmin && !isVolunteer) {
-    throw new Error("Somente voluntários e administradores podem sinalizar uma crise.");
-  }
-  return { isAdmin };
-}
-
 // Voluntário/admin marca uma conversa como risco alto para plantão.
 export const raiseEscalation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) => raiseEscalationSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { isAdmin } = await assertVolunteerOrAdmin(supabase, userId);
+    const { isAdmin } = await assertVolunteerOrAdmin(context);
 
     // Never trust a user_id supplied by the browser: bind the escalation to
     // the actual participant recorded on the selected conversation.
@@ -103,11 +83,16 @@ export const raiseEscalation = createServerFn({ method: "POST" })
 
     if (error) throw new Error(error.message);
 
-    await supabase.rpc("log_audit", {
-      _action: "crisis.raise",
-      _target_type: "conversation",
-      _target_id: data.conversationId,
-      _metadata: { severity: data.severity ?? "high" },
+    // Auditoria com o paciente como sujeito: ele passa a ver o
+    // escalonamento na própria trilha de transparência. Falha de auditoria
+    // lança erro (writeAudit nunca silencia).
+    await writeAudit({
+      actorId: userId,
+      action: "crisis.raise",
+      targetType: "conversation",
+      targetId: data.conversationId,
+      subjectId: conversation.user_id,
+      metadata: { severity: data.severity ?? "high" },
     });
 
     return row;
@@ -117,7 +102,7 @@ export const listOpenEscalations = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    await assertAdmin(supabase, userId);
+    await assertAdmin(context);
 
     const { data, error } = await supabase
       .from("crisis_escalations")
@@ -137,7 +122,13 @@ export const ackEscalation = createServerFn({ method: "POST" })
   .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    await assertAdmin(supabase, userId);
+    await assertAdmin(context);
+
+    const { data: esc } = await supabase
+      .from("crisis_escalations")
+      .select("user_id, conversation_id")
+      .eq("id", data.id)
+      .maybeSingle();
 
     const { error } = await supabase
       .from("crisis_escalations")
@@ -149,6 +140,14 @@ export const ackEscalation = createServerFn({ method: "POST" })
       .eq("id", data.id);
 
     if (error) throw new Error(error.message);
+    await writeAudit({
+      actorId: userId,
+      action: "crisis.ack",
+      targetType: "crisis_escalation",
+      targetId: data.id,
+      subjectId: esc?.user_id ?? null,
+      metadata: { conversation_id: esc?.conversation_id ?? null },
+    });
     return { ok: true };
   });
 
@@ -164,7 +163,13 @@ export const resolveEscalation = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    await assertAdmin(supabase, userId);
+    await assertAdmin(context);
+
+    const { data: esc } = await supabase
+      .from("crisis_escalations")
+      .select("user_id, conversation_id")
+      .eq("id", data.id)
+      .maybeSingle();
 
     const { error } = await supabase
       .from("crisis_escalations")
@@ -176,6 +181,14 @@ export const resolveEscalation = createServerFn({ method: "POST" })
       .eq("id", data.id);
 
     if (error) throw new Error(error.message);
+    await writeAudit({
+      actorId: userId,
+      action: "crisis.resolve",
+      targetType: "crisis_escalation",
+      targetId: data.id,
+      subjectId: esc?.user_id ?? null,
+      metadata: { conversation_id: esc?.conversation_id ?? null },
+    });
     return { ok: true };
   });
 

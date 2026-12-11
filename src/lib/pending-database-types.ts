@@ -21,6 +21,40 @@ type PendingDatabase = Omit<Database, "public"> & {
         };
         Relationships: [];
       };
+      // Lote 5: audit_log.subject_id — usuário afetado pela ação.
+      audit_log: {
+        Row: {
+          id: string;
+          actor_id: string | null;
+          action: string;
+          target_type: string | null;
+          target_id: string | null;
+          subject_id: string | null;
+          metadata: Json | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          actor_id?: string | null;
+          action: string;
+          target_type?: string | null;
+          target_id?: string | null;
+          subject_id?: string | null;
+          metadata?: Json | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          actor_id?: string | null;
+          action?: string;
+          target_type?: string | null;
+          target_id?: string | null;
+          subject_id?: string | null;
+          metadata?: Json | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Database["public"]["Views"] & {
       volunteer_public_profiles: {
@@ -62,6 +96,17 @@ type PendingDatabase = Omit<Database, "public"> & {
       claim_queue_entry: {
         Args: { _queue_id: string };
         Returns: { user_id: string; appointment_id: string; conversation_id: string }[];
+      };
+      log_audit_service: {
+        Args: {
+          _actor_id: string;
+          _action: string;
+          _target_type?: string | null;
+          _target_id?: string | null;
+          _subject_id?: string | null;
+          _metadata?: Json;
+        };
+        Returns: undefined;
       };
       touch_my_queue: { Args: { _queue_id: string }; Returns: boolean };
       touch_volunteer_presence: { Args: Record<string, never>; Returns: boolean };

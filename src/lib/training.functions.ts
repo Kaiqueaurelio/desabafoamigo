@@ -65,8 +65,10 @@ export const logConversationAccess = createServerFn({ method: "POST" })
       _conversation_id: data.conversationId,
     });
     if (error) {
-      // Não falhamos a operação do usuário por causa de auditoria
-      console.warn("log_conversation_access failed:", error.message);
+      // Auditoria quebrada vira erro visível, nunca silêncio: antes o erro
+      // era só console.warn e a abertura de conversa sumia da trilha.
+      console.error("[audit] log_conversation_access failed:", error.message);
+      throw new Error("Falha ao registrar o acesso à conversa.");
     }
     return { ok: true };
   });

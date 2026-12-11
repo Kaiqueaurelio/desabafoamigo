@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { enforceRateLimit } from "./rate-limit";
+import { assertAdminAal2 } from "./assertAal2";
 
 type Kind = "audio" | "image" | "phrase";
 
@@ -26,11 +27,7 @@ export const autofillLibraryMedia = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     enforceRateLimit(context, "library-autofill", { limit: 30, anonymousLimit: 1 });
     if (context.isAnonymous) throw new Error("Forbidden");
-    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (roleError || !isAdmin) throw new Error("Forbidden");
+    await assertAdminAal2(context);
     const { supabase } = context;
     const { chatCompletion, transcribeAudio } = await import("./ai-gateway.server");
 

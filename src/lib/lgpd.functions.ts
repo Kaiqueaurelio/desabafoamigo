@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { getServerEnv } from "@/lib/server-env";
+import { writeAudit } from "./audit-log.server";
 
 const createSchema = z.object({
   kind: z.enum(["export", "delete"]),
@@ -291,12 +292,36 @@ export const createLgpdRequest = createServerFn({ method: "POST" })
       .single();
     if (error || !row) throw new Error(error?.message ?? "Falha ao registrar a solicitação.");
 
-    await supabase.rpc("log_audit", {
-      _action: data.kind === "export" ? "lgpd.export.requested" : "lgpd.delete.requested",
-      _target_type: "lgpd_request",
-      _target_id: row.id,
-      _metadata: { format: data.format ?? null },
-    });
+    // Auditoria via log_audit_service (service_role). Antes era rpc
+    // "log_audit" pelo cliente autenticado — EXECUTE revogado, erro ignorado,
+    // auditoria silenciosamente quebrada. Falha aqui NÃO é silenciada: marca
+    // a solicitação como failed (para não ficar presa em "processing") e
+    // propaga o erro.
+    try {
+      await writeAudit({
+        actorId: userId,
+        action: data.kind === "export" ? "lgpd.export.requested" : "lgpd.delete.requested",
+        targetType: "lgpd_request",
+        targetId: row.id,
+        subjectId: userId,
+        metadata: { format: data.format ?? null },
+      });
+    } catch (e) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin
+        .from("lgpd_requests")
+        .update({
+          status: "failed",
+          error: e instanceof Error ? e.message : "Falha ao registrar auditoria",
+          completed_at: new Date().toISOString(),
+        })
+        .eq("id", row.id)
+        .then(
+          () => undefined,
+          () => undefined,
+        );
+      throw e instanceof Error ? e : new Error("Falha ao registrar auditoria.");
+    }
 
     // Processa na própria requisição: sem fire-and-forget que pode morrer
     // com a resposta e deixar a solicitação presa em "processing".
