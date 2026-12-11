@@ -22,10 +22,17 @@ import {
   Repeat,
   Repeat1,
   Heart,
+  MoonStar,
   Search,
   X,
 } from "lucide-react";
 import { BreathingButton } from "@/components/BreathingExercise";
+import {
+  SLEEP_TIMER_OPTIONS,
+  saveLastAudio,
+  sleepFadeFactor,
+  type SleepTimerChoice,
+} from "@/lib/cozy";
 
 export const Route = createFileRoute("/_authenticated/relaxar")({
   validateSearch: (search: Record<string, unknown>): { audio?: string } => ({
@@ -99,6 +106,9 @@ function RelaxarPage() {
   const [favUserId, setFavUserId] = useState<string | null>(null);
   const [onlyFavs, setOnlyFavs] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [sleepChoice, setSleepChoice] = useState<SleepTimerChoice>(0);
+  const [sleepRemaining, setSleepRemaining] = useState<number | null>(null);
+  const [fadeFactor, setFadeFactor] = useState(1);
   const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
@@ -284,7 +294,7 @@ function RelaxarPage() {
   // Volume/muted persistence
   useEffect(() => {
     if (audioRef.current) {
-      audioRef.current.volume = volume;
+      audioRef.current.volume = Math.min(1, Math.max(0, volume * fadeFactor));
       audioRef.current.muted = muted;
     }
     try {
@@ -292,20 +302,64 @@ function RelaxarPage() {
     } catch {
       // Preferences are optional when storage is unavailable.
     }
-  }, [volume, muted]);
+  }, [volume, muted, fadeFactor]);
 
-  // Favs persistence
+  // Favs persistence: somente na chave do usuário atual.
   useEffect(() => {
+    if (!favUserId) return;
     try {
-      localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favs)));
+      localStorage.setItem(`${FAV_KEY}:${favUserId}`, JSON.stringify(Array.from(favs)));
     } catch {
       // Preferences are optional when storage is unavailable.
     }
-  }, [favs]);
+  }, [favs, favUserId]);
 
   const playTrack = useCallback((id: string) => {
     setCurrentId(id);
   }, []);
+
+  // Continuar de onde parou: guarda o último áudio deste usuário.
+  useEffect(() => {
+    if (current && favUserId) saveLastAudio(favUserId, current);
+  }, [current, favUserId]);
+
+  const chooseSleepTimer = useCallback((choice: SleepTimerChoice) => {
+    setSleepChoice(choice);
+    setFadeFactor(1);
+    setSleepRemaining(typeof choice === "number" && choice > 0 ? choice * 60 : null);
+  }, []);
+
+  // Timer para dormir: conta só enquanto toca, com fade-out no fim.
+  useEffect(() => {
+    if (sleepChoice === 0) return;
+    let last = Date.now();
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      const dt = (now - last) / 1000;
+      last = now;
+      if (!playing) return;
+      if (sleepChoice === "end") {
+        const remaining = effectiveDuration > 0 ? effectiveDuration - progress : null;
+        setSleepRemaining(remaining);
+        setFadeFactor(sleepFadeFactor(remaining));
+        return;
+      }
+      setSleepRemaining((prev) => {
+        if (prev === null) return prev;
+        const next = prev - dt;
+        setFadeFactor(sleepFadeFactor(next));
+        if (next <= 0) {
+          audioRef.current?.pause();
+          setPlaying(false);
+          setSleepChoice(0);
+          setFadeFactor(1);
+          return null;
+        }
+        return next;
+      });
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [sleepChoice, playing, effectiveDuration, progress]);
 
   const toggle = useCallback(() => {
     if (!audioRef.current || !signedUrl) return;
@@ -567,7 +621,12 @@ function RelaxarPage() {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => {
-          if (repeat === "one" && audioRef.current) {
+          if (sleepChoice === "end") {
+            setPlaying(false);
+            setSleepChoice(0);
+            setSleepRemaining(null);
+            setFadeFactor(1);
+          } else if (repeat === "one" && audioRef.current) {
             audioRef.current.currentTime = 0;
             audioRef.current.play().catch(() => {});
           } else {
@@ -590,6 +649,9 @@ function RelaxarPage() {
           shuffle={shuffle}
           repeat={repeat}
           fav={favs.has(current.id)}
+          sleepChoice={sleepChoice}
+          sleepRemaining={sleepRemaining}
+          onSleepChoice={chooseSleepTimer}
           onToggle={toggle}
           onNext={next}
           onPrev={prev}
@@ -606,6 +668,7 @@ function RelaxarPage() {
             audioRef.current?.pause();
             setCurrentId(null);
             setPlayerError("");
+            chooseSleepTimer(0);
           }}
         />
       )}
@@ -773,6 +836,9 @@ function PlayerBar(props: {
   shuffle: boolean;
   repeat: Repeat;
   fav: boolean;
+  sleepChoice: SleepTimerChoice;
+  sleepRemaining: number | null;
+  onSleepChoice: (choice: SleepTimerChoice) => void;
   onToggle: () => void;
   onNext: () => void;
   onPrev: () => void;
@@ -797,6 +863,9 @@ function PlayerBar(props: {
     shuffle,
     repeat,
     fav,
+    sleepChoice,
+    sleepRemaining,
+    onSleepChoice,
     onToggle,
     onNext,
     onPrev,
@@ -899,6 +968,31 @@ function PlayerBar(props: {
               className="volume-slider h-1 w-24 cursor-pointer appearance-none rounded-full bg-muted accent-primary"
             />
           </div>
+          <label className="flex items-center gap-1 text-[11px] text-muted-foreground">
+            <MoonStar className="size-4" aria-hidden />
+            <span className="sr-only">Timer para dormir</span>
+            <select
+              aria-label="Timer para dormir"
+              value={String(sleepChoice)}
+              onChange={(e) =>
+                onSleepChoice(
+                  e.target.value === "end" ? "end" : (Number(e.target.value) as SleepTimerChoice),
+                )
+              }
+              className="rounded-full border border-border bg-background px-2 py-1 text-[11px] text-foreground"
+            >
+              {SLEEP_TIMER_OPTIONS.map((option) => (
+                <option key={String(option.value)} value={String(option.value)}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            {sleepChoice !== 0 && sleepRemaining !== null && (
+              <span aria-live="polite" className="hidden tabular-nums md:inline">
+                pausa em {fmt(Math.max(0, Math.ceil(sleepRemaining)))}
+              </span>
+            )}
+          </label>
           <button
             onClick={onClose}
             aria-label="Fechar player"

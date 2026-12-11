@@ -6,6 +6,7 @@ import { enqueueMe, cancelMyQueue } from "@/lib/queue.functions";
 import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 import { Loader2, HeartHandshake, X, Bot, Pencil } from "lucide-react";
 import { BreathingButton } from "@/components/BreathingExercise";
+import { libraryMediaUrl } from "@/lib/library";
 import { TriageBot } from "@/components/TriageBot";
 
 export const Route = createFileRoute("/_authenticated/conversar")({
@@ -259,6 +260,7 @@ function Instant() {
               <div className="mt-3">
                 <BreathingButton />
               </div>
+              <WaitingAudio />
             </div>
 
             <button
@@ -270,6 +272,38 @@ function Instant() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function WaitingAudio() {
+  const [track, setTrack] = useState<{ title: string; url: string } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { data } = await supabase
+        .from("library_audios")
+        .select("title, audio_url, duration_seconds")
+        .eq("published", true)
+        .order("duration_seconds", { ascending: true, nullsFirst: false })
+        .limit(1)
+        .maybeSingle();
+      if (!alive || !data) return;
+      const url = await libraryMediaUrl(data.audio_url);
+      if (alive && url) setTrack({ title: data.title, url });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (!track) return null;
+  return (
+    <div className="mt-4">
+      <p className="text-xs text-muted-foreground">
+        Ou ouça um áudio curto aqui mesmo, sem sair da fila:{" "}
+        <span className="font-medium text-foreground">{track.title}</span>
+      </p>
+      <audio controls preload="none" src={track.url} className="mt-2 w-full" />
     </div>
   );
 }

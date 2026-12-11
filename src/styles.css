@@ -115,6 +115,32 @@
   --chat-peer-foreground: oklch(0.97 0.01 240);
 }
 
+/* Modo noite quente: escuro aquecido e suave (src/lib/theme.ts) */
+.dark.night-warm {
+  --background: oklch(0.16 0.02 55);
+  --foreground: oklch(0.94 0.02 75);
+  --card: oklch(0.21 0.025 55);
+  --card-foreground: oklch(0.94 0.02 75);
+  --popover: oklch(0.21 0.025 55);
+  --popover-foreground: oklch(0.94 0.02 75);
+  --primary: oklch(0.78 0.09 70);
+  --primary-foreground: oklch(0.18 0.03 55);
+  --secondary: oklch(0.27 0.03 55);
+  --secondary-foreground: oklch(0.94 0.02 75);
+  --muted: oklch(0.25 0.025 55);
+  --muted-foreground: oklch(0.74 0.03 70);
+  --accent: oklch(0.72 0.09 65);
+  --accent-foreground: oklch(0.18 0.03 55);
+  --border: oklch(1 0.02 70 / 12%);
+  --input: oklch(1 0.02 70 / 14%);
+  --ring: oklch(0.78 0.09 70);
+  --brand-soft: oklch(0.27 0.035 60);
+  --chat-user: oklch(0.72 0.09 65);
+  --chat-user-foreground: oklch(0.18 0.03 55);
+  --chat-peer: oklch(0.27 0.03 55);
+  --chat-peer-foreground: oklch(0.94 0.02 75);
+}
+
 @layer base {
   :root {
     /* Base 16px, respects user's browser zoom / font-size setting. */

@@ -24,6 +24,7 @@ import { ComfortPhrase } from "@/components/ComfortPhrase";
 import { FollowUpPrompt } from "@/components/FollowUpPrompt";
 import { VolunteerTrainingBanner } from "@/components/VolunteerTrainingBanner";
 import { PushNotificationCard } from "@/components/PushNotificationCard";
+import { CozyHome } from "@/components/CozyHome";
 
 export const Route = createFileRoute("/_authenticated/inicio")({
   component: Home,
@@ -157,6 +158,8 @@ function Home() {
           <ComfortPhrase />
         </div>
       </section>
+
+      {me && <CozyHome userId={me} alias={alias} />}
 
       <section className="mt-6" aria-labelledby="choose-conversation">
         <div className="mb-3">

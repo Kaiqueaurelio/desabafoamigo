@@ -27,6 +27,7 @@ import { RiskAlert } from "@/components/RiskAlert";
 import { CrisisVolunteerPanel } from "@/components/CrisisVolunteerPanel";
 import { ReportButton } from "@/components/ReportDialog";
 import { RatingDialog } from "@/components/RatingDialog";
+import { GentleClosing } from "@/components/GentleClosing";
 import { NpsPrompt } from "@/components/NpsPrompt";
 import { getSessionForensicHash } from "@/lib/sessionForensic";
 import { useServerFn } from "@tanstack/react-start";
@@ -869,6 +870,11 @@ function Consulta() {
             </aside>
           )}
         </div>
+        {askRating && !isPro && (
+          <div className="px-3 pb-3 sm:px-5">
+            <GentleClosing userId={me} />
+          </div>
+        )}
         {askRating && <RatingDialog appointmentId={appt.id} onDone={() => setAskNps(true)} />}
         {askNps && appt.conversation_id && me && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">

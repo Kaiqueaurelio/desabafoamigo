@@ -31,6 +31,7 @@ import { enqueueMe, cancelMyQueue } from "@/lib/queue.functions";
 import { loadPrefs, aiHistoryKey, clearAiHistory, type PrivacyPrefs } from "@/lib/privacyPrefs";
 import { assessRisk, FALLBACK_REPLY, type RiskLevel } from "@/lib/aiSafety";
 import { EllaVoiceMode } from "@/components/EllaVoiceMode";
+import { GentleClosing } from "@/components/GentleClosing";
 
 export const Route = createFileRoute("/_authenticated/ia")({
   head: () => ({
@@ -828,11 +829,7 @@ function Page() {
           Toque em “Confirmar encerramento” para continuar ou em “Continuar conversando” para ficar.
         </p>
       )}
-      {endedNotice && (
-        <p className="text-xs text-muted-foreground" role="status">
-          Conversa encerrada. Você pode começar outra quando quiser.
-        </p>
-      )}
+      {endedNotice && <GentleClosing userId={userId} />}
       {chatError && (
         <p className="text-sm text-destructive" role="alert">
           {chatError}

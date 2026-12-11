@@ -4,6 +4,10 @@ import { ShieldCheck, ExternalLink, History, FileLock2, HeartPulse } from "lucid
 import { AccessibilityPanel } from "@/components/AccessibilityPanel";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { PushNotificationCard } from "@/components/PushNotificationCard";
+import { useEffect, useState } from "react";
+import { MoonStar } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { loadCheckIn, setCheckInOptIn } from "@/lib/cozy";
 
 // Kept import to preserve toast side-effects elsewhere; noop reference.
 void toast;
@@ -22,6 +26,7 @@ function SettingsPage() {
         <ThemeToggle />
         <PushNotificationCard forceShow />
         <AccessibilityPanel />
+        <CheckInSettings />
 
         <section className="rounded-2xl border border-primary/30 bg-brand-soft/40 p-5">
           <div className="flex items-start gap-3">
@@ -101,5 +106,44 @@ function SettingsPage() {
         </section>
       </div>
     </div>
+  );
+}
+
+function CheckInSettings() {
+  const [userId, setUserId] = useState<string | null>(null);
+  const [optIn, setOptIn] = useState(false);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => {
+      const uid = data.session?.user.id ?? null;
+      setUserId(uid);
+      setOptIn(loadCheckIn(uid).optIn);
+    });
+  }, []);
+  if (!userId) return null;
+  return (
+    <section className="rounded-2xl border border-border bg-card p-5">
+      <div className="flex items-start gap-3">
+        <MoonStar className="mt-0.5 size-5 text-primary" aria-hidden />
+        <div className="flex-1">
+          <h2 className="font-medium">Check-in gentil no dia seguinte</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Se você aceitar, ao abrir o app no dia seguinte a gente pergunta como você acordou. Sem
+            notificação, sem cobrança, e dá para dispensar. Fica só neste aparelho.
+          </p>
+          <label className="mt-3 flex cursor-pointer items-center gap-2 text-sm text-foreground">
+            <input
+              type="checkbox"
+              checked={optIn}
+              onChange={(e) => {
+                setOptIn(e.target.checked);
+                setCheckInOptIn(userId, e.target.checked);
+              }}
+              className="size-4 accent-primary"
+            />
+            Podem me perguntar amanhã
+          </label>
+        </div>
+      </div>
+    </section>
   );
 }

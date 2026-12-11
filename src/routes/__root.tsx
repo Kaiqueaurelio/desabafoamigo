@@ -152,7 +152,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  const themeInit = `try{var a=JSON.parse(localStorage.getItem('desabafo:a11y')||'{}');var c=document.documentElement.classList;if(a.highContrast)c.add('a11y-hc');if(a.dyslexia)c.add('a11y-dyslexia');if(a.largeText)c.add('a11y-large');if(a.reduceMotion)c.add('a11y-reduce-motion');var t=localStorage.getItem('desabafo:theme');var d=t==='dark'||((!t||t==='auto')&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}`;
+  const themeInit = `try{var a=JSON.parse(localStorage.getItem('desabafo:a11y')||'{}');var c=document.documentElement.classList;if(a.highContrast)c.add('a11y-hc');if(a.dyslexia)c.add('a11y-dyslexia');if(a.largeText)c.add('a11y-large');if(a.reduceMotion)c.add('a11y-reduce-motion');var t=localStorage.getItem('desabafo:theme');var n=localStorage.getItem('desabafo:night-warm');var h=new Date().getHours();var night=n==='on'||(n!=='off'&&(h>=19||h<6));var d=t!=='light'&&(t==='dark'||night||window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)c.add('dark');if(d&&night)c.add('night-warm');}catch(e){}`;
   return (
     <html lang="pt-BR">
       <head>
