@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { NotebookPen, Trash2, Sparkles } from "lucide-react";
+import { NotebookPen, Trash2 } from "lucide-react";
 import { todaysPrompt } from "@/lib/journalPrompts";
 import {
   enqueueMoodEntry,
@@ -97,29 +97,35 @@ function Diario() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl p-6">
+    <div className="reading-column p-4 sm:p-6">
       <div className="flex items-center gap-3">
-        <div className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-primary">
+        <div className="grid size-11 place-items-center rounded-lg bg-brand-soft text-primary">
           <NotebookPen className="size-6" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-primary">Diário emocional</h1>
+          <h1 className="text-2xl font-semibold text-foreground">Meu diário</h1>
           <p className="text-sm text-muted-foreground">
-            Um espaço seu. Sem internet, o registro fica neste aparelho e sincroniza depois.
+            Escreva sem pressa. Sem internet, fica neste aparelho e sincroniza depois.
           </p>
         </div>
       </div>
 
-      <form onSubmit={saveJournal} className="mt-6 rounded-2xl border border-border bg-card p-5">
-        <h3 className="text-sm font-semibold text-foreground">Como você está agora?</h3>
-        <p className="text-xs text-muted-foreground">
-          Escolha um humor e, se quiser, escreva livremente. É só para você.
+      <form onSubmit={saveJournal} className="journal-page mt-6 p-5 sm:p-7">
+        <p className="text-sm font-medium text-muted-foreground">
+          {new Date().toLocaleDateString("pt-BR", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+          })}
         </p>
-        <div className="mt-3 flex items-start gap-2 rounded-xl border border-primary/20 bg-brand-soft/40 p-3">
-          <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+        <h2 className="mt-2 text-xl font-semibold text-foreground">Como você está agora?</h2>
+        <p className="text-xs text-muted-foreground">
+          Marque um humor e escreva só se quiser. Sem sequência para manter e sem nota para cumprir.
+        </p>
+        <div className="mt-4 border-l-2 border-border pl-3">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-primary">
-              Provocação de hoje
+            <p className="text-xs font-medium text-muted-foreground">
+              Uma pergunta para começar, se ajudar
             </p>
             <p className="mt-0.5 text-sm text-foreground">{prompt}</p>
             <button
@@ -156,10 +162,10 @@ function Diario() {
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
-          rows={5}
+          rows={7}
           maxLength={2000}
           placeholder="O que está passando pela sua cabeça hoje?"
-          className="mt-3 w-full resize-none rounded-lg border border-border bg-background p-3 text-sm outline-none focus:border-primary"
+          className="journal-textarea mt-4"
         />
         {error && (
           <p className="mt-3 text-sm text-destructive" role="alert">
@@ -174,14 +180,16 @@ function Diario() {
       <section className="mt-8">
         <h2 className="mb-3 text-lg font-semibold text-foreground">Seus registros</h2>
         {entries.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            Ainda não há registros. Comece com um registro
+          <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+            Nenhum registro ainda. O primeiro pode ser só o humor de agora.
           </p>
         ) : (
           <ul className="space-y-2">
             {entries.map((e) => (
-              <li key={e.id} className="flex gap-3 rounded-2xl border border-border bg-card p-4">
-                <span className="text-3xl">{EMOJIS[e.mood]}</span>
+              <li key={e.id} className="flex gap-3 border-b border-border py-4">
+                <span className="text-2xl" aria-hidden>
+                  {EMOJIS[e.mood]}
+                </span>
                 <div className="flex-1">
                   <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
                     {new Date(e.created_at).toLocaleString("pt-BR", {
@@ -192,7 +200,9 @@ function Diario() {
                     })}
                   </p>
                   {e.note && (
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{e.note}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-[15px] leading-relaxed text-foreground">
+                      {e.note}
+                    </p>
                   )}
                   {e.pending && (
                     <p className="mt-2 text-xs font-medium text-primary">

@@ -109,8 +109,10 @@ function Fila() {
           <Users className="size-6" />
         </div>
         <div className="flex-1">
-          <h1 className="text-2xl font-bold text-primary">Fila de escuta</h1>
-          <p className="text-sm text-muted-foreground">Pessoas aguardando para conversar agora.</p>
+          <h1 className="text-2xl font-semibold text-foreground">Fila de escuta</h1>
+          <p className="text-sm text-muted-foreground">
+            Quem está esperando agora, por urgência e tempo de espera.
+          </p>
         </div>
         <QueueNotifier count={rows.length} />
       </div>
@@ -122,13 +124,13 @@ function Fila() {
       {loading ? (
         <QueueSkeleton rows={3} />
       ) : rows.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
-          Ninguém na fila no momento. Obrigado por estar disponível.
+        <p className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+          Ninguém esperando agora. Obrigado por estar disponível.
         </p>
       ) : (
         <ul className="space-y-3">
           {rows.map((r) => (
-            <li key={r.id} className="rounded-2xl border border-border bg-card p-4">
+            <li key={r.id} className="rounded-xl border border-border bg-card p-4">
               <div className="flex min-w-0 flex-wrap items-start gap-3">
                 <img
                   src={avatarUrl(r.alias || r.user_id, 96)}

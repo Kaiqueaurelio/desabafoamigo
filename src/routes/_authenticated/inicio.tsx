@@ -145,10 +145,10 @@ function Home() {
       <section className="mt-6" aria-labelledby="choose-conversation">
         <div className="mb-3">
           <h2 id="choose-conversation" className="text-lg font-bold text-primary sm:text-xl">
-            Como você gostaria de conversar?
+            O que você precisa agora?
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Passo 1 de 1: escolha o tipo de acolhimento que combina com seu momento.
+            Escolha um caminho. Você pode mudar de ideia e voltar quando quiser.
           </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -164,9 +164,12 @@ function Home() {
                 IA
               </span>
             </div>
-            <h3 className="mt-4 text-base font-bold text-foreground">Conversar com o Amigo IA</h3>
+            <h3 className="mt-4 text-base font-bold text-foreground">
+              Conversar com a Ella Ribeiro
+            </h3>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Desabafe com uma inteligência artificial de apoio, no seu ritmo.
+              A Ella é uma inteligência artificial de apoio. Ela não é psicóloga nem substitui uma
+              pessoa.
             </p>
             <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">
               Começar conversa{" "}
@@ -187,10 +190,11 @@ function Home() {
             </div>
             <h3 className="mt-4 text-base font-bold text-foreground">Conversar com voluntário</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-              Peça para conversar com uma pessoa treinada em escuta acolhedora.
+              Entre na fila para falar com uma pessoa aprovada pela equipe, conforme
+              disponibilidade.
             </p>
             <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-              Encontrar acolhimento{" "}
+              Entrar na fila{" "}
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
             </span>
           </Link>
@@ -204,10 +208,10 @@ function Home() {
       {/* Wellbeing band */}
       <section className="mt-6 grid gap-4 md:grid-cols-2">
         {me && <MoodCheckIn userId={me} />}
-        <div className="flex flex-col justify-center rounded-2xl border border-border bg-card p-5">
+        <div className="flex flex-col justify-center rounded-xl border border-border bg-card p-5">
           <p className="text-sm font-semibold text-foreground">Precisa se acalmar agora?</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Uma respiração guiada em 1 minuto pode ajudar.
+            Uma pausa curta, sem precisar conversar agora.
           </p>
           <div className="mt-3">
             <BreathingButton />
@@ -219,40 +223,40 @@ function Home() {
       <section className="mt-8">
         <div className="mb-3 flex items-baseline justify-between">
           <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Explore seu espaço
+            Outros caminhos
           </h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <QuickCard
-            to="/ia"
-            icon={<Bot className="size-5" />}
-            title="Amigo IA"
-            desc="Converse com a inteligência artificial"
+            to="/conversar"
+            icon={<Users className="size-5" />}
+            title="Fila de escuta"
+            desc="Falar com uma pessoa"
             tone="primary"
           />
           <QuickCard
             to="/consultas"
             icon={<CalendarClock className="size-5" />}
             title="Minhas conversas"
-            desc="Histórico"
+            desc="Conversas anteriores"
           />
           <QuickCard
             to="/diario"
             icon={<NotebookPen className="size-5" />}
             title="Meu diário"
-            desc="Registre como se sente"
+            desc="Escreva no seu ritmo"
           />
           <QuickCard
             to="/relaxar"
             icon={<Volume2 className="size-5" />}
             title="Relaxar"
-            desc="Áudios, frases e imagens"
+            desc="Áudios e frases"
           />
           <QuickCard
             to="/apoio"
             icon={<BookOpen className="size-5" />}
-            title="Apoio & técnicas"
-            desc="Respire, se acalme"
+            title="Central de apoio"
+            desc="Técnicas e emergência"
           />
         </div>
       </section>
@@ -272,7 +276,7 @@ function Home() {
         {initialLoading ? (
           <div className="space-y-2" aria-busy="true" aria-live="polite">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="rounded-2xl border border-border bg-card p-4">
+              <div key={i} className="rounded-xl border border-border bg-card p-4">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                   <div className="min-w-0 space-y-2">
                     <Skeleton className="h-4 w-3/4" />
@@ -287,8 +291,10 @@ function Home() {
             ))}
           </div>
         ) : upcoming.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
-            <p className="text-sm text-muted-foreground">Você ainda não conversou por aqui.</p>
+          <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center">
+            <p className="text-sm text-muted-foreground">
+              Nenhuma conversa por aqui ainda. Quando quiser, este espaço guarda o caminho de volta.
+            </p>
             <Link to="/conversar" className="btn-primary mt-4 inline-block">
               Conversar agora
             </Link>
@@ -301,7 +307,7 @@ function Home() {
                   <Link
                     to="/consulta/$id"
                     params={{ id: a.id }}
-                    className="interactive grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-card p-4 hover:border-primary/40 hover:shadow-sm"
+                    className="interactive grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-card p-4 hover:border-primary/40 hover:shadow-sm"
                   >
                     <div className="min-w-0">
                       <p
@@ -362,7 +368,7 @@ function Home() {
         )}
       </section>
 
-      <p className="mt-10 rounded-2xl bg-brand-soft/60 p-4 text-xs text-muted-foreground">
+      <p className="mt-10 rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground">
         O Desabafo Amigo oferece <strong>escuta acolhedora por voluntários aprovados</strong>. Não é
         um serviço de psicologia, psiquiatria ou medicina, e não temos vínculo com esses
         profissionais.
@@ -392,13 +398,13 @@ function QuickCard({
       to={to}
       className={`group interactive hover-lift block rounded-2xl border p-5 ${
         tone === "primary"
-          ? "border-primary/30 bg-gradient-to-br from-primary/8 to-card hover:border-primary/50"
+          ? "border-primary/30 bg-card hover:border-primary/50"
           : "border-border bg-card hover:border-primary/40"
       }`}
     >
       <div
         aria-hidden
-        className={`mb-3 grid size-10 place-items-center rounded-xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${
+        className={`mb-3 grid size-10 place-items-center rounded-lg ${
           tone === "primary" ? "bg-primary/15 text-primary" : "bg-brand-soft text-primary"
         }`}
       >

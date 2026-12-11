@@ -104,7 +104,7 @@ function MinhaFila() {
         <div className="flex-1">
           <h1 className="text-2xl font-bold text-primary">Minha fila</h1>
           <p className="text-sm text-muted-foreground">
-            Sua posição atual e uma estimativa do tempo de espera. Ninguém mais vê esses dados.
+            Sua posição atual. A estimativa pode mudar conforme a disponibilidade dos voluntários.
           </p>
         </div>
         <Button
@@ -119,19 +119,19 @@ function MinhaFila() {
       </header>
 
       {loading ? (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-border bg-card p-10 text-muted-foreground">
+        <div className="grid place-items-center rounded-xl border border-dashed border-border bg-card p-10 text-muted-foreground">
           <Loader2 className="size-6 animate-spin" />
         </div>
       ) : error ? (
-        <div className="rounded-2xl border border-destructive/40 bg-destructive/10 p-6 text-sm text-destructive">
+        <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-6 text-sm text-destructive">
           {error}
         </div>
       ) : !row?.in_queue ? (
-        <div className="rounded-2xl border border-border bg-card p-8 text-center">
+        <div className="rounded-xl border border-border bg-card p-8 text-center">
           <CheckCircle2 className="mx-auto mb-3 size-8 text-primary" aria-hidden />
           <p className="text-lg font-semibold text-foreground">Você não está na fila.</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Quando entrar em uma fila de escuta, sua posição aparece aqui em tempo real.
+            Quando você entrar na fila, sua posição aparece aqui.
           </p>
         </div>
       ) : (
@@ -142,7 +142,7 @@ function MinhaFila() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.35 }}
-            className="rounded-2xl border border-border bg-card p-6 shadow-sm"
+            className="rounded-xl border border-border bg-card p-6"
             aria-live="polite"
           >
             <div className="flex flex-col items-center gap-2">
@@ -154,7 +154,7 @@ function MinhaFila() {
                 initial={{ scale: 0.85, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 220, damping: 18 }}
-                className="text-6xl font-black tabular-nums text-primary sm:text-7xl"
+                className="text-5xl font-semibold tabular-nums text-primary sm:text-6xl"
               >
                 {row.queue_position}
               </motion.p>
@@ -174,7 +174,7 @@ function MinhaFila() {
                   ~ {fmtMin(row.estimated_wait_seconds)}
                 </p>
                 <p className="mt-1 text-[11px] text-muted-foreground">
-                  Baseado no tempo médio das últimas conversas.
+                  Estimativa pelo tempo médio recente; não é uma promessa de horário.
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-muted/40 p-4">
@@ -214,8 +214,8 @@ function MinhaFila() {
                 }
               />
               <p className="mt-3 text-xs text-muted-foreground">
-                Atualiza automaticamente a cada 15 segundos. Estas informações são privadas —
-                somente você vê sua posição e tempo estimado.
+                Atualiza a cada 15 segundos. Se a espera ficar difícil, você pode sair e voltar
+                depois.
               </p>
             </div>
 

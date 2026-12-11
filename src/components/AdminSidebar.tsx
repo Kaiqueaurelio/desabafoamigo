@@ -129,7 +129,7 @@ export function AdminSidebar() {
 
   return (
     <aside className="hidden shrink-0 md:block md:w-64 lg:w-72 animate-fade-in">
-      <nav className="sticky top-[68px] flex flex-col gap-5 rounded-2xl border border-border bg-card/70 p-3 backdrop-blur">
+      <nav className="sticky top-[68px] flex flex-col gap-5 rounded-xl border border-border bg-card p-3">
         <div className="flex items-center gap-2 px-2 pt-1 text-xs font-medium text-muted-foreground">
           <LayoutDashboard className="size-3.5" />
           Painel administrativo
@@ -161,7 +161,7 @@ export function AdminSidebar() {
                     >
                       <Icon
                         aria-hidden
-                        className={`size-4 shrink-0 transition-transform duration-200 group-hover:scale-110 ${active ? "text-primary" : toneRing} group-hover:text-foreground`}
+                        className={`size-4 shrink-0 ${active ? "text-primary" : toneRing} group-hover:text-foreground`}
                       />
                       <span className="truncate">{item.label}</span>
                     </Link>

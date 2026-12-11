@@ -144,7 +144,7 @@ function Apoio() {
               Central de Apoio
             </h1>
             <p className="mt-1 text-sm text-muted-foreground sm:text-lg">
-              Técnicas, áudios, frases e contatos de emergência.
+              Comece pelo que ajuda agora: respirar, ouvir, ler ou pedir ajuda urgente.
             </p>
           </div>
         </header>
@@ -154,7 +154,7 @@ function Apoio() {
           onValueChange={setTab}
           className="mt-6 w-full max-w-full overflow-x-clip sm:mt-10"
         >
-          {/* Mobile: grade fixa para não gerar rolagem lateral. Desktop: grid glass. */}
+          {/* Grade fixa para não gerar rolagem lateral no celular. */}
           <div className="grid w-full max-w-full grid-cols-2 gap-2 pb-2 sm:grid-cols-3 sm:gap-4 sm:pb-0 md:grid-cols-5">
             {visibleBlocks.map((b) => {
               const active = tab === b.id;
@@ -175,7 +175,7 @@ function Apoio() {
                   className={`${base} ${active ? activeCls : inactive}`}
                 >
                   <span
-                    className={`mb-2.5 grid size-9 place-items-center rounded-xl transition-transform group-hover:scale-110 sm:mb-4 sm:size-10 ${
+                    className={`mb-2.5 grid size-9 place-items-center rounded-xl sm:mb-4 sm:size-10 ${
                       active
                         ? isEmergency
                           ? "bg-destructive text-destructive-foreground"
@@ -212,11 +212,11 @@ function Apoio() {
           <TabsContent value="tecnicas" className="mt-6 focus-visible:ring-0 sm:mt-10">
             <Link
               to="/respirar"
-              className="group block surface-card block p-4 transition-colors hover:border-primary/40 sm:p-6"
+              className="group block surface-card p-4 transition-colors hover:border-primary/40 sm:p-6"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-primary sm:size-12">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-primary sm:size-12">
                     <Wind className="size-5 sm:size-6" />
                   </span>
                   <div className="min-w-0">
@@ -233,7 +233,7 @@ function Apoio() {
                 </span>
               </div>
             </Link>
-            <div className="mt-4 rounded-2xl border border-border bg-card p-4  sm:p-6">
+            <div className="mt-4 rounded-xl border border-border bg-card p-4  sm:p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground">Só uma pausa rápida?</p>
@@ -248,7 +248,7 @@ function Apoio() {
               {TIPS.map((t) => (
                 <article
                   key={t.title}
-                  className="rounded-2xl border border-border bg-card p-4 transition hover:border-primary/35  sm:p-6"
+                  className="rounded-xl border border-border bg-card p-4 transition hover:border-primary/35  sm:p-6"
                 >
                   <div className="mb-3 grid size-10 place-items-center rounded-xl bg-brand-soft text-primary sm:mb-4 sm:size-11">
                     <t.icon className="size-5" />
@@ -271,7 +271,7 @@ function Apoio() {
                   <Link
                     key={a.id}
                     to="/relaxar"
-                    className="group flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-all hover:border-primary/35 sm:gap-4 sm:p-4"
+                    className="group flex items-center gap-3 rounded-xl border border-border bg-card p-3 transition-all hover:border-primary/35 sm:gap-4 sm:p-4"
                   >
                     <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:size-12">
                       <Play className="ml-0.5 size-5 fill-current" />
@@ -301,7 +301,7 @@ function Apoio() {
                 {phrases.map((p) => (
                   <blockquote
                     key={p.id}
-                    className="rounded-2xl border border-border bg-card p-4  sm:p-6"
+                    className="rounded-xl border border-border bg-card p-4  sm:p-6"
                   >
                     <Quote className="mb-2 size-5 text-primary/70 sm:mb-3 sm:size-6" />
                     <p className="text-sm leading-relaxed text-foreground sm:text-base">
@@ -328,7 +328,7 @@ function Apoio() {
                 {images.map((im) => (
                   <figure
                     key={im.id}
-                    className="overflow-hidden rounded-2xl border border-border bg-card transition hover:border-primary/35"
+                    className="overflow-hidden rounded-xl border border-border bg-card transition hover:border-primary/35"
                   >
                     {imgUrls[im.id] ? (
                       <img
@@ -359,7 +359,7 @@ function Apoio() {
               {CONTACTS.map((c) => (
                 <div
                   key={c.name}
-                  className="flex flex-col gap-3 rounded-2xl border border-destructive/25 bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-xl border border-destructive/25 bg-card p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <p className="font-medium text-foreground">{c.name}</p>
@@ -378,7 +378,7 @@ function Apoio() {
           </TabsContent>
         </Tabs>
 
-        <p className="mt-8 rounded-2xl border border-border bg-card p-4 text-xs text-muted-foreground sm:mt-12">
+        <p className="mt-8 rounded-xl border border-border bg-card p-4 text-xs text-muted-foreground sm:mt-12">
           Os conteúdos desta página são informativos e não substituem atendimento profissional de
           saúde.
         </p>
@@ -405,7 +405,7 @@ function SectionHeader({ title, to, cta }: { title: string; to?: "/relaxar"; cta
 
 function EmptyMsg({ text }: { text: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+    <div className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
       {text}
     </div>
   );

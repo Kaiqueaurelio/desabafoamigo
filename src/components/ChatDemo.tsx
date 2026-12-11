@@ -58,7 +58,7 @@ export function ChatDemo() {
 
   return (
     <div className="relative">
-      <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+      <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
         <div className="mb-4 flex items-center gap-3 border-b border-border pb-3">
           <img
             src={avatarUrl("Ella Ribeiro", 96)}
@@ -67,9 +67,8 @@ export function ChatDemo() {
           />
           <div className="flex-1">
             <p className="text-sm font-semibold text-foreground">Ella Ribeiro</p>
-            <p className="flex items-center gap-1.5 text-[11px] text-brand-green">
-              <span className="inline-block size-1.5 rounded-full bg-brand-green animate-pulse" />
-              Inteligência artificial · Assistente de apoio
+            <p className="text-[11px] text-muted-foreground">
+              Inteligência artificial de apoio · exemplo de conversa
             </p>
           </div>
           <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-medium text-primary">
@@ -108,7 +107,7 @@ function Bubble({ side, children }: { side: "me" | "peer"; children: React.React
   return (
     <div className={`flex ${mine ? "justify-end" : "justify-start"} animate-bubble-in`}>
       <div
-        className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm shadow-sm ${
+        className={`max-w-[85%] rounded-xl px-3 py-2 text-sm leading-relaxed ${
           mine
             ? "bg-chat-user text-chat-user-foreground rounded-br-sm"
             : "bg-chat-peer text-chat-peer-foreground rounded-bl-sm"

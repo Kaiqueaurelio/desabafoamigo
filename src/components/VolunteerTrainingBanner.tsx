@@ -47,7 +47,7 @@ export function VolunteerTrainingBanner() {
     <section
       role="region"
       aria-label="Trilha de treinamento pendente"
-      className="mb-4 rounded-2xl border border-sky-300/30 bg-gradient-to-br from-sky-500/10 to-indigo-500/10 p-4"
+      className="mb-4 rounded-2xl border border-border bg-card p-4"
     >
       <div className="flex items-start gap-3">
         <GraduationCap className="mt-0.5 size-5 shrink-0 text-sky-200" />

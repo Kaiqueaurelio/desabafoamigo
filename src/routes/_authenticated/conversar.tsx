@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { enqueueMe, cancelMyQueue } from "@/lib/queue.functions";
-import { Loader2, HeartHandshake, X, Sparkles, Pencil } from "lucide-react";
+import { Loader2, HeartHandshake, X, Bot, Pencil } from "lucide-react";
 import { BreathingButton } from "@/components/BreathingExercise";
 import { TriageBot } from "@/components/TriageBot";
 
@@ -126,7 +126,7 @@ function Instant() {
 
   return (
     <div className="mx-auto w-full max-w-xl p-3 sm:p-6">
-      <div className="min-w-0 rounded-2xl border border-border bg-card p-4 sm:p-6">
+      <div className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
         <div className="mb-4 flex min-w-0 items-center gap-3">
           <div className="grid size-11 place-items-center rounded-xl bg-brand-soft text-primary">
             <HeartHandshake className="size-6" />
@@ -134,8 +134,8 @@ function Instant() {
           <div>
             <h1 className="text-xl font-bold text-primary">Falar com pessoa</h1>
             <p className="break-words text-xs text-muted-foreground">
-              Entre na fila para conversar com um voluntário. O tempo de espera depende de quem
-              estiver disponível; sua posição aparece depois de entrar.
+              Você entra na fila e aguarda um voluntário aceitar. O tempo depende de quem estiver
+              disponível; não prometemos um horário.
             </p>
           </div>
         </div>
@@ -153,32 +153,31 @@ function Instant() {
               </button>
               {err && <p className="text-sm text-destructive">{err}</p>}
               <p className="text-center text-xs text-muted-foreground">
-                Se preferir, conte um pouco antes para ajudar quem vai te atender:
+                Se quiser, conte um pouco antes. Isso é opcional:
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <button
                   onClick={() => setMode("triage")}
-                  className="group rounded-2xl border border-border bg-brand-soft/40 p-4 text-left transition hover:border-primary hover:bg-brand-soft"
+                  className="group rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/50"
                 >
                   <div className="flex items-center gap-2 text-primary">
-                    <Sparkles className="size-5" />
-                    <p className="text-sm font-semibold">Ajuda de um assistente IA</p>
+                    <Bot className="size-5" />
+                    <p className="text-sm font-semibold">Organizar com a Ella</p>
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Um bate-papo curto (2–4 perguntas) para preparar o(a) voluntário(a) e reduzir a
-                    espera.
+                    Algumas perguntas curtas para resumir o que você quer contar ao voluntário.
                   </p>
                 </button>
                 <button
                   onClick={() => setMode("manual")}
-                  className="group rounded-2xl border border-border bg-card p-4 text-left transition hover:border-primary"
+                  className="group rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/50"
                 >
                   <div className="flex items-center gap-2 text-foreground">
                     <Pencil className="size-5" />
                     <p className="text-sm font-semibold">Escrever eu mesmo(a)</p>
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">
-                    Prefiro descrever com minhas próprias palavras.
+                    Descreva com suas palavras, só se quiser.
                   </p>
                 </button>
               </div>
@@ -232,10 +231,11 @@ function Instant() {
               {position ? `Você é o ${position}º na fila.` : "Sua posição está sendo atualizada."}
             </p>
             <p className="mt-2 text-xs text-muted-foreground">
-              Assim que alguém aceitar, a conversa abre automaticamente.
+              Quando um voluntário aceitar, a conversa abre automaticamente. Você pode sair da fila
+              quando quiser.
             </p>
 
-            <div className="mx-auto mt-6 max-w-sm rounded-2xl border border-border bg-background/60 p-4 text-left">
+            <div className="mx-auto mt-6 max-w-sm rounded-xl border border-border bg-background p-4 text-left">
               <p className="text-sm font-semibold text-foreground">Enquanto espera, respire</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Uma pausa curta ajuda a organizar o que você quer contar. Toque para começar.

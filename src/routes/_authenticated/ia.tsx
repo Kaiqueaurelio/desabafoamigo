@@ -510,12 +510,13 @@ function Page() {
 
   if (prefs && !prefs.aiConsent)
     return (
-      <div className="mx-auto max-w-xl space-y-4 p-6 text-center">
-        <Bot className="mx-auto h-12 w-12 text-primary" />
-        <h1 className="font-display text-2xl font-semibold">Antes de conversar com a IA</h1>
+      <div className="reading-column space-y-4 p-6">
+        <Bot className="h-10 w-10 text-primary" aria-hidden />
+        <h1 className="text-2xl font-semibold text-foreground">Antes de conversar com a Ella</h1>
         <p className="text-muted-foreground">
-          Suas mensagens serão processadas por um provedor de IA para gerar respostas. A IA não
-          diagnostica, não prescreve e não substitui ajuda profissional ou de emergência.
+          A Ella Ribeiro é uma inteligência artificial. Suas mensagens são processadas por um
+          provedor de IA para gerar respostas. Ela não diagnostica, não prescreve e não substitui
+          ajuda profissional ou de emergência.
         </p>
         <Button asChild>
           <Link to="/minha-privacidade">Revisar e dar consentimento</Link>
@@ -550,7 +551,7 @@ function Page() {
         <EmergencyButton inline />
       </div>
       <p className="shrink-0 break-words rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
-        O Ella Ribeiro é uma{" "}
+        A Ella Ribeiro é uma{" "}
         <strong>
           inteligência artificial de apoio emocional — não é psicólogo, não possui registro
           profissional e não realiza psicoterapia
@@ -670,7 +671,7 @@ function Page() {
 
       <div
         ref={chatScroll}
-        className="min-h-0 min-w-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto rounded-xl border bg-card p-3"
+        className="min-h-0 min-w-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto rounded-xl border bg-card p-3 sm:p-5"
         aria-live="polite"
       >
         {msgs.map((m, i) => (
@@ -681,7 +682,7 @@ function Page() {
             className={`flex items-end gap-1 ${m.role === "user" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`min-w-0 max-w-[88%] break-words whitespace-pre-wrap [overflow-wrap:anywhere] rounded-2xl px-3 py-2 text-sm sm:px-4 ${m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
+              className={`min-w-0 max-w-[88%] break-words whitespace-pre-wrap [overflow-wrap:anywhere] rounded-xl px-3 py-2.5 text-sm leading-relaxed sm:max-w-[78%] sm:px-4 ${m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}
             >
               {m.content}
             </div>
@@ -717,8 +718,11 @@ function Page() {
         <Button size="sm" variant="ghost" asChild>
           <Link to="/respirar">
             <Wind className="mr-1 h-4 w-4" />
-            Respirar
+            Respirar um pouco
           </Link>
+        </Button>
+        <Button size="sm" variant="ghost" asChild>
+          <Link to="/diario">Escrever no diário</Link>
         </Button>
         <Button size="sm" variant="ghost" onClick={endSession}>
           <X className="mr-1 h-4 w-4" />

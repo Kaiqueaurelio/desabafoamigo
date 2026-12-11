@@ -24,7 +24,7 @@ export function BreathingButton() {
         </span>
         <span className="text-left">
           <span className="block text-sm font-semibold">Respiração guiada</span>
-          <span className="block text-[11px] text-muted-foreground">Acalme-se em 1 minuto</span>
+          <span className="block text-[11px] text-muted-foreground">Pausa guiada de 1 minuto</span>
         </span>
       </button>
       {open && <BreathingModal onClose={() => setOpen(false)} />}
@@ -63,7 +63,7 @@ function BreathingModal({ onClose }: { onClose: () => void }) {
     >
       <div
         ref={panelRef}
-        className="relative w-full max-w-sm rounded-3xl bg-card p-8 text-center shadow-2xl"
+        className="relative w-full max-w-sm rounded-xl border border-border bg-card p-8 text-center"
       >
         <button
           onClick={onClose}
@@ -75,16 +75,14 @@ function BreathingModal({ onClose }: { onClose: () => void }) {
         <p className="text-xs uppercase tracking-wider text-muted-foreground">Respiração 4-7-8</p>
         <div className="my-8 grid place-items-center">
           <div
-            className="grid size-48 place-items-center rounded-full bg-gradient-to-br from-primary/30 to-primary/10 text-primary transition-transform ease-in-out"
+            className="grid size-48 place-items-center rounded-full border border-primary/25 bg-brand-soft text-primary transition-transform ease-in-out"
             style={{ transform: `scale(${phase.scale})`, transitionDuration: `${phase.seconds}s` }}
           >
             <span className="text-4xl font-bold">{remaining || phase.seconds}</span>
           </div>
         </div>
         <p className="text-lg font-semibold text-foreground">{phase.label}</p>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Repita quantas vezes quiser. Feche quando se sentir melhor.
-        </p>
+        <p className="mt-2 text-xs text-muted-foreground">Repita se ajudar. Feche quando quiser.</p>
       </div>
     </div>
   );

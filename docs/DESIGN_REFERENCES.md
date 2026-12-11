@@ -28,3 +28,15 @@ ativos de terceiros.
 - Animações de entrada duram cerca de 450 ms ou menos e desaparecem com
   redução de movimento.
 - Toda ação interativa tem alvo confortável, foco visível e estado ativo.
+
+## Referências do mesmo propósito
+
+| Referência       | Princípio aplicado aqui                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------- |
+| 7 Cups e CVV     | Proposta direta, linguagem humana e limites honestos para conversa com pessoa voluntária. |
+| Crisis Text Line | Caminho curto até ajuda e explicação clara do que acontece depois.                        |
+| TalkLife         | Tom de pertencimento, sem parecer clínica ou painel corporativo.                          |
+| Wysa             | Ella identificada como IA, ferramentas opcionais e encaminhamento seguro.                 |
+| Finch            | Humor e autocuidado leves, sem gamificação em contexto de crise.                          |
+| Headspace e Calm | Biblioteca por necessidade, respiro visual e poucas escolhas por tela.                    |
+| Day One          | Diário como caderno pessoal, com escrita sem distração.                                   |

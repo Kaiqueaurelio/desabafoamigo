@@ -307,13 +307,13 @@ function RelaxarPage() {
   return (
     <div className="mx-auto max-w-5xl p-6 pb-40">
       <header className="flex items-center gap-3">
-        <div className="grid size-12 place-items-center rounded-2xl bg-brand-soft text-primary">
+        <div className="grid size-11 place-items-center rounded-lg bg-brand-soft text-primary">
           <Volume2 className="size-6" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-primary">Relaxar & respirar</h1>
+          <h1 className="text-2xl font-semibold text-foreground">Relaxar um pouco</h1>
           <p className="text-sm text-muted-foreground">
-            Áudios e frases para desacelerar quando o dia pesa.
+            Escolha pelo que você precisa agora: ouvir, ler ou respirar.
           </p>
         </div>
       </header>
@@ -399,7 +399,7 @@ function RelaxarPage() {
           {filteredAudios.length === 0 ? (
             <EmptyBox text="Nenhum áudio encontrado com esses filtros." />
           ) : (
-            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
               {filteredAudios.map((a, i) => (
                 <AudioRow
                   key={a.id}
@@ -428,7 +428,7 @@ function RelaxarPage() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               {filteredPhrases.map((p) => (
-                <blockquote key={p.id} className="rounded-2xl border border-border bg-card p-5">
+                <blockquote key={p.id} className="rounded-xl border border-border bg-card p-5">
                   <Quote className="mb-2 size-4 text-primary/60" aria-hidden />
                   <p className="text-sm leading-relaxed text-foreground">{p.text}</p>
                   {p.author && (
@@ -553,7 +553,7 @@ function Pill({
 
 function EmptyBox({ text }: { text: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+    <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
       {text}
     </div>
   );
@@ -644,7 +644,7 @@ function ImageCard({ image }: { image: ImgRow }) {
     libraryMediaUrl(image.image_url).then(setUrl);
   }, [image.image_url]);
   return (
-    <figure className="overflow-hidden rounded-2xl border border-border bg-card">
+    <figure className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="aspect-square bg-brand-soft">
         {url && (
           <img src={url} alt={image.title} loading="lazy" className="size-full object-cover" />
@@ -709,7 +709,7 @@ function PlayerBar(props: {
   const RepeatIcon = repeat === "one" ? Repeat1 : Repeat;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80 pb-[env(safe-area-inset-bottom,0px)]">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom,0px)]">
       {/* progress bar */}
       <SeekBar pct={pct} onSeek={onSeek} />
 
@@ -747,7 +747,7 @@ function PlayerBar(props: {
           <button
             onClick={onToggle}
             aria-label={playing ? "Pausar" : "Tocar"}
-            className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition hover:scale-105 active:scale-95"
+            className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground transition-colors hover:opacity-90"
           >
             {loading ? (
               <Loader2 className="size-5 animate-spin" />

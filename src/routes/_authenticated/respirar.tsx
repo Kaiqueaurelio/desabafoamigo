@@ -1,17 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Wind,
-  ArrowLeft,
-  Play,
-  Pause,
-  RotateCcw,
-  Volume2,
-  VolumeX,
-  Check,
-  Sparkles,
-} from "lucide-react";
+import { Wind, ArrowLeft, Play, Pause, RotateCcw, Volume2, VolumeX, Check } from "lucide-react";
 import { AmbientSounds } from "@/components/AmbientSounds";
 
 export const Route = createFileRoute("/_authenticated/respirar")({
@@ -40,8 +30,6 @@ type Technique = {
   tag: string;
   desc: string;
   phases: Phase[];
-  color: string;
-  ring: string;
 };
 
 const TECHNIQUES: Technique[] = [
@@ -50,8 +38,6 @@ const TECHNIQUES: Technique[] = [
     name: "Respiração 4-7-8",
     tag: "Para dormir e acalmar",
     desc: "Inspire por 4s, segure 7s e solte 8s. Ritmo lento, com pausa entre inspirar e soltar.",
-    color: "from-sky-500/30 to-blue-500/10",
-    ring: "rgba(56,189,248,0.55)",
     phases: [
       { key: "inhale", label: "Inspire pelo nariz", seconds: 4, scale: 1 },
       { key: "hold", label: "Segure o ar", seconds: 7, scale: 1 },
@@ -63,8 +49,6 @@ const TECHNIQUES: Technique[] = [
     name: "Respiração quadrada",
     tag: "Foco e clareza",
     desc: "4s inspira, 4s segura, 4s solta, 4s pausa. Tempos iguais para inspirar, segurar, soltar e pausar.",
-    color: "from-emerald-500/30 to-teal-500/10",
-    ring: "rgba(16,185,129,0.55)",
     phases: [
       { key: "inhale", label: "Inspire", seconds: 4, scale: 1 },
       { key: "hold", label: "Segure", seconds: 4, scale: 1 },
@@ -77,8 +61,6 @@ const TECHNIQUES: Technique[] = [
     name: "Coerência cardíaca",
     tag: "Equilíbrio emocional",
     desc: "5s inspirando, 5s expirando. Cerca de seis ciclos por minuto.",
-    color: "from-amber-500/30 to-rose-500/10",
-    ring: "rgba(251,113,133,0.55)",
     phases: [
       { key: "inhale", label: "Inspire lentamente", seconds: 5, scale: 1 },
       { key: "exhale", label: "Expire suavemente", seconds: 5, scale: 0.55 },
@@ -211,28 +193,18 @@ function RespirarPage() {
   const transitionDur = reduce ? 0.2 : phase.seconds;
 
   return (
-    <div className="min-h-screen overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100">
-      {/* Aurora suave animada */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[520px]"
-        style={{
-          background: "radial-gradient(60% 60% at 50% 0%, rgba(56,189,248,0.22), transparent)",
-        }}
-        animate={reduce ? undefined : { opacity: [0.7, 1, 0.7] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-      />
+    <div className="min-h-screen overflow-hidden bg-background text-foreground">
       <div className="relative mx-auto max-w-3xl px-4 py-8">
         <div className="mb-6 flex items-center justify-between">
           <Link
             to="/apoio"
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-white/10"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted"
           >
             <ArrowLeft className="size-3.5" /> Central de apoio
           </Link>
           <button
             onClick={() => setSound((s) => !s)}
-            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300 transition hover:bg-white/10"
+            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted"
             aria-label={sound ? "Silenciar sons" : "Ativar sons"}
           >
             {sound ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
@@ -246,14 +218,15 @@ function RespirarPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         >
-          <div className="mx-auto mb-3 inline-flex size-12 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-300">
+          <div className="mx-auto mb-3 inline-flex size-11 items-center justify-center rounded-lg bg-brand-soft text-primary">
             <Wind className="size-6" />
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             Respire comigo
           </h1>
-          <p className="mt-2 text-sm text-slate-400">
-            Escolha uma técnica, uma duração e siga o círculo. Você está seguro(a) aqui.
+          <p className="mt-2 text-sm text-muted-foreground">
+            Escolha uma técnica e uma duração. Siga o círculo no seu ritmo; pode pausar quando
+            quiser.
           </p>
         </motion.header>
 
@@ -268,7 +241,7 @@ function RespirarPage() {
               transition={{ duration: 0.35 }}
             >
               <section>
-                <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Técnica
                 </h2>
                 <div className="grid gap-3 sm:grid-cols-3">
@@ -283,13 +256,15 @@ function RespirarPage() {
                         transition={{ delay: idx * 0.05, duration: 0.3 }}
                         whileHover={{ y: -2 }}
                         whileTap={{ scale: 0.98 }}
-                        className={`text-left rounded-2xl border p-4 transition ${active ? "border-sky-400/60 bg-sky-500/10 ring-1 ring-sky-400/40" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
+                        className={`text-left rounded-xl border p-4 transition ${active ? "border-primary bg-brand-soft" : "border-border bg-card hover:border-primary/40"}`}
                       >
-                        <div className="text-[10px] uppercase tracking-wider text-slate-400">
+                        <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
                           {t.tag}
                         </div>
-                        <div className="mt-1 text-base font-semibold text-white">{t.name}</div>
-                        <p className="mt-2 text-xs leading-relaxed text-slate-400">{t.desc}</p>
+                        <div className="mt-1 text-base font-semibold text-foreground">{t.name}</div>
+                        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                          {t.desc}
+                        </p>
                       </motion.button>
                     );
                   })}
@@ -297,7 +272,7 @@ function RespirarPage() {
               </section>
 
               <section>
-                <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   Duração
                 </h2>
                 <div className="grid grid-cols-3 gap-3">
@@ -312,10 +287,10 @@ function RespirarPage() {
                         transition={{ delay: 0.15 + idx * 0.05, duration: 0.3 }}
                         whileHover={{ y: -2 }}
                         whileTap={{ scale: 0.98 }}
-                        className={`rounded-2xl border p-4 text-center transition ${active ? "border-sky-400/60 bg-sky-500/10 ring-1 ring-sky-400/40" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
+                        className={`rounded-xl border p-4 text-center transition ${active ? "border-primary bg-brand-soft" : "border-border bg-card hover:border-primary/40"}`}
                       >
-                        <div className="text-2xl font-semibold text-white">{d.label}</div>
-                        <div className="mt-1 text-[11px] text-slate-400">{d.desc}</div>
+                        <div className="text-2xl font-semibold text-foreground">{d.label}</div>
+                        <div className="mt-1 text-[11px] text-muted-foreground">{d.desc}</div>
                       </motion.button>
                     );
                   })}
@@ -327,7 +302,7 @@ function RespirarPage() {
                 onClick={start}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 px-6 py-4 text-base font-semibold text-white shadow-lg shadow-sky-900/40 transition hover:brightness-110"
+                className="btn-primary mt-2 flex w-full items-center justify-center gap-2 px-6 py-4 text-base"
               >
                 <Play className="size-5" /> Iniciar sessão
               </motion.button>
@@ -345,15 +320,15 @@ function RespirarPage() {
             >
               {/* Barra de progresso circular via SVG */}
               <div className="mb-6 w-full max-w-md">
-                <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-widest text-slate-400">
+                <div className="mb-3 flex items-center justify-between text-[11px] uppercase tracking-widest text-muted-foreground">
                   <span>{technique.name}</span>
                   <span>
                     {mm}:{ss}
                   </span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                   <motion.div
-                    className="h-full bg-gradient-to-r from-sky-400 to-blue-500"
+                    className="h-full bg-primary"
                     animate={{ width: `${progress}%` }}
                     transition={{ duration: 1, ease: "linear" }}
                   />
@@ -371,31 +346,24 @@ function RespirarPage() {
                       width: 240,
                       height: 240,
                       opacity: 0.35,
-                      boxShadow: `0 0 0 0 ${technique.ring}`,
                     }}
                     animate={{ width: 380, height: 380, opacity: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 1.6, ease: "easeOut" }}
-                    style={{
-                      background: `radial-gradient(closest-side, ${technique.ring}, transparent)`,
-                    }}
+                    style={{ border: "1px solid var(--border)" }}
                   />
                 </AnimatePresence>
 
-                <div
-                  className={`absolute inset-0 -m-10 rounded-full bg-gradient-to-br ${technique.color} blur-2xl`}
-                />
-
                 {/* Círculo respiratório */}
                 <motion.div
-                  className="relative grid size-64 place-items-center rounded-full bg-gradient-to-br from-sky-500/30 to-blue-600/10 shadow-2xl shadow-sky-900/40 sm:size-72"
+                  className="relative grid size-64 place-items-center rounded-full border border-primary/25 bg-brand-soft sm:size-72"
                   animate={{ scale: targetScale }}
                   transition={{ duration: transitionDur, ease: [0.42, 0, 0.58, 1] }}
                 >
                   {/* Anel interno com respiração sutil constante */}
                   <motion.div
                     aria-hidden
-                    className="absolute inset-3 rounded-full border border-white/10"
+                    className="absolute inset-3 rounded-full border border-primary/20"
                     animate={reduce ? undefined : { opacity: [0.4, 0.9, 0.4] }}
                     transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                   />
@@ -407,12 +375,12 @@ function RespirarPage() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -6, scale: 0.96 }}
                         transition={{ duration: 0.35 }}
-                        className="text-5xl font-bold text-white sm:text-6xl"
+                        className="text-5xl font-bold text-foreground sm:text-6xl"
                       >
                         {remaining || phase.seconds}
                       </motion.div>
                     </AnimatePresence>
-                    <div className="mt-2 text-xs uppercase tracking-widest text-sky-200/80">
+                    <div className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
                       segundos
                     </div>
                   </div>
@@ -426,13 +394,13 @@ function RespirarPage() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.4 }}
-                  className="mt-10 text-xl font-semibold text-white"
+                  className="mt-10 text-xl font-semibold text-foreground"
                 >
                   {phase.label}
                 </motion.p>
               </AnimatePresence>
-              <p className="mt-2 max-w-sm text-center text-sm text-slate-400">
-                Mantenha a calma. Deixe o corpo relaxar. Você está indo bem.
+              <p className="mt-2 max-w-sm text-center text-sm text-muted-foreground">
+                Acompanhe a contagem. Se ficar desconfortável, pause.
               </p>
 
               <div className="mt-8 flex gap-3">
@@ -440,7 +408,7 @@ function RespirarPage() {
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setRunning(false)}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-slate-200 hover:bg-white/10"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-slate-200 hover:bg-muted"
                 >
                   <Pause className="size-4" /> Pausar
                 </motion.button>
@@ -448,7 +416,7 @@ function RespirarPage() {
                   whileHover={{ y: -1 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={reset}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-slate-200 hover:bg-white/10"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-slate-200 hover:bg-muted"
                 >
                   <RotateCcw className="size-4" /> Recomeçar
                 </motion.button>
@@ -468,19 +436,19 @@ function RespirarPage() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
             >
-              <p className="text-sm text-slate-400">
+              <p className="text-sm text-muted-foreground">
                 Sessão pausada — {mm}:{ss} restantes
               </p>
               <div className="flex gap-3">
                 <button
                   onClick={() => setRunning(true)}
-                  className="inline-flex items-center gap-2 rounded-full bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-400"
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
                 >
                   <Play className="size-4" /> Continuar
                 </button>
                 <button
                   onClick={reset}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-slate-200 hover:bg-white/10"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-slate-200 hover:bg-muted"
                 >
                   <RotateCcw className="size-4" /> Recomeçar
                 </button>
@@ -500,26 +468,25 @@ function RespirarPage() {
                 initial={{ scale: 0.5, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ delay: 0.1, type: "spring", stiffness: 200, damping: 15 }}
-                className="mx-auto mb-4 grid size-16 place-items-center rounded-full bg-emerald-500/15 text-emerald-300"
+                className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-brand-soft text-primary"
               >
                 <Check className="size-8" />
               </motion.div>
-              <h2 className="text-2xl font-semibold text-white">Muito bem!</h2>
-              <p className="mt-2 text-sm text-slate-400">
-                Você concluiu {minutes} {minutes === 1 ? "minuto" : "minutos"} de{" "}
-                {technique.name.toLowerCase()}. Perceba como o corpo está agora — os ombros mais
-                soltos, a respiração mais lenta.
+              <h2 className="text-2xl font-semibold text-foreground">Sessão concluída</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Você fez {minutes} {minutes === 1 ? "minuto" : "minutos"} de{" "}
+                {technique.name.toLowerCase()}. Perceba como está agora, sem pressa para voltar.
               </p>
               <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
                 <button
                   onClick={start}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-400"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
                 >
-                  <Sparkles className="size-4" /> Fazer novamente
+                  <RotateCcw className="size-4" /> Fazer novamente
                 </button>
                 <Link
                   to="/apoio"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-slate-200 hover:bg-white/10"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 text-sm text-slate-200 hover:bg-muted"
                 >
                   Voltar para o apoio
                 </Link>

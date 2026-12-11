@@ -57,11 +57,13 @@ export function MoodCheckIn({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5">
+    <div className="rounded-xl border border-border bg-card p-5">
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-semibold text-foreground">Como você está agora?</h3>
-          <p className="text-xs text-muted-foreground">Um toque no rosto que mais combina.</p>
+          <p className="text-xs text-muted-foreground">
+            Um toque só. Sem sequência, pontos ou cobrança.
+          </p>
         </div>
         {justSaved && (
           <span className="inline-flex items-center gap-1 text-xs text-primary">
@@ -76,7 +78,7 @@ export function MoodCheckIn({ userId }: { userId: string }) {
             onClick={() => pick(m.v)}
             disabled={saving}
             aria-label={m.label}
-            className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-xs transition ${last?.mood === m.v ? "border-primary bg-brand-soft" : "border-border bg-background hover:border-primary/40"}`}
+            className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border p-2 text-xs transition-colors ${last?.mood === m.v ? "border-primary bg-brand-soft" : "border-border bg-background hover:border-primary/40"}`}
           >
             <span className="text-2xl">{m.emoji}</span>
             <span className="text-muted-foreground">{m.label}</span>

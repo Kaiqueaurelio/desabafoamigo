@@ -94,7 +94,7 @@ export function AppShell({
   // dentro de Configurações, sem destinos duplicados.
   const patientNav = [
     { to: "/inicio", label: "Início", icon: Home },
-    { to: "/ia", label: "Amigo IA", icon: Bot },
+    { to: "/ia", label: "Ella Ribeiro", icon: Bot },
     { to: "/conversar", label: "Falar com pessoa", icon: HeartHandshake },
     { to: "/consultas", label: "Minhas conversas", icon: CalendarClock },
     { to: "/diario", label: "Meu diário", icon: NotebookPen },
@@ -138,11 +138,7 @@ export function AppShell({
             aria-label="Desabafo Amigo — ir para o início"
             className="group flex items-center gap-3 border-b border-border px-5 py-4 transition-colors hover:bg-brand-soft/40"
           >
-            <span className="relative grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-brand-soft to-white shadow-calm ring-1 ring-primary/15 transition-transform duration-300 group-hover:scale-105">
-              <span
-                aria-hidden
-                className="absolute inset-0 rounded-2xl bg-primary/10 opacity-0 blur-lg transition-opacity duration-500 group-hover:opacity-100"
-              />
+            <span className="relative grid size-12 place-items-center rounded-lg bg-brand-soft ring-1 ring-border">
               <Logo responsive decorative priority className="relative h-10 w-10" />
             </span>
             <div className="leading-tight flex-1">
@@ -248,7 +244,7 @@ export function AppShell({
                 <Link
                   to="/inicio"
                   aria-label="Início"
-                  className="interactive mt-1 grid size-10 place-items-center rounded-xl bg-gradient-to-br from-brand-soft to-white ring-1 ring-primary/15"
+                  className="interactive mt-1 grid size-10 place-items-center rounded-xl bg-brand-soft ring-1 ring-border"
                 >
                   <Logo responsive decorative priority className="h-7 w-7" />
                 </Link>
@@ -319,7 +315,7 @@ export function AppShell({
             >
               <SheetHeader className="border-b border-border px-5 py-4 text-left">
                 <div className="flex items-center gap-3">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-brand-soft to-white ring-1 ring-primary/15">
+                  <span className="grid size-11 place-items-center rounded-lg bg-brand-soft ring-1 ring-border">
                     <Logo responsive decorative priority className="h-9 w-9" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -464,7 +460,7 @@ export function AppShell({
         >
           {[
             { to: "/inicio", label: "Início", icon: Home },
-            { to: "/ia", label: "Amigo IA", icon: Bot },
+            { to: "/ia", label: "Ella Ribeiro", icon: Bot },
             { to: "/conversar", label: "Voluntário", icon: HeartHandshake },
             { to: "/apoio", label: "Relaxar", icon: BookOpen },
           ].map((it) => {
@@ -517,11 +513,11 @@ function NavItem({
   const cls = active
     ? "nav-active-row"
     : highlight
-      ? "bg-gradient-to-r from-sky-500/10 to-transparent text-sky-700 hover:from-sky-500/20 dark:text-sky-300"
+      ? "bg-secondary text-secondary-foreground hover:bg-muted"
       : "text-foreground hover:bg-muted";
   return (
     <Link to={to} aria-current={active ? "page" : undefined} className={`${base} ${cls}`}>
-      <Icon aria-hidden className={`size-4 ${highlight && !active ? "text-sky-500" : ""}`} />
+      <Icon aria-hidden className={`size-4 ${highlight && !active ? "text-primary" : ""}`} />
       <span className={active ? "font-semibold" : undefined}>{label}</span>
     </Link>
   );
@@ -555,13 +551,13 @@ function MobileNavItem({
   const cls = active
     ? "nav-active-row"
     : highlight
-      ? "bg-gradient-to-r from-sky-500/10 to-transparent text-sky-700 hover:from-sky-500/20 dark:text-sky-300"
+      ? "bg-secondary text-secondary-foreground hover:bg-muted"
       : "text-foreground hover:bg-muted";
   return (
     <Link to={to} aria-current={active ? "page" : undefined} className={`${base} ${cls}`}>
       <Icon
         aria-hidden
-        className={`size-5 shrink-0 ${highlight && !active ? "text-sky-500" : ""}`}
+        className={`size-5 shrink-0 ${highlight && !active ? "text-primary" : ""}`}
       />
       <span className={`min-w-0 flex-1 break-words leading-tight ${active ? "font-semibold" : ""}`}>
         {label}

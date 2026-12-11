@@ -170,24 +170,15 @@ function AdminDashboard() {
 
   return (
     <main className="min-h-dvh w-full max-w-full overflow-x-clip bg-background">
-      <header className="sticky top-0 z-10 border-b border-border bg-card/90 backdrop-blur safe-top">
+      <header className="sticky top-0 z-10 border-b border-border bg-card safe-top">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-4">
           <Link
             to="/"
             aria-label="Desabafo Amigo — ir para o início"
             className="group flex min-w-0 items-center gap-2 rounded-xl px-1 py-1 transition-all duration-300 hover:bg-brand-soft/60 sm:gap-3 sm:px-1.5"
           >
-            <span className="relative grid size-10 shrink-0 place-items-center rounded-2xl bg-white shadow-calm ring-2 ring-primary/40 transition-transform duration-300 group-hover:scale-105 sm:size-12">
-              <span
-                aria-hidden
-                className="absolute -inset-0.5 rounded-2xl bg-primary/25 opacity-40 blur-md transition-opacity duration-500 group-hover:opacity-80"
-              />
-              <Logo
-                responsive
-                priority
-                decorative
-                className="relative h-8 w-8 drop-shadow-sm sm:h-10 sm:w-10"
-              />
+            <span className="relative grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft ring-1 ring-border sm:size-12">
+              <Logo responsive priority decorative className="relative h-8 w-8 sm:h-10 sm:w-10" />
             </span>
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-sm font-bold text-primary">Desabafo Amigo</span>
@@ -206,7 +197,7 @@ function AdminDashboard() {
             <button
               onClick={signOut}
               aria-label="Sair"
-              className="interactive flex items-center gap-1 rounded-md px-2 py-2 text-xs text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-muted hover:text-foreground"
+              className="interactive flex items-center gap-1 rounded-md px-2 py-2 text-xs text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground"
             >
               <LogOut className="size-4" /> <span className="hidden sm:inline">Sair</span>
             </button>
@@ -276,7 +267,7 @@ function AdminDashboard() {
           </div>
 
           {/* Table */}
-          <section className="w-full max-w-full overflow-hidden rounded-2xl bg-card p-3 shadow-sm sm:p-5">
+          <section className="w-full max-w-full overflow-hidden rounded-xl border border-border bg-card p-3 sm:p-5">
             {filtered.length === 0 ? (
               <p className="rounded-lg bg-brand-soft p-4 text-sm text-muted-foreground">
                 Nenhum voluntário nesta categoria.
@@ -342,7 +333,7 @@ function AdminDashboard() {
             role="dialog"
             aria-modal="true"
             aria-label="Detalhes do voluntário"
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-6 shadow-xl"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-card p-6"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-start justify-between">

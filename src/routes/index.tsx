@@ -113,6 +113,25 @@ function Landing() {
         <main id="conteudo" tabIndex={-1}>
           <Hero />
           <WaysToTalk />
+          <section aria-label="Ajuda urgente" className="border-y border-border bg-card">
+            <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <p className="text-muted-foreground">
+                <strong className="text-foreground">Precisa de ajuda urgente?</strong> O app não
+                substitui atendimento de emergência.
+              </p>
+              <p className="flex flex-wrap gap-x-4 gap-y-1 font-semibold text-primary">
+                <a href="tel:188" className="hover:underline">
+                  CVV 188
+                </a>
+                <a href="tel:192" className="hover:underline">
+                  SAMU 192
+                </a>
+                <a href="tel:190" className="hover:underline">
+                  Polícia 190
+                </a>
+              </p>
+            </div>
+          </section>
           <Origin />
           <Mission />
           <Journey />
@@ -135,7 +154,7 @@ function Header() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
       <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
         <Link
           to="/"
@@ -187,7 +206,7 @@ function Header() {
         <nav
           id="landing-mobile-menu"
           aria-label="Navegação móvel"
-          className="border-t border-border bg-card px-4 py-3 shadow-lg lg:hidden"
+          className="border-t border-border bg-card px-4 py-3 lg:hidden"
         >
           <div className="mx-auto grid max-w-6xl gap-1">
             {links.map((item) => (
@@ -243,8 +262,8 @@ function Hero() {
             transition={{ duration: 0.3 }}
             className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground"
           >
-            Um espaço de acolhimento com duas possibilidades: converse com o Amigo IA ou peça para
-            falar com um voluntário aprovado pela equipe. Você escolhe como começar.
+            Converse com a Ella Ribeiro, uma inteligência artificial de apoio, peça para falar com
+            um voluntário aprovado pela equipe ou use o diário e as ferramentas de calma.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -252,20 +271,14 @@ function Hero() {
             transition={{ duration: 0.3 }}
             className="mt-8 flex flex-wrap gap-3"
           >
-            <motion.div
-              whileHover={{ scale: 1.015 }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 300, damping: 18 }}
-            >
-              <Link to="/inicio" className="btn-primary inline-flex items-center gap-2 group">
-                <MessageSquareText className="size-5" />
-                Começar agora
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </motion.div>
+            <Link to="/inicio" className="btn-primary inline-flex items-center gap-2">
+              <MessageSquareText className="size-5" />
+              Começar agora
+              <ArrowRight className="size-4" />
+            </Link>
             <a
               href="#origem"
-              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 text-sm font-medium text-primary transition hover:bg-muted hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-5 py-3 text-sm font-medium text-primary transition-colors hover:bg-muted"
             >
               Nossa história
             </a>
@@ -302,10 +315,10 @@ function WaysToTalk() {
     {
       icon: <Bot className="size-6" />,
       eyebrow: "Disponível no app",
-      title: "Converse com o Amigo IA",
+      title: "Converse com a Ella Ribeiro",
       text: "Um assistente de inteligência artificial que pode ouvir você, ajudar a organizar seus pensamentos e pensar em próximos passos, sem julgamentos.",
       detail: "É uma IA — não é psicólogo e não substitui atendimento profissional.",
-      cta: "Conversar com a IA agora",
+      cta: "Conversar com a Ella",
       to: "/ia" as const,
     },
     {
@@ -317,39 +330,48 @@ function WaysToTalk() {
       cta: "Falar com um voluntário",
       to: "/conversar" as const,
     },
+    {
+      icon: <Wind className="size-6" />,
+      eyebrow: "No seu ritmo",
+      title: "Escreva ou respire um pouco",
+      text: "Use o diário para organizar o que sente ou abra áudios, frases e respiração guiada quando não quiser conversar agora.",
+      detail: "O diário pode guardar registros neste aparelho sem internet e sincronizar depois.",
+      cta: "Ver ferramentas de calma",
+      to: "/relaxar" as const,
+    },
   ];
 
   return (
     <section id="formas-de-conversar" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
       <div className="mx-auto max-w-2xl text-center">
-        <span className="text-xs font-semibold uppercase tracking-widest text-brand-green">
+        <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           Você escolhe
         </span>
         <h2 className="mt-3 text-3xl font-bold text-primary sm:text-4xl">
-          Duas formas de encontrar acolhimento
+          Três caminhos, sem pressa
         </h2>
         <p className="mt-4 text-muted-foreground">
-          O Desabafo Amigo reúne tecnologia e escuta humana. Entenda a diferença e escolha o caminho
-          que faz mais sentido para você.
+          Ella é inteligência artificial. Voluntário é uma pessoa, conforme disponibilidade. Diário
+          e relaxamento ficam disponíveis para você usar no seu ritmo.
         </p>
       </div>
-      <div className="mt-9 grid gap-4 md:grid-cols-2">
+      <div className="mt-9 grid gap-4 md:grid-cols-3">
         {options.map((option) => (
           <article key={option.title} className="surface-card p-6 sm:p-8">
-            <div className="mb-4 grid size-12 place-items-center rounded-2xl bg-brand-soft text-primary">
+            <div className="mb-4 grid size-11 place-items-center rounded-lg bg-brand-soft text-primary">
               {option.icon}
             </div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-green">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {option.eyebrow}
             </p>
             <h3 className="mt-2 text-xl font-bold text-foreground sm:text-2xl">{option.title}</h3>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{option.text}</p>
-            <p className="mt-4 rounded-xl bg-brand-soft/60 p-3 text-xs leading-relaxed text-muted-foreground">
+            <p className="mt-4 border-l-2 border-border pl-3 text-xs leading-relaxed text-muted-foreground">
               {option.detail}
             </p>
             <Link
               to={option.to}
-              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90"
             >
               {option.cta} <ArrowRight className="size-4" />
             </Link>
@@ -365,7 +387,7 @@ function Origin() {
     <section id="origem" className="mx-auto max-w-6xl px-6 py-20 md:py-28">
       <Reveal>
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-brand-green">
+          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             Nossa origem
           </span>
           <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">
@@ -472,7 +494,7 @@ function Mission() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.5 }}
-            className="inline-block text-xs font-semibold uppercase tracking-widest text-brand-green"
+            className="inline-block text-xs font-semibold uppercase tracking-widest text-muted-foreground"
           >
             Nossa missão
           </motion.span>
@@ -557,7 +579,7 @@ function Journey() {
       <div className="mx-auto max-w-6xl px-6">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-semibold uppercase tracking-widest text-brand-green">
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               Como funciona aqui
             </span>
             <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">Como funciona</h2>
@@ -575,7 +597,7 @@ function Journey() {
                     <span className="grid size-10 place-items-center rounded-xl bg-brand-soft text-primary">
                       {s.icon}
                     </span>
-                    <p className="text-xs font-bold uppercase tracking-widest text-brand-green">
+                    <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                       Passo {i + 1}
                     </p>
                   </div>
@@ -628,7 +650,7 @@ function FAQ() {
       <div className="mx-auto max-w-4xl px-6">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-semibold uppercase tracking-widest text-brand-green">
+            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               Perguntas frequentes
             </span>
             <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">Dúvidas comuns</h2>
@@ -637,7 +659,7 @@ function FAQ() {
         <Accordion
           type="single"
           collapsible
-          className="mt-10 divide-y divide-border rounded-2xl border border-border bg-card"
+          className="mt-10 divide-y divide-border rounded-xl border border-border bg-card"
         >
           {items.map((it, i) => (
             <AccordionItem
@@ -686,7 +708,7 @@ function HowTo() {
   return (
     <section className="mx-auto max-w-6xl px-6 pb-20 md:pb-28">
       <Reveal>
-        <div className="rounded-2xl bg-primary p-8 text-primary-foreground md:p-12">
+        <div className="rounded-xl bg-primary p-8 text-primary-foreground md:p-12">
           <div className="grid gap-10 md:grid-cols-2 md:items-center">
             <div>
               <span className="text-xs font-semibold uppercase tracking-widest text-primary-foreground/70">
@@ -697,31 +719,20 @@ function HowTo() {
                 Você pode começar como convidado ou criar uma conta para manter o acesso.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <motion.div
-                  whileHover={{ scale: 1.015 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 18 }}
+                <Link
+                  to="/auth"
+                  search={{ guest: true }}
+                  className="inline-flex items-center gap-2 rounded-xl bg-primary-foreground px-6 py-3 text-sm font-semibold text-primary transition hover:opacity-90"
                 >
-                  <Link
-                    to="/auth"
-                    search={{ guest: true }}
-                    className="inline-flex items-center gap-2 rounded-xl bg-primary-foreground px-6 py-3 text-sm font-semibold text-primary transition hover:opacity-90"
-                  >
-                    Começar sem cadastro
-                    <ArrowRight className="size-4" />
-                  </Link>
-                </motion.div>
-                <motion.div
-                  whileHover={{ y: -2 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  Começar sem cadastro
+                  <ArrowRight className="size-4" />
+                </Link>
+                <Link
+                  to="/pro/cadastro"
+                  className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary-foreground/10"
                 >
-                  <Link
-                    to="/pro/cadastro"
-                    className="inline-flex items-center gap-2 rounded-xl border border-primary-foreground/30 px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary-foreground/10"
-                  >
-                    Quero ser voluntário(a)
-                  </Link>
-                </motion.div>
+                  Quero ser voluntário(a)
+                </Link>
               </div>
             </div>
 
