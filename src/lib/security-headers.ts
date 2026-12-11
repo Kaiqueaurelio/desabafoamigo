@@ -67,6 +67,14 @@ export async function withSecurityHeaders(request: Request, response: Response):
     headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   }
 
+  const pathname = new URL(request.url).pathname;
+  if (pathname === "/sw.js" || pathname === "/push-sw.js") {
+    // O script do service worker nunca pode vir de cache HTTP/CDN: é ele que
+    // decide a atualização do app inteiro.
+    headers.set("Cache-Control", "no-store, max-age=0");
+    headers.set("Service-Worker-Allowed", "/");
+  }
+
   const contentType = headers.get("content-type") ?? "";
   if (!HTML_CONTENT_TYPE.test(contentType) || response.body === null) {
     return new Response(response.body, {

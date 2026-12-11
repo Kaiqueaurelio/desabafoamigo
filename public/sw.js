@@ -3,8 +3,8 @@
  * Nunca cacheia API, autenticação, admin ou páginas privadas.
  */
 
-const PUBLIC_HTML_CACHE = "public-html-v4";
-const ASSET_CACHE = "app-assets-v4";
+const PUBLIC_HTML_CACHE = "public-html-v5";
+const ASSET_CACHE = "app-assets-v5";
 const PUBLIC_PAGES = new Set([
   "/",
   "/sobre",

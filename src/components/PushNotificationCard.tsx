@@ -1,19 +1,17 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Bell, BellOff, BellRing, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 
 export function PushNotificationCard() {
   const { status, busy, preview, configured, enable, disable, test } = usePushNotifications();
-  const [dismissed, setDismissed] = useState(false);
-  useEffect(() => {
+  const [dismissed, setDismissed] = useState(() => {
     try {
-      const until = Number(localStorage.getItem("desabafo:push-dismissed-until") ?? 0);
-      if (until > Date.now()) setDismissed(true);
+      return Number(localStorage.getItem("desabafo:push-dismissed-until") ?? 0) > Date.now();
     } catch {
-      // Preferência opcional quando o armazenamento está indisponível.
+      return false;
     }
-  }, []);
+  });
 
   // Sem VAPID no servidor o push não funciona: não prometer nem mostrar o card.
   if (configured !== true) return null;

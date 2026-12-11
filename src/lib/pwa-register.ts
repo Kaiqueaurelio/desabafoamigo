@@ -96,7 +96,7 @@ export async function registerPwa(): Promise<void> {
     // era controlada pela versão anterior.
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (!hadController || reloadingForUpdate) return;
-      const guardKey = "desabafo-sw-reloaded-v4-at";
+      const guardKey = "desabafo-sw-reloaded-v5-at";
       const lastReload = Number(sessionStorage.getItem(guardKey) ?? 0);
       if (Date.now() - lastReload < 60_000) return;
       reloadingForUpdate = true;
@@ -109,6 +109,15 @@ export async function registerPwa(): Promise<void> {
       updateViaCache: "none",
     });
     await registration.update().catch(() => undefined);
+    registration.waiting?.postMessage({ type: "SKIP_WAITING" });
+    registration.addEventListener("updatefound", () => {
+      const installing = registration.installing;
+      installing?.addEventListener("statechange", () => {
+        if (installing.state === "installed" && navigator.serviceWorker.controller) {
+          installing.postMessage({ type: "SKIP_WAITING" });
+        }
+      });
+    });
 
     let lastUpdateCheck = Date.now();
     document.addEventListener("visibilitychange", () => {
