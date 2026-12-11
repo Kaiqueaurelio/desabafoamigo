@@ -111,7 +111,8 @@ function Apoio() {
           .from("library_audios")
           .select("id,title,category,audio_url,cover_url")
           .eq("published", true)
-          .limit(6),
+          .order("sort_order")
+          .order("created_at", { ascending: false }),
         supabase
           .from("library_phrases")
           .select("id,text,author,category")
