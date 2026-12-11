@@ -3,8 +3,8 @@
  * Nunca cacheia API, autenticação, admin ou páginas privadas.
  */
 
-const PUBLIC_HTML_CACHE = "public-html-v2";
-const ASSET_CACHE = "app-assets-v2";
+const PUBLIC_HTML_CACHE = "public-html-v3";
+const ASSET_CACHE = "app-assets-v3";
 const PUBLIC_PAGES = new Set([
   "/",
   "/sobre",
@@ -71,7 +71,7 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         const cache = await caches.open(PUBLIC_HTML_CACHE);
         try {
-          const response = await fetch(request);
+          const response = await fetch(request, { cache: "no-store" });
           if (response.ok) await cache.put(url.pathname, response.clone());
           return response;
         } catch {
@@ -94,10 +94,17 @@ self.addEventListener("fetch", (event) => {
     (async () => {
       const cache = await caches.open(ASSET_CACHE);
       const cached = await cache.match(request);
-      if (cached) return cached;
-      const response = await fetch(request);
-      if (response.ok) await cache.put(request, response.clone());
-      return response;
+      // Assets com hash no nome são imutáveis. Ícones/manifest sem hash
+      // precisam buscar a versão nova antes de usar o cache.
+      if (cached && url.pathname.startsWith("/assets/")) return cached;
+      try {
+        const response = await fetch(request, { cache: "no-store" });
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch (error) {
+        if (cached) return cached;
+        throw error;
+      }
     })(),
   );
 });

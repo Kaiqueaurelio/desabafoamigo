@@ -86,7 +86,37 @@ export async function registerPwa(): Promise<void> {
   }
 
   try {
-    await navigator.serviceWorker.register(APP_SW_PATH, { scope: "/" });
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloadingForUpdate = false;
+
+    // Um service worker novo ativa com skipWaiting/clients.claim, mas a
+    // página já aberta continua executando o JavaScript antigo e pode
+    // carregar chunks novos ao navegar, formando uma versão mista.
+    // Recarrega uma única vez quando o controle troca numa página que já
+    // era controlada pela versão anterior.
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || reloadingForUpdate) return;
+      const guardKey = "desabafo-sw-reloaded-at";
+      const lastReload = Number(sessionStorage.getItem(guardKey) ?? 0);
+      if (Date.now() - lastReload < 60_000) return;
+      reloadingForUpdate = true;
+      sessionStorage.setItem(guardKey, String(Date.now()));
+      window.location.reload();
+    });
+
+    const registration = await navigator.serviceWorker.register(APP_SW_PATH, {
+      scope: "/",
+      updateViaCache: "none",
+    });
+    await registration.update().catch(() => undefined);
+
+    let lastUpdateCheck = Date.now();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastUpdateCheck < 60_000) return;
+      lastUpdateCheck = Date.now();
+      void registration.update().catch(() => undefined);
+    });
   } catch {
     /* ignore */
   }

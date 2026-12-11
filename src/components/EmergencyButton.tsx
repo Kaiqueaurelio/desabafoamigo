@@ -76,20 +76,26 @@ export function EmergencyButton({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Emergência. Abrir ajuda e contatos de emergência"
-          title="Emergência — ajuda agora"
+          aria-label="Ajuda urgente"
+          title="Ajuda urgente"
           className={
             placement === "sidebar"
               ? "flex min-h-12 w-full items-center gap-3 rounded-xl bg-destructive px-3 py-2.5 text-left text-destructive-foreground transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
               : placement === "rail"
                 ? "grid size-10 place-items-center rounded-xl bg-destructive text-destructive-foreground transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
                 : placement === "header"
-                  ? "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-destructive px-3 py-2 text-xs font-bold text-destructive-foreground transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
+                  ? "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
                   : "inline-flex min-h-10 items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive transition hover:bg-destructive/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
           }
         >
           <LifeBuoy
-            className={placement === "sidebar" ? "size-5 shrink-0" : "size-4 shrink-0"}
+            className={
+              placement === "sidebar"
+                ? "size-5 shrink-0"
+                : placement === "header"
+                  ? "size-3.5 shrink-0 text-destructive/80"
+                  : "size-4 shrink-0"
+            }
             aria-hidden
           />
           {placement === "sidebar" ? (
@@ -100,7 +106,7 @@ export function EmergencyButton({
           ) : placement === "rail" ? (
             <span className="sr-only">Ajuda urgente</span>
           ) : placement === "header" ? (
-            "Ajuda urgente"
+            "Ajuda"
           ) : (
             "Ajuda agora"
           )}
