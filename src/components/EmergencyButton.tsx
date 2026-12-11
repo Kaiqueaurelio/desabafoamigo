@@ -12,7 +12,14 @@ type Plan = {
   share_location_with_contact: boolean;
 } | null;
 
-export function EmergencyButton({ inline = false }: { inline?: boolean }) {
+export function EmergencyButton({
+  inline = false,
+  variant,
+}: {
+  inline?: boolean;
+  variant?: "inline" | "sidebar" | "rail" | "header";
+}) {
+  const placement = variant ?? "inline";
   const [open, setOpen] = useState(false);
   const [plan, setPlan] = useState<Plan>(null);
   const [sharing, setSharing] = useState(false);
@@ -65,29 +72,37 @@ export function EmergencyButton({ inline = false }: { inline?: boolean }) {
   return (
     <>
       {/* Atalho único de emergência: sempre visível e abre diretamente os recursos de ajuda. */}
-      <div
-        className={
-          inline
-            ? "shrink-0"
-            : "fixed bottom-[calc(env(safe-area-inset-bottom,0px)+7rem)] right-4 z-40 md:bottom-24 md:right-6"
-        }
-      >
+      <div className={placement === "sidebar" ? "w-full" : "shrink-0"}>
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Você não está sozinho. Abrir ajuda e contatos de emergência"
-          title="Você não está sozinho — ajuda e emergência"
+          aria-label="Emergência. Abrir ajuda e contatos de emergência"
+          title="Emergência — ajuda agora"
           className={
-            inline
-              ? "inline-flex min-h-10 items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive transition hover:bg-destructive/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
-              : "grid size-16 place-items-center rounded-full bg-destructive text-destructive-foreground shadow-xl ring-4 ring-destructive/15 transition hover:scale-105 hover:brightness-110 focus:outline-none focus-visible:ring-4 focus-visible:ring-destructive/40 active:scale-95"
+            placement === "sidebar"
+              ? "flex min-h-12 w-full items-center gap-3 rounded-xl bg-destructive px-3 py-2.5 text-left text-destructive-foreground transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
+              : placement === "rail"
+                ? "grid size-10 place-items-center rounded-xl bg-destructive text-destructive-foreground transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
+                : placement === "header"
+                  ? "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-destructive px-3 py-2 text-xs font-bold text-destructive-foreground transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive focus-visible:ring-offset-2"
+                  : "inline-flex min-h-10 items-center gap-2 rounded-full border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs font-semibold text-destructive transition hover:bg-destructive/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive"
           }
         >
-          <LifeBuoy className={inline ? "size-4" : "size-8"} aria-hidden />
-          {inline ? (
-            "Ajuda agora"
+          <LifeBuoy
+            className={placement === "sidebar" ? "size-5 shrink-0" : "size-4 shrink-0"}
+            aria-hidden
+          />
+          {placement === "sidebar" ? (
+            <span className="min-w-0 leading-tight">
+              <span className="block text-sm font-bold">Emergência</span>
+              <span className="block text-[11px] opacity-90">Ajuda agora · CVV 188 · SAMU 192</span>
+            </span>
+          ) : placement === "rail" ? (
+            <span className="sr-only">Ajuda urgente</span>
+          ) : placement === "header" ? (
+            "Ajuda urgente"
           ) : (
-            <span className="sr-only">Você não está sozinho. Abrir contatos de emergência</span>
+            "Ajuda agora"
           )}
         </button>
       </div>

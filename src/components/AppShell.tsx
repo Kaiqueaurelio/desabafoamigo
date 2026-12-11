@@ -53,7 +53,6 @@ export function AppShell({
   const [alias, setAlias] = useState<string>("");
   const { collapsed, toggle } = useSidebarToggle("ui:appSidebarCollapsed");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const isChatRoute = pathname === "/ia" || pathname.startsWith("/consulta/");
 
   // Fecha o drawer ao navegar (mudança de rota)
   useEffect(() => {
@@ -280,7 +279,7 @@ export function AppShell({
               })}
             </div>
 
-            <div className="mt-auto">
+            <div className="mt-auto flex flex-col items-center gap-1">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
@@ -301,6 +300,9 @@ export function AppShell({
       )}
 
       <div className="flex h-full min-h-0 min-w-0 flex-1 basis-0 flex-col overflow-hidden">
+        <header className="hidden shrink-0 items-center justify-end border-b border-border bg-card px-6 py-2 md:flex">
+          <EmergencyButton variant="header" />
+        </header>
         <header className="safe-top grid w-full max-w-full shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-b border-border bg-card px-2 py-2.5 md:hidden">
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
@@ -421,13 +423,7 @@ export function AppShell({
             </span>
           </Link>
 
-          <button
-            onClick={signOut}
-            aria-label="Sair"
-            className="interactive grid size-10 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"
-          >
-            <LogOut aria-hidden className="size-5" />
-          </button>
+          <EmergencyButton variant="header" />
         </header>
 
         <main
@@ -483,7 +479,6 @@ export function AppShell({
           })}
         </nav>
       </div>
-      {!isChatRoute && <EmergencyButton />}
     </div>
   );
 }
