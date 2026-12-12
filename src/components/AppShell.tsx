@@ -210,13 +210,11 @@ export function AppShell({
           </nav>
           <div className="border-t border-border p-3">
             <div className="mb-2 flex items-center gap-2 px-1">
-              {alias && (
-                <img
-                  src={avatarUrl(alias, 64)}
-                  alt=""
-                  className="size-8 rounded-full ring-1 ring-border"
-                />
-              )}
+              <img
+                src={avatarUrl(alias || aliasLabel, 64)}
+                alt=""
+                className="size-8 shrink-0 rounded-full ring-1 ring-border"
+              />
               <div className="min-w-0">
                 <p className="truncate text-xs font-medium text-foreground">{aliasLabel}</p>
                 <p className="truncate text-[10px] text-muted-foreground">
@@ -408,13 +406,11 @@ export function AppShell({
 
               <div className="border-t border-border p-3">
                 <div className="mb-2 flex items-center gap-2 px-2">
-                  {alias && (
-                    <img
-                      src={avatarUrl(alias, 64)}
-                      alt=""
-                      className="size-9 rounded-full ring-1 ring-border"
-                    />
-                  )}
+                  <img
+                    src={avatarUrl(alias || aliasLabel, 64)}
+                    alt=""
+                    className="size-9 shrink-0 rounded-full ring-1 ring-border"
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-foreground">{aliasLabel}</p>
                     <p className="truncate text-[11px] text-muted-foreground">
@@ -632,7 +628,7 @@ function AreaSwitcher({
         Você está em: {currentLabel}
       </p>
       <div
-        className="flex flex-wrap gap-1 rounded-lg bg-muted p-1"
+        className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1"
         role="group"
         aria-label="Trocar de área"
       >
@@ -642,12 +638,12 @@ function AreaSwitcher({
             to={a.to}
             aria-current={a.id === current ? "page" : undefined}
             aria-label={a.id === current ? `${a.label} (ambiente atual)` : `Entrar em: ${a.label}`}
-            className={`min-w-0 flex-1 truncate rounded-md px-2 py-1.5 text-center text-xs font-medium transition-colors ${
+            className={`min-w-0 break-words rounded-md px-2 py-1.5 text-center text-xs leading-tight transition-colors ${
+              areas.length === 3 && a.id === "admin" ? "col-span-2 " : ""
+            }${
               a.id === current
-                ? "bg-card text-primary shadow-sm"
-                : a.id === "admin"
-                  ? "bg-primary text-primary-foreground hover:opacity-90"
-                  : "text-muted-foreground hover:text-foreground"
+                ? "bg-primary font-semibold text-primary-foreground shadow-sm"
+                : "font-medium text-muted-foreground hover:bg-card hover:text-foreground"
             }`}
           >
             {a.label}

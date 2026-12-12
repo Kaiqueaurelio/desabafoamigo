@@ -470,7 +470,7 @@ function AuthPage() {
     </span>
   );
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 sm:justify-center sm:py-10">
       <div className="flex items-center justify-between">
         <Link
           to="/"
@@ -485,7 +485,7 @@ function AuthPage() {
         </Link>
       </div>
 
-      <div className="mt-10 flex flex-col items-center text-center">
+      <div className="mt-8 flex flex-col items-center text-center sm:mt-6">
         <Logo size={112} decorative priority className="size-28" />
         <h1 id="auth-title" className="mt-5 text-2xl font-bold text-primary">
           {mode === "recovery"
@@ -503,7 +503,7 @@ function AuthPage() {
         </p>
       </div>
 
-      <div className="mt-auto pt-10">
+      <div className="mt-8">
         {info && !showForm && (
           <p role="status" aria-live="polite" className="mb-3 text-sm text-emerald-600">
             {info}

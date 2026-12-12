@@ -45,6 +45,8 @@ function Home() {
   const [upcoming, setUpcoming] = useState<Appt[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [alias, setAlias] = useState<string>("");
+  const [isAdmin, setIsAdmin] = useState<boolean>(false);
+  const [aliasLoaded, setAliasLoaded] = useState<boolean>(false);
   const [me, setMe] = useState<string>("");
   const [visible, setVisible] = useState<number>(0);
   const [loadingMore, setLoadingMore] = useState<boolean>(false);
@@ -89,12 +91,13 @@ function Home() {
         // Apelido será buscado abaixo.
       }
 
-      const { data: prof } = await supabase
-        .from("profiles")
-        .select("display_name")
-        .eq("user_id", u.user.id)
-        .maybeSingle();
+      const [{ data: prof }, { data: roles }] = await Promise.all([
+        supabase.from("profiles").select("display_name").eq("user_id", u.user.id).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", u.user.id),
+      ]);
+      setIsAdmin((roles ?? []).some((r) => r.role === "admin"));
       setAlias(prof?.display_name ?? "");
+      setAliasLoaded(true);
       try {
         if (prof?.display_name)
           localStorage.setItem(`desabafo:alias:${u.user.id}`, prof.display_name);
@@ -133,9 +136,9 @@ function Home() {
       {/* Hero card */}
       <section className="surface-card p-6 sm:p-8">
         <div className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 sm:gap-5">
-          {alias ? (
+          {alias || aliasLoaded ? (
             <img
-              src={avatarUrl(alias, 128)}
+              src={avatarUrl(alias || (isAdmin ? "Administrador" : "Visitante"), 128)}
               alt="Seu símbolo no Desabafo Amigo"
               className="size-14 shrink-0 rounded-full object-cover ring-2 ring-brand-soft sm:size-16"
             />
@@ -146,11 +149,21 @@ function Home() {
             />
           )}
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-bold text-primary sm:text-2xl">
-              Olá{alias ? `, ${alias}` : "…"}
+            <h1 className="break-words text-xl font-bold text-primary sm:text-2xl">
+              {alias
+                ? `Olá, ${alias}`
+                : aliasLoaded
+                  ? isAdmin
+                    ? "Olá, Administrador"
+                    : "Olá"
+                  : "Olá…"}
             </h1>
             <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-              Apelido gerado pelo app para preservar sua identidade.
+              {alias
+                ? "Apelido gerado pelo app para preservar sua identidade."
+                : isAdmin
+                  ? "Conta de administração — você está no espaço do usuário comum."
+                  : "Seu espaço para desabafar com apelido, sem pressa."}
             </p>
           </div>
         </div>

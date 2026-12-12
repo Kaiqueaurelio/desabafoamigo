@@ -20,6 +20,7 @@ function Instant() {
   const cancel = useServerFn(cancelMyQueue);
   const checkAvailability = useServerFn(volunteerAvailability);
   const [available, setAvailable] = useState<number | null>(null);
+  const [availabilityError, setAvailabilityError] = useState<boolean>(false);
   const [mode, setMode] = useState<"choose" | "triage" | "manual">("choose");
   const [topic, setTopic] = useState("");
   const [queueId, setQueueId] = useState<string | null>(null);
@@ -32,8 +33,12 @@ function Instant() {
     let alive = true;
     const refreshAvailability = () =>
       void checkAvailability()
-        .then((r) => alive && setAvailable(r.available))
-        .catch(() => alive && setAvailable(null));
+        .then((r) => {
+          if (!alive) return;
+          setAvailable(r.available);
+          setAvailabilityError(false);
+        })
+        .catch(() => alive && setAvailabilityError(true));
     refreshAvailability();
     const availabilityTimer = setInterval(refreshAvailability, 30000);
     void supabase.rpc("my_queue_position").then(({ data }) => {
@@ -172,7 +177,12 @@ function Instant() {
           className="mb-4 rounded-xl border border-border bg-brand-soft/40 p-4 text-sm"
           role="status"
         >
-          {available === null ? (
+          {availabilityError ? (
+            <p>
+              <strong>Não conseguimos confirmar se há voluntário disponível agora.</strong> Você
+              pode entrar na fila mesmo assim; o aceite depende de quem estiver online.
+            </p>
+          ) : available === null ? (
             <p>Confirmando se há voluntário disponível agora…</p>
           ) : available > 0 ? (
             <p>
@@ -184,8 +194,9 @@ function Instant() {
             </p>
           ) : (
             <p>
-              <strong>Nenhum voluntário disponível neste momento.</strong> Você pode entrar na fila,
-              mas a espera pode ser longa. Enquanto isso, a Ella e os áudios estão aqui.
+              <strong>Nenhum voluntário disponível neste momento.</strong> Entrar na fila agora não
+              chama ninguém na hora: você aguarda até um voluntário ficar online e aceitar, e a
+              espera pode ser longa. Enquanto isso, a Ella e os áudios estão aqui.
             </p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
@@ -214,7 +225,11 @@ function Instant() {
                 disabled={busy}
                 className="btn-primary w-full whitespace-normal text-center"
               >
-                {busy ? "Entrando na fila..." : "Entrar na fila agora"}
+                {busy
+                  ? "Entrando na fila..."
+                  : available === 0
+                    ? "Entrar na fila e aguardar"
+                    : "Entrar na fila agora"}
               </button>
               {err && <p className="text-sm text-destructive">{err}</p>}
               <p className="text-center text-xs text-muted-foreground">

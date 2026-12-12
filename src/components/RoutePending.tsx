@@ -20,16 +20,16 @@ export function RoutePending() {
       className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 py-8 sm:px-6"
     >
       <div className="flex items-center gap-3">
-        <span className="relative shrink-0">
+        <span className="flex shrink-0 items-center gap-2">
           <Logo size={44} decorative priority className="size-11 rounded-full object-cover" />
           <img
             src={ellaAvatarUrl}
             alt=""
             aria-hidden
-            width={28}
-            height={28}
+            width={44}
+            height={44}
             decoding="async"
-            className="absolute -bottom-1 -right-2 size-7 rounded-full object-cover ring-2 ring-background"
+            className="size-11 rounded-full object-cover ring-1 ring-border"
           />
         </span>
         <div className="min-w-0">
