@@ -23,13 +23,14 @@ export function TriageBot({
   );
   const bottomRef = useRef<HTMLDivElement>(null);
   const started = useRef(false);
+  const [consented, setConsented] = useState(false);
 
   useEffect(() => {
-    if (started.current) return;
+    if (!consented || started.current) return;
     started.current = true;
     void step([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [consented]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -95,83 +96,106 @@ export function TriageBot({
         </div>
       )}
 
-      <div className="max-h-64 min-w-0 space-y-2 overflow-x-hidden overflow-y-auto rounded-xl bg-background/60 p-3">
-        {history.map((t, i) => (
-          <div key={i} className={t.role === "user" ? "text-right" : "text-left"}>
-            <span
-              className={`inline-block min-w-0 max-w-[90%] break-words [overflow-wrap:anywhere] rounded-2xl px-3 py-1.5 text-sm ${
-                t.role === "user"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-secondary text-secondary-foreground"
-              }`}
-            >
-              {t.content}
-            </span>
-          </div>
-        ))}
-        {busy && (
-          <div className="text-left text-xs text-muted-foreground">
-            <Loader2 className="inline size-3 animate-spin" /> pensando…
-          </div>
-        )}
-        <div ref={bottomRef} />
-      </div>
-
-      {done ? (
-        <div className="mt-3 rounded-xl border border-primary/30 bg-brand-soft/50 p-3">
-          <p className="text-xs font-medium text-primary">Resumo para o(a) voluntário(a):</p>
-          <p className="mt-1 text-sm text-foreground">"{done.topic}"</p>
-          <div className="mt-3 flex justify-end gap-2">
-            <button
-              onClick={onSkip}
-              className="rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted"
-            >
-              Editar manualmente
+      {!consented ? (
+        <div className="space-y-3 rounded-xl bg-background/60 p-3 text-sm">
+          <p className="text-muted-foreground">
+            A Ella Ribeiro é uma inteligência artificial. Suas respostas são processadas para
+            resumir o tema ao voluntário. Ela não diagnostica nem substitui ajuda profissional.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setConsented(true)} className="btn-primary">
+              Entendi, começar
             </button>
-            <button onClick={() => onReady(done)} className="btn-primary text-xs">
-              Entrar na fila
+            <button
+              type="button"
+              onClick={onSkip}
+              className="rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-muted"
+            >
+              Pular e escrever eu mesmo(a)
             </button>
           </div>
         </div>
       ) : (
-        <form
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            void send();
-          }}
-          className="mt-3 flex min-w-0 items-end gap-2"
-        >
-          <textarea
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
+        <>
+          <div className="max-h-64 min-w-0 space-y-2 overflow-x-hidden overflow-y-auto rounded-xl bg-background/60 p-3">
+            {history.map((t, i) => (
+              <div key={i} className={t.role === "user" ? "text-right" : "text-left"}>
+                <span
+                  className={`inline-block min-w-0 max-w-[90%] break-words [overflow-wrap:anywhere] rounded-2xl px-3 py-1.5 text-sm ${
+                    t.role === "user"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-secondary-foreground"
+                  }`}
+                >
+                  {t.content}
+                </span>
+              </div>
+            ))}
+            {busy && (
+              <div className="text-left text-xs text-muted-foreground">
+                <Loader2 className="inline size-3 animate-spin" /> pensando…
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
+
+          {done ? (
+            <div className="mt-3 rounded-xl border border-primary/30 bg-brand-soft/50 p-3">
+              <p className="text-xs font-medium text-primary">Resumo para o(a) voluntário(a):</p>
+              <p className="mt-1 text-sm text-foreground">"{done.topic}"</p>
+              <div className="mt-3 flex justify-end gap-2">
+                <button
+                  onClick={onSkip}
+                  className="rounded-full px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted"
+                >
+                  Editar manualmente
+                </button>
+                <button onClick={() => onReady(done)} className="btn-primary text-xs">
+                  Entrar na fila
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form
+              noValidate
+              onSubmit={(e) => {
                 e.preventDefault();
                 void send();
-              }
-            }}
-            rows={1}
-            maxLength={500}
-            placeholder="Escreva sua resposta…"
-            aria-label="Sua resposta na triagem"
-            className="max-h-32 min-h-10 min-w-0 flex-1 resize-none rounded-2xl border border-border bg-background px-3 py-2 text-base sm:text-sm outline-none focus:border-primary"
-          />
-          <button
-            type="submit"
-            disabled={!draft.trim() || busy}
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-50"
-            aria-label="Enviar"
-          >
-            <Send className="size-4" />
-          </button>
-        </form>
-      )}
+              }}
+              className="mt-3 flex min-w-0 items-end gap-2"
+            >
+              <textarea
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    void send();
+                  }
+                }}
+                rows={1}
+                maxLength={500}
+                placeholder="Escreva sua resposta…"
+                aria-label="Sua resposta na triagem"
+                className="max-h-32 min-h-10 min-w-0 flex-1 resize-none rounded-2xl border border-border bg-background px-3 py-2 text-base sm:text-sm outline-none focus:border-primary"
+              />
+              <button
+                type="submit"
+                disabled={!draft.trim() || busy}
+                className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-50"
+                aria-label="Enviar"
+              >
+                <Send className="size-4" />
+              </button>
+            </form>
+          )}
 
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-destructive">
-          {error}
-        </p>
+          {error && (
+            <p role="alert" className="mt-3 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+        </>
       )}
       <div className="mt-3 text-center">
         <button

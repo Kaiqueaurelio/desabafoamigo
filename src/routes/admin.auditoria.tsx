@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AdminTopBar } from "@/components/AdminSidebar";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ensureAdminAal2 } from "@/lib/adminGuard";
@@ -51,6 +52,7 @@ function Auditoria() {
   return (
     <main className="min-h-dvh bg-background">
       <div className="mx-auto max-w-5xl p-6">
+        <AdminTopBar />
         <Link
           to="/admin"
           className="mb-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"

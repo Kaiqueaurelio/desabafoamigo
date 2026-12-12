@@ -217,7 +217,7 @@ function Page() {
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>
-            • O Amigo IA é uma inteligência artificial de apoio emocional, não é psicólogo, não
+            • O Ella Ribeiro é uma inteligência artificial de apoio emocional, não é psicólogo, não
             possui registro profissional e não realiza psicoterapia. Não oferece diagnóstico nem
             substitui acompanhamento psicológico ou médico.
           </p>

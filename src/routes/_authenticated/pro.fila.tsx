@@ -119,7 +119,7 @@ function Fila() {
           <Users className="size-6" />
         </div>
         <div className="flex-1">
-          <h1 className="text-2xl font-semibold text-foreground">Fila de escuta</h1>
+          <h1 className="text-2xl font-semibold text-foreground">Fila de voluntários</h1>
           <p className="text-sm text-muted-foreground">
             Quem está esperando agora, por urgência e tempo de espera.
           </p>

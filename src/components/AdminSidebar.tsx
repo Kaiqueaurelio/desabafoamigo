@@ -266,3 +266,21 @@ export function AdminSidebarMobile() {
     </Sheet>
   );
 }
+
+/** Barra padrão das páginas de administração: voltar + menu, sempre igual. */
+export function AdminTopBar() {
+  return (
+    <div className="mb-4">
+      <AdminSidebarMobile />
+      <div className="hidden items-center justify-between gap-2 md:flex">
+        <Link
+          to="/admin"
+          className="interactive inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
+        >
+          ← Voltar à Administração
+        </Link>
+        <span className="text-xs font-medium text-muted-foreground">Área de administração</span>
+      </div>
+    </div>
+  );
+}

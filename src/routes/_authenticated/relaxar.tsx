@@ -281,17 +281,11 @@ function RelaxarPage() {
     };
   }, [current]);
 
-  // Autoplay after URL is ready
+  // Sem autoplay: a faixa só toca quando a pessoa aperta reproduzir.
   useEffect(() => {
     if (!signedUrl || !audioRef.current) return;
     audioRef.current.src = signedUrl;
-    audioRef.current
-      .play()
-      .then(() => setPlaying(true))
-      .catch(() => {
-        setPlaying(false);
-        setPlayerError("Toque em reproduzir para ouvir esta faixa.");
-      });
+    setPlaying(false);
   }, [signedUrl]);
 
   // Volume/muted persistence

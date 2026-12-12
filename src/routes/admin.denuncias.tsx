@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AdminTopBar } from "@/components/AdminSidebar";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Flag } from "lucide-react";
@@ -78,6 +79,7 @@ function Denuncias() {
     <div className="min-h-dvh bg-background">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4">
+          <AdminTopBar />
           <Link
             to="/admin"
             aria-label="Voltar"

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AdminTopBar } from "@/components/AdminSidebar";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ensureAdminAal2 } from "@/lib/adminGuard";
@@ -104,6 +105,7 @@ function Metricas() {
   return (
     <main className="min-h-dvh bg-background">
       <div className="mx-auto max-w-6xl p-6">
+        <AdminTopBar />
         <Link
           to="/admin"
           className="mb-3 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
@@ -113,7 +115,9 @@ function Metricas() {
         <p className="eyebrow">Admin</p>
         <h1 className="mt-1 text-2xl font-bold text-foreground">Métricas da comunidade</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Visão geral em tempo real. Dados anonimizados.
+          Contagens reais do banco, sem estimativas. Usuários = perfis cadastrados; voluntários
+          ativos = aprovados e disponíveis agora; conversas ativas = abertas neste momento; espera
+          média = tempo até um voluntário aceitar, nos atendimentos registrados.
         </p>
 
         {loading || !s ? (

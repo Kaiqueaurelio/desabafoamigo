@@ -102,7 +102,7 @@ export function PushNotificationCard({ forceShow = false }: { forceShow?: boolea
           <h3 className="text-sm font-semibold sm:text-base">Notificações no seu dispositivo</h3>
           <p className="mt-1 text-xs text-muted-foreground sm:text-sm">
             {isVolunteer
-              ? "Receba avisos quando alguém entrar na fila de escuta — mesmo com o app em segundo plano."
+              ? "Receba avisos quando alguém entrar na fila de voluntários — mesmo com o app em segundo plano."
               : "Receba um aviso quando um voluntário aceitar sua conversa — mesmo com o app em segundo plano."}
           </p>
 

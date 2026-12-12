@@ -29,6 +29,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -149,6 +150,10 @@ function Landing() {
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setLoggedIn(Boolean(data.session)));
+  }, []);
   const links = [
     { href: "#origem", label: "Nossa história" },
     { href: "#missao", label: "Como ajudamos" },
@@ -188,10 +193,10 @@ function Header() {
         </nav>
         <div className="flex shrink-0 items-center gap-2">
           <Link
-            to="/auth"
+            to={loggedIn ? "/inicio" : "/auth"}
             className="btn-primary !min-h-10 !px-3 !py-2 text-xs sm:!px-4 sm:text-sm"
           >
-            Entrar
+            {loggedIn ? "Meu espaço" : "Entrar"}
           </Link>
           <button
             type="button"

@@ -1,4 +1,5 @@
 import { secureSignOut } from "@/lib/secureSignOut";
+import { AdminTopBar } from "@/components/AdminSidebar";
 import { toast } from "sonner";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -181,6 +182,7 @@ function AdminAtendimento() {
   }
 
   async function signOut() {
+    if (!window.confirm("Sair da conta agora?")) return;
     await secureSignOut();
     navigate({ to: "/admin/login" });
   }
@@ -195,6 +197,7 @@ function AdminAtendimento() {
     <main className="min-h-dvh bg-background">
       <header className="sticky top-0 z-10 border-b border-border bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+          <AdminTopBar />
           <div className="flex items-center gap-3">
             <Link
               to="/admin"
@@ -217,7 +220,7 @@ function AdminAtendimento() {
 
       <div className="mx-auto max-w-6xl px-4 py-6">
         <p className="mb-4 rounded-2xl bg-brand-soft p-4 text-sm text-muted-foreground">
-          Como administrador(a), você pode atender diretamente as pessoas na fila de escuta,
+          Como administrador(a), você pode atender diretamente as pessoas na fila de voluntários,
           acompanhar todas as conversas e intervir em atendimentos em andamento.
         </p>
 
@@ -229,7 +232,7 @@ function AdminAtendimento() {
             </div>
             <div className="flex-1">
               <h2 className="text-base font-semibold text-primary">
-                Fila de escuta — atender agora
+                Fila de voluntários — atender agora
               </h2>
               <p className="text-xs text-muted-foreground">
                 Pessoas aguardando alguém para conversar neste momento.

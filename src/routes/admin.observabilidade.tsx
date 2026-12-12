@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AdminTopBar } from "@/components/AdminSidebar";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
@@ -95,6 +96,7 @@ function ObservabilityPage() {
     <main className="min-h-dvh bg-background">
       <header className="sticky top-0 z-10 border-b border-border bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+          <AdminTopBar />
           <div className="flex items-center gap-2">
             <Logo size={28} />
             <span className="text-sm font-semibold text-primary">Observabilidade</span>
@@ -193,7 +195,7 @@ function ObservabilityPage() {
                       {errors.slice(0, 100).map((e) => (
                         <tr key={e.id} className="border-b border-border/50 align-top">
                           <td className="py-2 pr-4 text-xs text-muted-foreground">
-                            {new Date(e.created_at).toLocaleString()}
+                            {new Date(e.created_at).toLocaleString("pt-BR")}
                           </td>
                           <td className="py-2 pr-4 text-foreground">{e.message}</td>
                           <td className="py-2 pr-4 text-xs text-muted-foreground">
@@ -241,7 +243,7 @@ function ObservabilityPage() {
                         >
                           Nota {n.score}
                         </span>
-                        <span>{new Date(n.created_at).toLocaleString()}</span>
+                        <span>{new Date(n.created_at).toLocaleString("pt-BR")}</span>
                       </div>
                       <p className="text-sm text-foreground">
                         {n.comment?.trim() || (

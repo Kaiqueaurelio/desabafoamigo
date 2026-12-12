@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AdminTopBar } from "@/components/AdminSidebar";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -116,6 +117,7 @@ function PlantaoPage() {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 space-y-6">
+      <AdminTopBar />
       <header className="flex items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2 text-destructive">

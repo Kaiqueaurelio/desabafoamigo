@@ -114,7 +114,7 @@ export const Route = createFileRoute("/_authenticated")({
     return { user: data.user, isPro, isAdmin, isAnonymous };
   },
   pendingComponent: RoutePending,
-  pendingMs: 0,
+  pendingMs: 400,
   pendingMinMs: 0,
   component: LayoutRoute,
 });

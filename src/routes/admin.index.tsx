@@ -150,6 +150,7 @@ function AdminDashboard() {
   }
 
   async function signOut() {
+    if (!window.confirm("Sair da conta agora?")) return;
     await secureSignOut();
     navigate({ to: "/admin/login" });
   }
@@ -299,7 +300,7 @@ function AdminDashboard() {
                         <td className="py-3 pr-4 text-muted-foreground">{v.email || "—"}</td>
                         <td className="py-3 pr-4">Voluntário(a)</td>
                         <td className="py-3 pr-4 text-muted-foreground">
-                          {new Date(v.applied_at).toLocaleDateString()}
+                          {new Date(v.applied_at).toLocaleDateString("pt-BR")}
                         </td>
                         <td className="py-3 pr-4">
                           <StatusPill status={v.approval_status} />
@@ -352,12 +353,14 @@ function AdminDashboard() {
               <Field label="Experiência">{selected.experience || "—"}</Field>
               <Field label="Disponibilidade">{selected.availability || "—"}</Field>
               <Field label="Credenciais / formação">{selected.credentials || "—"}</Field>
-              <Field label="Inscrito em">{new Date(selected.applied_at).toLocaleString()}</Field>
+              <Field label="Inscrito em">
+                {new Date(selected.applied_at).toLocaleString("pt-BR")}
+              </Field>
               <Field label="Trilha de treinamento">
                 {selected.training_completed_at ? (
                   <span className="inline-flex items-center gap-1 text-emerald-400">
                     <Check className="size-3.5" /> Concluída em{" "}
-                    {new Date(selected.training_completed_at).toLocaleDateString()}
+                    {new Date(selected.training_completed_at).toLocaleDateString("pt-BR")}
                   </span>
                 ) : (
                   <span className="text-amber-400">Pendente — voluntário precisa concluir</span>

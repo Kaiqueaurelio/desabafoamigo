@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AdminTopBar } from "@/components/AdminSidebar";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
@@ -123,6 +124,7 @@ function BibliotecaAdmin() {
     <main className="min-h-dvh bg-background">
       <header className="sticky top-0 z-10 border-b border-border bg-card/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
+          <AdminTopBar />
           <div className="flex items-center gap-2">
             <Logo size={28} />
             <span className="text-sm font-semibold text-primary">Biblioteca de acolhimento</span>

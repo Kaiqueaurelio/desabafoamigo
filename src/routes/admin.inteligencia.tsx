@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AdminTopBar } from "@/components/AdminSidebar";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ensureAdminAal2 } from "@/lib/adminGuard";
@@ -87,10 +88,11 @@ function Page() {
   }, []);
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
+      <AdminTopBar />
       <h1 className="font-display text-2xl font-semibold">Inteligência de Acolhimento</h1>
       <p className="text-sm text-muted-foreground">
-        Somente dados reais e agregados. Nenhum conteúdo de conversa é exibido. Conversas com o
-        Amigo IA não são armazenadas no servidor, por isso não entram nestes números.
+        Somente dados reais e agregados. Nenhum conteúdo de conversa é exibido. Conversas com o Ella
+        Ribeiro não são armazenadas no servidor, por isso não entram nestes números.
       </p>
       {!k ? (
         <MetricsGridSkeleton />

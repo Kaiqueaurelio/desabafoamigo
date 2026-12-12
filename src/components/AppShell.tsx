@@ -71,9 +71,9 @@ export function AppShell({
   const { collapsed, toggle } = useSidebarToggle("ui:appSidebarCollapsed");
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Fecha o drawer ao navegar (mudança de rota)
   useEffect(() => {
     setMobileOpen(false);
+    document.getElementById("conteudo")?.scrollTo({ top: 0 });
   }, [pathname]);
 
   useEffect(() => {
@@ -103,9 +103,11 @@ export function AppShell({
     };
   }, [user.id, user.user_metadata]);
 
-  const aliasLabel = alias || (user.is_anonymous ? "Visitante" : "Seu apelido");
+  const aliasLabel =
+    alias || (isAdmin ? "Administrador" : user.is_anonymous ? "Visitante" : "Seu apelido");
 
   async function signOut() {
+    if (!window.confirm("Sair da conta agora?")) return;
     await secureSignOut();
     navigate({ to: "/auth" });
   }
@@ -123,7 +125,7 @@ export function AppShell({
   ] as const;
 
   const proNav = [
-    { to: "/pro/fila", label: "Fila de escuta", icon: Users },
+    { to: "/pro/fila", label: "Fila de voluntários", icon: Users },
     { to: "/pro", label: "Agenda de atendimentos", icon: CalendarClock },
     { to: "/pro/perfil", label: "Meu perfil", icon: UserCog },
   ] as const;
@@ -231,7 +233,13 @@ export function AppShell({
               )}
               <div className="min-w-0">
                 <p className="truncate text-xs font-medium text-foreground">{aliasLabel}</p>
-                <p className="truncate text-[10px] text-muted-foreground">Apelido do app</p>
+                <p className="truncate text-[10px] text-muted-foreground">
+                  {isAdmin
+                    ? "Conta de administração"
+                    : isPro
+                      ? "Conta de voluntário"
+                      : "Apelido do app"}
+                </p>
               </div>
             </div>
             <button
@@ -418,7 +426,13 @@ export function AppShell({
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-foreground">{aliasLabel}</p>
-                    <p className="truncate text-[11px] text-muted-foreground">Apelido do app</p>
+                    <p className="truncate text-[11px] text-muted-foreground">
+                      {isAdmin
+                        ? "Conta de administração"
+                        : isPro
+                          ? "Conta de voluntário"
+                          : "Apelido do app"}
+                    </p>
                   </div>
                   <SheetClose asChild>
                     <button

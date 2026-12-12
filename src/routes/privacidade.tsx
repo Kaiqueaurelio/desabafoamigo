@@ -37,7 +37,7 @@ function PrivacyPage() {
     {
       icon: Clock,
       title: "Retenção mínima",
-      body: "Mensagens de conversas encerradas ficam no seu histórico e são apagadas automaticamente após 7 dias do encerramento. Registros de incidentes de segurança, após 90 dias. A memória opcional do Amigo IA é separada e você escolhe o prazo em Minha Privacidade.",
+      body: "Mensagens de conversas encerradas ficam no seu histórico e são apagadas automaticamente após 7 dias do encerramento. Registros de incidentes de segurança, após 90 dias. A memória opcional do Ella Ribeiro é separada e você escolhe o prazo em Minha Privacidade.",
     },
     {
       icon: ShieldCheck,

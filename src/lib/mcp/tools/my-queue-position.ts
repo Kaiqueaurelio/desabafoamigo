@@ -5,7 +5,7 @@ export default defineTool({
   name: "my_queue_position",
   title: "Minha posição na fila",
   description:
-    "Retorna a posição do usuário conectado na fila de escuta e o tempo estimado de espera. Não expõe dados de outros usuários — apenas o próprio status.",
+    "Retorna a posição do usuário conectado na fila de voluntários e o tempo estimado de espera. Não expõe dados de outros usuários — apenas o próprio status.",
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (_input, ctx) => {

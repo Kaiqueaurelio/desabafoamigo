@@ -251,7 +251,7 @@ function Home() {
           <QuickCard
             to="/conversar"
             icon={<Users className="size-5" />}
-            title="Fila de escuta"
+            title="Fila de voluntários"
             desc="Falar com uma pessoa"
             tone="primary"
           />

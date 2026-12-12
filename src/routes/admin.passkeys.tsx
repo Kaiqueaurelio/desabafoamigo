@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AdminTopBar } from "@/components/AdminSidebar";
 import { ensureAdminAal2 } from "@/lib/adminGuard";
 import { ArrowLeft, KeyRound } from "lucide-react";
 
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/admin/passkeys")({
 function AdminPasskeys() {
   return (
     <main className="mx-auto max-w-2xl px-4 py-8 space-y-6">
+      <AdminTopBar />
       <Link
         to="/admin"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"

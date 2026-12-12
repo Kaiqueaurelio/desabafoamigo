@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AdminTopBar } from "@/components/AdminSidebar";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -163,6 +164,7 @@ function PushDiagnosticsPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-6">
+      <AdminTopBar />
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
           Diagnóstico de notificações push
@@ -424,7 +426,7 @@ function PushDiagnosticsPage() {
                       <StatusPill ok={s.active} label={s.active ? "ativa" : "inativa"} />
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {s.last_seen_at ? new Date(s.last_seen_at).toLocaleString() : "—"}
+                      {s.last_seen_at ? new Date(s.last_seen_at).toLocaleString("pt-BR") : "—"}
                     </TableCell>
                     <TableCell className="space-x-2 text-right">
                       <Button
@@ -480,7 +482,7 @@ function PushDiagnosticsPage() {
                     {(userLogs?.logs ?? []).map((l) => (
                       <TableRow key={l.id}>
                         <TableCell className="whitespace-nowrap text-xs">
-                          {new Date(l.created_at).toLocaleString()}
+                          {new Date(l.created_at).toLocaleString("pt-BR")}
                         </TableCell>
                         <TableCell>
                           {l.success ? (

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { AdminTopBar } from "@/components/AdminSidebar";
 import { ensureAdminAal2 } from "@/lib/adminGuard";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -53,6 +54,7 @@ function BlockedWordsPage() {
 
   return (
     <div className="mx-auto max-w-3xl p-6">
+      <AdminTopBar />
       <header className="mb-6 flex items-center gap-3">
         <Shield className="size-6 text-primary" />
         <div>
