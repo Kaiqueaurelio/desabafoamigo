@@ -126,3 +126,29 @@ export async function registerPwa(): Promise<void> {
     /* ignore */
   }
 }
+
+export async function forceUpdateApp(): Promise<void> {
+  if (typeof window === "undefined") return;
+  const dirty = Array.from(document.querySelectorAll("textarea,input")).some((el) =>
+    (el as HTMLInputElement).value?.trim(),
+  );
+  if (
+    dirty &&
+    !window.confirm("Há texto não salvo nesta tela. Atualizar agora pode apagá-lo. Continuar?")
+  )
+    return;
+  sessionStorage.setItem("desabafo-sw-update-accepted", "1");
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration("/");
+    await reg?.update();
+    const waiting = reg?.waiting;
+    if (waiting) {
+      waiting.postMessage({ type: "SKIP_WAITING" });
+      window.setTimeout(() => window.location.reload(), 1200);
+      return;
+    }
+  } catch {
+    /* recarrega mesmo assim */
+  }
+  window.location.reload();
+}

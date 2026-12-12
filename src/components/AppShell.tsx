@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/sheet";
 import { RouteFade } from "@/components/RouteFade";
 import { RoutePending } from "@/components/RoutePending";
+import { UpdateAppButton } from "@/components/UpdateAppButton";
 import type { User } from "@supabase/supabase-js";
 import type { ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -227,6 +228,7 @@ export function AppShell({
                 </p>
               </div>
             </div>
+            <UpdateAppButton />
             <button
               onClick={signOut}
               className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-muted"

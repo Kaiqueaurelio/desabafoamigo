@@ -14,6 +14,8 @@ import { SkipLink } from "@/components/SkipLink";
 import { PwaUpdatePrompt } from "@/components/PwaUpdatePrompt";
 import { OfflineSyncStatus } from "@/components/OfflineSyncStatus";
 import { ClarityConsent } from "@/components/ClarityConsent";
+import { Logo } from "@/components/Logo";
+import { UpdateAppButton } from "@/components/UpdateAppButton";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -36,8 +38,12 @@ function NotFoundComponent() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <p className="mt-4 text-muted-foreground">Página não encontrada.</p>
+        <Logo className="mx-auto h-20 w-20" />
+        <h1 className="mt-4 text-2xl font-semibold text-foreground">Essa página mudou de lugar</h1>
+        <p className="mt-2 text-muted-foreground">
+          Pode ser um link antigo do app instalado. Volte ao início ou atualize o aplicativo.
+        </p>
+        <UpdateAppButton className="mt-4 justify-center border border-primary/30 bg-brand-soft font-semibold text-primary" />
         <Link to="/" className="mt-6 inline-block btn-primary">
           Voltar ao início
         </Link>
