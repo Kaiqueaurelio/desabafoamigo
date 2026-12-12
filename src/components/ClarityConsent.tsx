@@ -14,7 +14,7 @@ import {
 
 /**
  * Banner de consentimento do Microsoft Clarity + carregamento seguro.
- * Sem VITE_CLARITY_PROJECT_ID, este componente não faz nada.
+ * Sem consentimento explícito, o script do Clarity nunca é carregado.
  * Em rota sensível: nunca carrega, mascara a página inteira e nega o
  * consentimento de analytics se o script já tiver sido carregado antes.
  */
@@ -61,6 +61,7 @@ export function ClarityConsent() {
     <div
       role="region"
       aria-label="Consentimento de análise de uso"
+      data-clarity-mask="true"
       className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-xl rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-calm)] sm:bottom-6"
     >
       <p className="text-sm font-semibold text-foreground">Podemos melhorar o app com você?</p>

@@ -2,7 +2,9 @@
  * Microsoft Clarity (mapa de calor / gravação de sessão) — integração segura.
  *
  * Regras inegociáveis para um app de saúde mental:
- * - Desligado se VITE_CLARITY_PROJECT_ID estiver ausente/vazio.
+ * - Project ID público do Desabafo Amigo como padrão (não é segredo: ele vai
+ *   no HTML de qualquer site com Clarity). VITE_CLARITY_PROJECT_ID pode
+ *   sobrescrever; "off" desliga a integração por completo.
  * - Só carrega após consentimento explícito do usuário (opt-in).
  * - Nunca em rotas sensíveis (chat, conversas, diário, fila, voluntário,
  *   admin, auth, emergência, plano de segurança, dados/privacidade).
@@ -12,6 +14,15 @@
  */
 
 export const CLARITY_CONSENT_KEY = "desabafo:clarity-consent";
+
+/**
+ * Project ID público do Microsoft Clarity do Desabafo Amigo (criado em
+ * 11/12/2026, mascaramento Strict no painel). Não é credencial: o ID aparece
+ * no código de instalação público. Fica no código porque o Lovable não
+ * oferece variável de ambiente para este valor; a Vercel também o define via
+ * VITE_CLARITY_PROJECT_ID.
+ */
+export const DEFAULT_CLARITY_PROJECT_ID = "zrns9mesqr";
 
 /** Rotas onde o Clarity pode funcionar (com consentimento). */
 export const CLARITY_ALLOWED_PATHS = [
@@ -29,10 +40,13 @@ export type ClarityConsent = "granted" | "denied" | null;
 export function getClarityProjectId(
   env: Record<string, string | undefined> = import.meta.env as Record<string, string | undefined>,
 ): string | null {
-  const id = env.VITE_CLARITY_PROJECT_ID?.trim();
+  const configured = env.VITE_CLARITY_PROJECT_ID?.trim();
+  // Interruptor de emergência: "off" desliga mesmo com o padrão no código.
+  if (configured && /^(off|disabled|none)$/i.test(configured)) return null;
+  const id = configured || DEFAULT_CLARITY_PROJECT_ID;
   // IDs do Clarity são alfanuméricos curtos; qualquer outra coisa é erro de
   // configuração e mantém a integração desligada em vez de quebrar a página.
-  if (!id || !/^[a-z0-9]{6,20}$/i.test(id)) return null;
+  if (!/^[a-z0-9]{6,20}$/i.test(id)) return null;
   return id;
 }
 

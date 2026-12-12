@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_CLARITY_PROJECT_ID,
   getClarityProjectId,
   isClarityAllowedPath,
   loadClarityConsent,
@@ -9,9 +10,11 @@ import {
 import { buildContentSecurityPolicy } from "../security-headers";
 
 describe("Microsoft Clarity seguro", () => {
-  it("fica desligado sem project ID ou com ID inválido", () => {
-    expect(getClarityProjectId({})).toBeNull();
-    expect(getClarityProjectId({ VITE_CLARITY_PROJECT_ID: "  " })).toBeNull();
+  it("usa o project ID público padrão e respeita sobrescrita/desligamento", () => {
+    expect(DEFAULT_CLARITY_PROJECT_ID).toBe("zrns9mesqr");
+    expect(getClarityProjectId({})).toBe("zrns9mesqr");
+    expect(getClarityProjectId({ VITE_CLARITY_PROJECT_ID: "  " })).toBe("zrns9mesqr");
+    expect(getClarityProjectId({ VITE_CLARITY_PROJECT_ID: "off" })).toBeNull();
     expect(getClarityProjectId({ VITE_CLARITY_PROJECT_ID: "x';alert(1)" })).toBeNull();
     expect(getClarityProjectId({ VITE_CLARITY_PROJECT_ID: "abc123xyz" })).toBe("abc123xyz");
   });
