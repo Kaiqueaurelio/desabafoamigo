@@ -263,11 +263,11 @@ function Hero() {
           <div className="animate-fade-in-up mt-8 flex flex-wrap gap-3">
             <Link
               to="/auth"
-              search={{ guest: true }}
+              search={{ guest: true, next: "/ia" }}
               className="btn-primary inline-flex items-center gap-2"
             >
               <MessageSquareText className="size-5" />
-              Começar como convidado
+              Conversar agora como convidado
               <ArrowRight className="size-4" />
             </Link>
             <a

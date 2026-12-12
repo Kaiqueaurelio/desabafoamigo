@@ -1,8 +1,8 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { enqueueMe, cancelMyQueue } from "@/lib/queue.functions";
+import { enqueueMe, cancelMyQueue, volunteerAvailability } from "@/lib/queue.functions";
 import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 import { Loader2, HeartHandshake, X, Pencil } from "lucide-react";
 import { ellaAvatarUrl } from "@/assets/ella-avatar";
@@ -18,6 +18,8 @@ function Instant() {
   const navigate = useNavigate();
   const enqueue = useServerFn(enqueueMe);
   const cancel = useServerFn(cancelMyQueue);
+  const checkAvailability = useServerFn(volunteerAvailability);
+  const [available, setAvailable] = useState<number | null>(null);
   const [mode, setMode] = useState<"choose" | "triage" | "manual">("choose");
   const [topic, setTopic] = useState("");
   const [queueId, setQueueId] = useState<string | null>(null);
@@ -28,6 +30,12 @@ function Instant() {
 
   useEffect(() => {
     let alive = true;
+    const refreshAvailability = () =>
+      void checkAvailability()
+        .then((r) => alive && setAvailable(r.available))
+        .catch(() => alive && setAvailable(null));
+    refreshAvailability();
+    const availabilityTimer = setInterval(refreshAvailability, 30000);
     void supabase.rpc("my_queue_position").then(({ data }) => {
       const row = data?.[0];
       if (alive && row?.in_queue && row.queue_id) {
@@ -37,7 +45,9 @@ function Instant() {
     });
     return () => {
       alive = false;
+      clearInterval(availabilityTimer);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -155,6 +165,43 @@ function Instant() {
               Você entra na fila e aguarda um voluntário aceitar. O tempo depende de quem estiver
               disponível; não prometemos um horário.
             </p>
+          </div>
+        </div>
+
+        <div
+          className="mb-4 rounded-xl border border-border bg-brand-soft/40 p-4 text-sm"
+          role="status"
+        >
+          {available === null ? (
+            <p>Confirmando se há voluntário disponível agora…</p>
+          ) : available > 0 ? (
+            <p>
+              <strong>
+                {available} {available === 1 ? "voluntário disponível" : "voluntários disponíveis"}{" "}
+                agora.
+              </strong>{" "}
+              Ainda assim, o aceite depende da pessoa e da fila.
+            </p>
+          ) : (
+            <p>
+              <strong>Nenhum voluntário disponível neste momento.</strong> Você pode entrar na fila,
+              mas a espera pode ser longa. Enquanto isso, a Ella e os áudios estão aqui.
+            </p>
+          )}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link
+              to="/ia"
+              className="rounded-full border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary"
+            >
+              Conversar com a Ella
+            </Link>
+            <Link
+              to="/relaxar"
+              search={{ momento: "ansiedade" }}
+              className="rounded-full border border-primary/40 px-3 py-1.5 text-xs font-semibold text-primary"
+            >
+              Ouvir áudio para ansiedade
+            </Link>
           </div>
         </div>
 

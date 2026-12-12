@@ -35,11 +35,14 @@ import {
   saveLastAudio,
   sleepFadeFactor,
   type SleepTimerChoice,
+  AUDIO_MOMENTS,
+  categoryForMoment,
 } from "@/lib/cozy";
 
 export const Route = createFileRoute("/_authenticated/relaxar")({
-  validateSearch: (search: Record<string, unknown>): { audio?: string } => ({
+  validateSearch: (search: Record<string, unknown>): { audio?: string; momento?: string } => ({
     audio: typeof search.audio === "string" ? search.audio : undefined,
+    momento: typeof search.momento === "string" ? search.momento : undefined,
   }),
   component: RelaxarPage,
 });
@@ -69,13 +72,13 @@ const FAV_KEY = "desabafo:relaxar:favs";
 const VOL_KEY = "desabafa:relaxar:vol";
 
 function RelaxarPage() {
-  const { audio: initialAudioId } = Route.useSearch();
+  const { audio: initialAudioId, momento } = Route.useSearch();
   const [tab, setTab] = useState<Tab>("audios");
   const [loading, setLoading] = useState(true);
   const [audios, setAudios] = useState<Audio[]>([]);
   const [phrases, setPhrases] = useState<Phrase[]>([]);
   const [images, setImages] = useState<ImgRow[]>([]);
-  const [audioCat, setAudioCat] = useState<string>("all");
+  const [audioCat, setAudioCat] = useState<string>(() => categoryForMoment(momento) ?? "all");
   const [phraseCat, setPhraseCat] = useState<string>("all");
   const [imageCat, setImageCat] = useState<string>("all");
   const [queries, setQueries] = useState<Record<Tab, string>>({
@@ -436,6 +439,26 @@ function RelaxarPage() {
       <div className="mt-4">
         <BreathingButton />
       </div>
+
+      <section aria-label="Áudios por momento" className="mt-6">
+        <h2 className="text-sm font-semibold text-foreground">O que você precisa agora?</h2>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {AUDIO_MOMENTS.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              aria-pressed={audioCat === m.category}
+              onClick={() => {
+                setTab("audios");
+                setAudioCat(m.category);
+              }}
+              className={`rounded-full px-4 py-2 text-sm font-medium ${audioCat === m.category ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-muted"}`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <div className="mt-6 flex gap-2">
         {(

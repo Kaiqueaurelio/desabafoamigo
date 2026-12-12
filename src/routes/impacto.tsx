@@ -72,12 +72,14 @@ function ImpactoPage() {
       ) : (
         <>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            <Kpi valor={nums.conversas} label="conversas realizadas" />
+            <Kpi valor={nums.conversas} label="atendimentos registrados" />
             <Kpi valor={nums.voluntarios} label="voluntários aprovados" />
             <Kpi valor={nums.humor} label="registros de humor" />
           </div>
           <p className="mt-10 rounded-2xl bg-brand-soft p-5 text-sm text-muted-foreground">
-            Os números são contagens agregadas e não identificam nenhuma pessoa.
+            Definições: atendimentos registrados são registros de atendimento no banco; voluntários
+            aprovados são perfis públicos aprovados; registros de humor são registros salvos.
+            Contagens agregadas, sem identificar nenhuma pessoa. Atualizado ao abrir esta página.
           </p>
         </>
       )}

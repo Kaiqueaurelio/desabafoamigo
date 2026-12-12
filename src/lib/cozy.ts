@@ -228,3 +228,15 @@ export function sleepFadeFactor(remainingSeconds: number | null, fadeSeconds = 2
   if (remainingSeconds >= fadeSeconds) return 1;
   return remainingSeconds / fadeSeconds;
 }
+
+/* ---------- Áudios por momento ---------- */
+export const AUDIO_MOMENTS = [
+  { id: "dormir", label: "Não consigo dormir", category: "sono" },
+  { id: "ansiedade", label: "Estou ansioso(a)", category: "autoajuda" },
+  { id: "acalmar", label: "Preciso me acalmar", category: "respiracao" },
+  { id: "descansar", label: "Quero descansar", category: "meditacao" },
+] as const;
+export type AudioMoment = (typeof AUDIO_MOMENTS)[number]["id"];
+export function categoryForMoment(momento: string | undefined): string | null {
+  return AUDIO_MOMENTS.find((m) => m.id === momento)?.category ?? null;
+}

@@ -84,6 +84,16 @@ export const enqueueMe = createServerFn({ method: "POST" })
     return { queueId: row.id, reused: false };
   });
 
+export const volunteerAvailability = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } =
+      await withPendingDatabaseTypes(supabaseAdmin).rpc("available_volunteer_ids");
+    if (error) throw new Error("Não foi possível confirmar a disponibilidade agora.");
+    return { available: data?.length ?? 0, checkedAt: new Date().toISOString() };
+  });
+
 export const cancelMyQueue = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => queueIdSchema.parse(data))
