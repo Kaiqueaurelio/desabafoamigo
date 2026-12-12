@@ -5,7 +5,10 @@ const shell = readFileSync("src/components/AppShell.tsx", "utf8");
 const pending = readFileSync("src/components/RoutePending.tsx", "utf8");
 const auth = readFileSync("src/routes/auth.tsx", "utf8");
 const inicio = readFileSync("src/routes/_authenticated/inicio.tsx", "utf8");
-const conversar = readFileSync("src/routes/_authenticated/conversar.tsx", "utf8");
+const conversar = readFileSync("src/routes/_authenticated/conversar.tsx", "utf8").replace(
+  /\s+/g,
+  " ",
+);
 
 describe("correções do teste visual", () => {
   it("botões de área não truncam e só o ambiente atual tem destaque", () => {

@@ -114,7 +114,7 @@ function BlockedWordsPage() {
                 <button
                   onClick={() => remove(w.id)}
                   aria-label={`Remover ${w.term}`}
-                  className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  className="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 >
                   <Trash2 className="size-4" />
                 </button>

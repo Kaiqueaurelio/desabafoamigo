@@ -420,7 +420,7 @@ function RelaxarPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl p-6 pb-40">
+    <div className="mx-auto max-w-5xl p-4 pb-52 sm:p-6 sm:pb-40">
       <header className="flex items-center gap-3">
         <div className="grid size-11 place-items-center rounded-lg bg-brand-soft text-primary">
           <Volume2 className="size-6" />
@@ -452,7 +452,7 @@ function RelaxarPage() {
                 setTab("audios");
                 setAudioCat(m.category);
               }}
-              className={`rounded-full px-4 py-2 text-sm font-medium ${audioCat === m.category ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-muted"}`}
+              className={`min-h-11 max-w-full whitespace-normal break-words rounded-full px-4 py-2 text-left text-sm font-medium ${audioCat === m.category ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-muted"}`}
             >
               {m.label}
             </button>
@@ -460,7 +460,7 @@ function RelaxarPage() {
         </div>
       </section>
 
-      <div className="mt-6 flex gap-2">
+      <div className="mt-6 flex flex-wrap gap-2">
         {(
           [
             "audios",
@@ -474,7 +474,7 @@ function RelaxarPage() {
               key={t}
               aria-pressed={tab === t}
               onClick={() => setTab(t)}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${
+              className={`flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${
                 tab === t
                   ? "bg-primary text-primary-foreground"
                   : "bg-secondary text-secondary-foreground hover:bg-muted"
@@ -506,7 +506,7 @@ function RelaxarPage() {
               type="button"
               onClick={() => setQuery("")}
               aria-label="Limpar busca"
-              className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="size-4" />
             </button>
@@ -532,7 +532,7 @@ function RelaxarPage() {
         type="button"
         aria-pressed={onlyFavs}
         onClick={() => setOnlyFavs((v) => !v)}
-        className="mt-3 rounded-full bg-secondary px-4 py-2 text-sm font-medium"
+        className="mt-3 min-h-11 rounded-full bg-secondary px-4 py-2 text-sm font-medium"
       >
         {onlyFavs ? "Mostrando favoritos" : "Só favoritos"}
       </button>
@@ -810,12 +810,12 @@ function AudioRow({
         onClick={onFav}
         aria-label={fav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
         aria-pressed={fav}
-        className={`rounded-full p-2 transition ${fav ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
+        className={`grid size-11 shrink-0 place-items-center rounded-full transition ${fav ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
       >
         <Heart className={`size-4 ${fav ? "fill-current" : ""}`} />
       </button>
       {audio.duration_seconds ? (
-        <span className="hidden w-12 shrink-0 text-right text-xs tabular-nums text-muted-foreground sm:block">
+        <span className="w-11 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
           {fmt(audio.duration_seconds)}
         </span>
       ) : null}
@@ -912,9 +912,9 @@ function PlayerBar(props: {
       {/* progress bar */}
       <SeekBar pct={pct} onSeek={onSeek} />
 
-      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-3 py-2 sm:grid-cols-[1fr_auto_1fr] sm:gap-4 sm:px-4 sm:py-3">
+      <div className="mx-auto flex max-w-6xl flex-col gap-1 px-3 py-2 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-4 sm:px-4 sm:py-3">
         {/* left: track info */}
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex w-full min-w-0 items-center gap-3">
           <button
             type="button"
             onClick={() => setExpanded(true)}
@@ -939,14 +939,25 @@ function PlayerBar(props: {
             onClick={onFav}
             aria-label={fav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
             aria-pressed={fav}
-            className={`ml-1 hidden rounded-full p-2 transition sm:block ${fav ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
+            className={`ml-1 hidden size-11 shrink-0 place-items-center rounded-full transition sm:grid ${fav ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
           >
             <Heart className={`size-4 ${fav ? "fill-current" : ""}`} />
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fechar player"
+            className="ml-auto grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground sm:hidden"
+          >
+            <X className="size-5" />
           </button>
         </div>
 
         {/* center: controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex w-full items-center justify-center gap-1 sm:w-auto sm:gap-2">
+          <span className="mr-1 text-xs tabular-nums text-muted-foreground sm:hidden">
+            {fmt(progress)} / {fmt(duration)}
+          </span>
           <span className="hidden sm:contents">
             <IconBtn onClick={onShuffle} active={shuffle} label="Aleatório">
               <Shuffle className="size-4" />
@@ -982,7 +993,7 @@ function PlayerBar(props: {
             type="button"
             onClick={() => setExpanded(true)}
             aria-label="Expandir player"
-            className="rounded-full p-2 text-muted-foreground hover:text-foreground sm:hidden"
+            className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-foreground sm:hidden"
           >
             <ChevronUp className="size-5" />
           </button>
@@ -993,7 +1004,7 @@ function PlayerBar(props: {
           <span className="hidden text-[11px] tabular-nums text-muted-foreground sm:block">
             {fmt(progress)} / {fmt(duration)}
           </span>
-          <div className="hidden items-center gap-2 md:flex">
+          <div className="hidden items-center gap-2 lg:flex">
             <IconBtn onClick={onMute} label={muted ? "Ativar som" : "Silenciar"}>
               {muted || volume === 0 ? (
                 <VolumeX className="size-4" />
@@ -1040,9 +1051,9 @@ function PlayerBar(props: {
           <button
             onClick={onClose}
             aria-label="Fechar player"
-            className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <X className="size-4" />
+            <X className="size-5" />
           </button>
         </div>
       </div>
@@ -1205,7 +1216,7 @@ function IconBtn({
       onClick={onClick}
       aria-label={label}
       aria-pressed={active === undefined ? undefined : active}
-      className={`rounded-full p-2 transition hover:text-foreground ${
+      className={`grid size-11 shrink-0 place-items-center rounded-full transition hover:text-foreground ${
         active ? "text-primary" : "text-muted-foreground"
       }`}
     >

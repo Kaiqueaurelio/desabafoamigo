@@ -469,7 +469,11 @@
 
 @utility filter-chip {
   display: inline-flex;
-  min-height: 2.25rem;
+  min-height: 2.75rem;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
   align-items: center;
   gap: 0.4rem;
   border: 1px solid var(--color-border);
@@ -710,3 +714,6 @@ html.a11y-dyslexia body {
   word-spacing: 0.12em;
   line-height: 1.65;
 }
+
+/* Âncoras não ficam escondidas atrás do cabeçalho fixo no celular. */
+[id] { scroll-margin-top: 5.5rem; }

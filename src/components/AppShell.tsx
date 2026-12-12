@@ -22,6 +22,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Menu,
+  Ellipsis,
   X,
 } from "lucide-react";
 import {
@@ -424,7 +425,7 @@ export function AppShell({
                   <SheetClose asChild>
                     <button
                       aria-label="Fechar menu"
-                      className="interactive grid size-9 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="interactive grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
                       <X aria-hidden className="size-4" />
                     </button>
@@ -485,19 +486,19 @@ export function AppShell({
         </main>
         <nav
           aria-label="Navegação principal"
-          className="grid shrink-0 grid-cols-4 border-t border-border bg-card safe-bottom md:hidden"
+          className="grid shrink-0 grid-cols-5 border-t border-border bg-card safe-bottom md:hidden"
         >
           {(area === "voluntario"
             ? [
                 { to: "/pro/fila", label: "Fila", icon: Users },
                 { to: "/pro", label: "Agenda", icon: CalendarClock },
                 { to: "/pro/perfil", label: "Perfil", icon: UserCog },
-                { to: "/inicio", label: "Meu espaço", icon: Home },
+                { to: "/inicio", label: "Espaço", icon: Home },
               ]
             : [
                 { to: "/inicio", label: "Início", icon: Home },
-                { to: "/ia", label: "Ella Ribeiro", icon: EllaIcon },
-                { to: "/conversar", label: "Voluntário", icon: HeartHandshake },
+                { to: "/ia", label: "Ella", icon: EllaIcon },
+                { to: "/conversar", label: "Pessoa", icon: HeartHandshake },
                 { to: "/apoio", label: "Relaxar", icon: BookOpen },
               ]
           ).map((it) => {
@@ -508,13 +509,22 @@ export function AppShell({
                 to={it.to}
                 aria-current={active ? "page" : undefined}
                 aria-label={it.label}
-                className={`interactive relative flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[10px] ${active ? "nav-active-tab" : "text-muted-foreground hover:text-foreground"}`}
+                className={`interactive relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] ${active ? "nav-active-tab" : "text-muted-foreground hover:text-foreground"}`}
               >
                 <it.icon aria-hidden className="size-5" />
                 <span className={active ? "font-semibold" : undefined}>{it.label}</span>
               </Link>
             );
           })}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Mais opções"
+            className="interactive flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 py-2 text-[10px] text-muted-foreground hover:text-foreground"
+          >
+            <Ellipsis aria-hidden className="size-5" />
+            <span>Mais</span>
+          </button>
         </nav>
       </div>
     </div>

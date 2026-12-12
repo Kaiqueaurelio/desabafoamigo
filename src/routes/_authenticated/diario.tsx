@@ -194,7 +194,11 @@ function Diario() {
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-5 gap-2" role="group" aria-label="Escolher humor">
+        <div
+          className="mt-4 grid grid-cols-3 gap-2 min-[520px]:grid-cols-5"
+          role="group"
+          aria-label="Escolher humor"
+        >
           {MOODS.map((option) => (
             <button
               key={option.value}
@@ -202,7 +206,7 @@ function Diario() {
               onClick={() => setMood(option.value)}
               aria-label={option.label}
               aria-pressed={mood === option.value}
-              className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-xs transition ${
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border p-2 text-xs transition ${
                 mood === option.value
                   ? "border-primary bg-brand-soft"
                   : "border-border bg-background hover:border-primary/40"
@@ -372,7 +376,7 @@ function Diario() {
                     type="button"
                     onClick={() => setConfirmDeleteId(e.id)}
                     aria-label="Apagar registro"
-                    className="self-start rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-destructive"
+                    className="grid size-11 shrink-0 place-items-center self-start rounded-full text-muted-foreground hover:bg-muted hover:text-destructive"
                   >
                     <Trash2 className="size-4" />
                   </button>

@@ -1433,7 +1433,7 @@ function RowActions({
       </button>
       <button
         onClick={onRemove}
-        className="rounded-lg p-2 text-destructive hover:bg-destructive/10"
+        className="grid size-11 shrink-0 place-items-center rounded-lg text-destructive hover:bg-destructive/10"
         title="Remover"
         aria-label="Remover"
       >

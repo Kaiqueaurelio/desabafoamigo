@@ -125,7 +125,7 @@ export function VolunteerTemplatesManager() {
             <button
               onClick={() => remove(t.id)}
               aria-label={`Remover ${t.label}`}
-              className="rounded-lg p-2 text-destructive hover:bg-destructive/10"
+              className="grid size-11 shrink-0 place-items-center rounded-lg text-destructive hover:bg-destructive/10"
             >
               <Trash2 className="size-4" />
             </button>

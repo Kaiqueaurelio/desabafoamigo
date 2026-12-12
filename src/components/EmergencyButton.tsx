@@ -72,7 +72,7 @@ export function EmergencyButton() {
           onClick={() => setOpen(true)}
           aria-label="Ajuda urgente"
           title="Ajuda urgente"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <LifeBuoy className="size-3.5 shrink-0" aria-hidden />
           Ajuda

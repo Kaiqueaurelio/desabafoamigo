@@ -142,7 +142,7 @@ export function PasskeyManager({ scope }: { scope: "admin" | "pro" | "user" }) {
               </div>
               <button
                 onClick={() => remove(c.id)}
-                className="rounded-lg p-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                className="grid size-11 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 aria-label="Remover chave"
               >
                 <Trash2 className="h-4 w-4" />

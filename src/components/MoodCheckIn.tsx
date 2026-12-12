@@ -85,7 +85,7 @@ export function MoodCheckIn({ userId }: { userId: string }) {
           {saveError}
         </p>
       )}
-      <div className="mt-4 grid grid-cols-5 gap-2">
+      <div className="mt-4 grid grid-cols-3 gap-2 min-[520px]:grid-cols-5">
         {MOODS.map((m) => (
           <button
             key={m.v}
