@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
 import { ChatDemo } from "@/components/ChatDemo";
+import { ellaAvatarUrl } from "@/assets/ella-avatar";
 import {
   Accordion,
   AccordionContent,
@@ -10,7 +11,6 @@ import {
 import { MotionStagger, MotionItem, useSmoothAnchors } from "@/components/LandingMotion";
 import {
   MessageSquareText,
-  Bot,
   CalendarClock,
   HeartHandshake,
   Shield,
@@ -302,7 +302,13 @@ function Hero() {
 function WaysToTalk() {
   const options = [
     {
-      icon: <Bot className="size-6" />,
+      icon: (
+        <img
+          src={ellaAvatarUrl}
+          alt="Ella Ribeiro"
+          className="size-11 rounded-full object-cover ring-2 ring-brand-soft"
+        />
+      ),
       eyebrow: "Disponível no app",
       title: "Converse com a Ella Ribeiro",
       text: "Um assistente de inteligência artificial que pode ouvir você, ajudar a organizar seus pensamentos e pensar em próximos passos, sem julgamentos.",
