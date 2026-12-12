@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ShieldCheck, Trash2, Lock, Clock, Eye } from "lucide-react";
-import { ellaAvatarUrl } from "@/assets/ella-avatar";
+import { ellaAvatarClassName, ellaAvatarUrl } from "@/assets/ella-avatar";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
@@ -100,7 +100,7 @@ function Page() {
             <img
               src={ellaAvatarUrl}
               alt="Ella Ribeiro"
-              className="h-8 w-8 rounded-full object-cover"
+              className={`h-8 w-8 ${ellaAvatarClassName}`}
             />
             Conversa com a IA
           </CardTitle>

@@ -1,6 +1,6 @@
 import { Logo } from "@/components/Logo";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ellaAvatarUrl } from "@/assets/ella-avatar";
+import { ellaAvatarClassName, ellaAvatarUrl } from "@/assets/ella-avatar";
 
 /**
  * Tela de carregamento das rotas.
@@ -29,7 +29,7 @@ export function RoutePending() {
             width={44}
             height={44}
             decoding="async"
-            className="size-11 rounded-full object-cover ring-1 ring-border"
+            className={`size-11 ${ellaAvatarClassName} ring-1 ring-border`}
           />
         </span>
         <div className="min-w-0">

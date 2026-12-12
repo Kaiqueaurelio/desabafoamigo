@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
-import { ellaAvatarUrl } from "@/assets/ella-avatar";
+import { ellaAvatarClassName, ellaAvatarUrl } from "@/assets/ella-avatar";
 import {
   Accordion,
   AccordionContent,
@@ -297,7 +297,7 @@ function Hero() {
             <img
               src={ellaAvatarUrl}
               alt="Ella Ribeiro"
-              className="size-20 rounded-full object-cover ring-4 ring-brand-soft"
+              className={`size-20 ${ellaAvatarClassName} ring-4 ring-brand-soft`}
             />
             <h2 className="mt-5 text-2xl font-bold text-primary">Ella Ribeiro</h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -335,7 +335,7 @@ function WaysToTalk() {
         <img
           src={ellaAvatarUrl}
           alt="Ella Ribeiro"
-          className="size-11 rounded-full object-cover ring-2 ring-brand-soft"
+          className={`size-11 ${ellaAvatarClassName} ring-2 ring-brand-soft`}
         />
       ),
       title: "Converse com a Ella Ribeiro",

@@ -5,7 +5,7 @@ import { Logo } from "@/components/Logo";
 import { EmergencyButton } from "@/components/EmergencyButton";
 import { supabase } from "@/integrations/supabase/client";
 import { avatarUrl } from "@/lib/avatar";
-import { ellaAvatarUrl } from "@/assets/ella-avatar";
+import { ellaAvatarClassName, ellaAvatarUrl } from "@/assets/ella-avatar";
 import { completePendingVolunteerApplication } from "@/lib/volunteerApplication";
 import { useSidebarToggle } from "@/lib/useSidebarToggle";
 import {
@@ -49,7 +49,7 @@ function EllaIcon({ className }: { className?: string; "aria-hidden"?: boolean }
       src={ellaAvatarUrl}
       alt=""
       aria-hidden
-      className={`${className ?? ""} shrink-0 rounded-full object-cover`}
+      className={`${className ?? ""} shrink-0 ${ellaAvatarClassName}`}
     />
   );
 }

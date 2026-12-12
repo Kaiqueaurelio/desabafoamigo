@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { enqueueMe, cancelMyQueue, volunteerAvailability } from "@/lib/queue.functions";
 import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 import { Loader2, HeartHandshake, X, Pencil } from "lucide-react";
-import { ellaAvatarUrl } from "@/assets/ella-avatar";
+import { ellaAvatarClassName, ellaAvatarUrl } from "@/assets/ella-avatar";
 import { BreathingButton } from "@/components/BreathingExercise";
 import { libraryMediaUrl } from "@/lib/library";
 import { TriageBot } from "@/components/TriageBot";
@@ -244,7 +244,7 @@ function Instant() {
                     <img
                       src={ellaAvatarUrl}
                       alt=""
-                      className="size-6 shrink-0 rounded-full object-cover"
+                      className={`size-6 shrink-0 ${ellaAvatarClassName}`}
                     />
                     <p className="text-sm font-semibold">Organizar com a Ella</p>
                   </div>

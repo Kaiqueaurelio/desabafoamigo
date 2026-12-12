@@ -24,7 +24,7 @@ import { FollowUpPrompt } from "@/components/FollowUpPrompt";
 import { VolunteerTrainingBanner } from "@/components/VolunteerTrainingBanner";
 import { PushNotificationCard } from "@/components/PushNotificationCard";
 import { CozyHome } from "@/components/CozyHome";
-import { ellaAvatarUrl } from "@/assets/ella-avatar";
+import { ellaAvatarClassName, ellaAvatarUrl } from "@/assets/ella-avatar";
 
 export const Route = createFileRoute("/_authenticated/inicio")({
   component: Home,
@@ -192,7 +192,7 @@ function Home() {
               <img
                 src={ellaAvatarUrl}
                 alt="Ella Ribeiro"
-                className="size-12 shrink-0 rounded-full object-cover ring-2 ring-brand-soft"
+                className={`size-12 shrink-0 ${ellaAvatarClassName} ring-2 ring-brand-soft`}
               />
               <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">
                 IA

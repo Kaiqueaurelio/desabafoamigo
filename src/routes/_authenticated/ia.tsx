@@ -30,7 +30,7 @@ import { enqueueMe, cancelMyQueue } from "@/lib/queue.functions";
 import { loadPrefs, aiHistoryKey, clearAiHistory, type PrivacyPrefs } from "@/lib/privacyPrefs";
 import { assessRisk, FALLBACK_REPLY, type RiskLevel } from "@/lib/aiSafety";
 import { EllaVoiceMode } from "@/components/EllaVoiceMode";
-import { ellaAvatarUrl } from "@/assets/ella-avatar";
+import { ellaAvatarClassName, ellaAvatarUrl } from "@/assets/ella-avatar";
 import { GentleClosing } from "@/components/GentleClosing";
 
 export const Route = createFileRoute("/_authenticated/ia")({
@@ -570,7 +570,7 @@ function Page() {
         <img
           src={ellaAvatarUrl}
           alt="Ella Ribeiro"
-          className="h-16 w-16 rounded-full object-cover"
+          className={`h-16 w-16 ${ellaAvatarClassName}`}
         />
         <h1 className="text-2xl font-semibold text-foreground">Antes de conversar com a Ella</h1>
         <p className="text-muted-foreground">
@@ -981,7 +981,7 @@ function ModeCard({
   ) : (
     <div className={cls} aria-current="page">
       {image ? (
-        <img src={image} alt="" className="size-8 shrink-0 rounded-full object-cover" />
+        <img src={image} alt="" className={`size-8 shrink-0 ${ellaAvatarClassName}`} />
       ) : (
         <Icon className="h-5 w-5" />
       )}
