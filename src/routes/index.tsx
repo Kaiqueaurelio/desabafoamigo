@@ -249,11 +249,8 @@ function Hero() {
     <section className="relative isolate border-b border-border/70">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-16 md:grid-cols-[1.05fr_0.95fr] md:py-24">
         <div className="flex flex-col justify-center">
-          <span className="eyebrow animate-fade-in-up mb-5 inline-flex w-fit items-center gap-2">
-            Escuta por mensagens, com apelido no app
-          </span>
           <h1 className="text-4xl font-bold leading-[1.08] tracking-tight text-primary sm:text-5xl md:text-6xl">
-            Sua voz merece ser ouvida.
+            Desabafe por mensagem, com apelido, sem precisar se identificar.
           </h1>
           <p className="animate-fade-in-up mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">
             Converse com a Ella Ribeiro, uma inteligência artificial de apoio, peça para falar com
@@ -309,7 +306,6 @@ function WaysToTalk() {
           className="size-11 rounded-full object-cover ring-2 ring-brand-soft"
         />
       ),
-      eyebrow: "Disponível no app",
       title: "Converse com a Ella Ribeiro",
       text: "Um assistente de inteligência artificial que pode ouvir você, ajudar a organizar seus pensamentos e pensar em próximos passos, sem julgamentos.",
       detail: "É uma IA — não é psicólogo e não substitui atendimento profissional.",
@@ -318,7 +314,6 @@ function WaysToTalk() {
     },
     {
       icon: <HeartHandshake className="size-6" />,
-      eyebrow: "Acolhimento humano",
       title: "Fale com um voluntário",
       text: "Se preferir conversar com uma pessoa, você pode solicitar acolhimento de um voluntário aprovado pela equipe.",
       detail: "A disponibilidade depende da presença de voluntários e da fila de atendimento.",
@@ -327,7 +322,6 @@ function WaysToTalk() {
     },
     {
       icon: <Wind className="size-6" />,
-      eyebrow: "No seu ritmo",
       title: "Escreva ou respire um pouco",
       text: "Use o diário para organizar o que sente ou abra áudios, frases e respiração guiada quando não quiser conversar agora.",
       detail: "O diário pode guardar registros neste aparelho sem internet e sincronizar depois.",
@@ -339,28 +333,33 @@ function WaysToTalk() {
   return (
     <section id="formas-de-conversar" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
       <div className="mx-auto max-w-2xl text-center">
-        <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Você escolhe
-        </span>
         <h2 className="mt-3 text-3xl font-bold text-primary sm:text-4xl">
-          Três caminhos, sem pressa
+          Com quem você quer falar agora?
         </h2>
         <p className="mt-4 text-muted-foreground">
           Ella é inteligência artificial. Voluntário é uma pessoa, conforme disponibilidade. Diário
           e relaxamento ficam disponíveis para você usar no seu ritmo.
         </p>
       </div>
-      <div className="mt-9 grid gap-4 md:grid-cols-3">
-        {options.map((option) => (
-          <article key={option.title} className="surface-card p-6 sm:p-8">
+      <div className="mt-9 grid gap-4 md:grid-cols-5">
+        {options.map((option, i) => (
+          <article
+            key={option.title}
+            className={`p-6 sm:p-8 ${i === 0 ? "rounded-xl bg-primary text-primary-foreground md:col-span-3" : i === 1 ? "surface-card md:col-span-2" : "border-y border-border md:col-span-5 md:flex md:items-center md:gap-8"}`}
+          >
             <div className="mb-4 grid size-11 place-items-center rounded-lg bg-brand-soft text-primary">
               {option.icon}
             </div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {option.eyebrow}
+            <h3
+              className={`mt-2 text-xl font-bold sm:text-2xl ${i === 0 ? "text-primary-foreground" : "text-foreground"}`}
+            >
+              {option.title}
+            </h3>
+            <p
+              className={`mt-3 text-sm leading-relaxed ${i === 0 ? "text-primary-foreground/85" : "text-muted-foreground"}`}
+            >
+              {option.text}
             </p>
-            <h3 className="mt-2 text-xl font-bold text-foreground sm:text-2xl">{option.title}</h3>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{option.text}</p>
             <p className="mt-4 border-l-2 border-border pl-3 text-xs leading-relaxed text-muted-foreground">
               {option.detail}
             </p>
@@ -382,11 +381,8 @@ function Origin() {
     <section id="origem" className="mx-auto max-w-6xl px-6 py-20 md:py-28">
       <Reveal>
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-            Nossa origem
-          </span>
           <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">
-            Por que o Desabafo Amigo existe
+            Criado para quem precisa desabafar sem se expor
           </h2>
         </div>
       </Reveal>
@@ -484,14 +480,8 @@ function Mission() {
     <section id="missao" className="relative overflow-hidden bg-brand-soft/40 py-20 md:py-28">
       <div className="relative mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <Reveal
-            as="span"
-            className="inline-block text-xs font-semibold uppercase tracking-widest text-muted-foreground"
-          >
-            Nossa missão
-          </Reveal>
           <Reveal as="h2" delay={100} className="mt-3 text-3xl font-bold text-primary md:text-4xl">
-            O que você encontra aqui
+            Apelido, fila, diário e áudios de calma
           </Reveal>
           <Reveal as="p" delay={350} className="mt-4 text-muted-foreground">
             Recursos do app, sem promessas além do que ele realmente oferece.
@@ -501,12 +491,9 @@ function Mission() {
           </Reveal>
         </div>
 
-        <MotionStagger className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" stagger={0.08}>
+        <MotionStagger className="mt-14 grid gap-x-10 sm:grid-cols-2" stagger={0.08}>
           {items.map((it) => (
-            <MotionItem
-              key={it.title}
-              className="surface-card h-full p-6 transition-colors hover:border-primary/35"
-            >
+            <MotionItem key={it.title} className="h-full border-t border-border py-6">
               <div className="mb-4 grid size-11 place-items-center rounded-xl bg-brand-soft text-primary">
                 {it.icon}
               </div>
@@ -553,10 +540,9 @@ function Journey() {
       <div className="mx-auto max-w-6xl px-6">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Como funciona aqui
-            </span>
-            <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">Como funciona</h2>
+            <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">
+              Do apelido à conversa, passo a passo
+            </h2>
           </div>
         </Reveal>
 
@@ -624,10 +610,9 @@ function FAQ() {
       <div className="mx-auto max-w-4xl px-6">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
-            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Perguntas frequentes
-            </span>
-            <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">Dúvidas comuns</h2>
+            <h2 className="mt-3 text-3xl font-bold text-primary md:text-4xl">
+              Antes de entrar: conta, anonimato e limites
+            </h2>
           </div>
         </Reveal>
         <Accordion
@@ -685,10 +670,9 @@ function HowTo() {
         <div className="rounded-xl bg-primary p-8 text-primary-foreground md:p-12">
           <div className="grid gap-10 md:grid-cols-2 md:items-center">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-widest text-primary-foreground/70">
-                Como começar
-              </span>
-              <h2 className="mt-3 text-3xl font-bold md:text-4xl">Entre no seu ritmo</h2>
+              <h2 className="mt-3 text-3xl font-bold md:text-4xl">
+                Comece como convidado, sem e-mail nem senha
+              </h2>
               <p className="mt-4 max-w-md text-primary-foreground/80">
                 Você pode começar como convidado ou criar uma conta para manter o acesso.
               </p>
