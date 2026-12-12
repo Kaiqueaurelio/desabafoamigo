@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { RoutePending } from "@/components/RoutePending";
+import { ensurePersistentSession, storedSessionInfo } from "@/lib/sessionPersistence";
 
 // Áreas de apoio onde entrar como convidado é a intenção explícita dos CTAs
 // (Ella, voluntário, diário, relaxar...). Fora daqui — conta, privacidade,
@@ -44,6 +45,23 @@ export const Route = createFileRoute("/_authenticated")({
     } catch (cause) {
       console.error("[AuthGuard] Falha ao consultar a sessão:", cause);
       throw redirectToLogin();
+    }
+
+    // Conta real guardada no aparelho nunca é substituída por convidado
+    // por falha temporária de renovação: tenta renovar e, se não der
+    // agora, vai ao login preservando a sessão guardada (sem signOut).
+    if (!data.user && typeof window !== "undefined") {
+      const stored = storedSessionInfo(window.localStorage);
+      if (stored.exists && !stored.isAnonymous) {
+        const recovered = await ensurePersistentSession(supabase.auth, window.localStorage);
+        const recoveredUser = (recovered as { user?: typeof data.user } | null)?.user;
+        if (recoveredUser) {
+          data = { user: recoveredUser };
+          error = null;
+        } else {
+          throw redirectToLogin();
+        }
+      }
     }
 
     // Só as áreas de apoio criam sessão de convidado. As demais rotas

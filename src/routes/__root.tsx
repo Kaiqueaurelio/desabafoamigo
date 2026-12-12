@@ -23,6 +23,7 @@ import { recoverAppFromRootError, registerPwa } from "@/lib/pwa-register";
 import { supabase } from "@/integrations/supabase/client";
 import { applyA11yPrefs, loadA11yPrefs } from "@/lib/a11y";
 import { applyTheme, loadTheme, watchSystemTheme } from "@/lib/theme";
+import { installSessionKeeper } from "@/lib/sessionPersistence";
 
 const ORG_JSONLD = JSON.stringify({
   "@context": "https://schema.org",
@@ -182,6 +183,14 @@ function RootComponent() {
   useEffect(() => {
     let unwatch = () => {};
     let unsubscribeAuth = () => {};
+    // Logado até sair manualmente: renova a sessão guardada na abertura,
+    // ao voltar ao app e quando a internet volta; falha nunca desloga.
+    let stopSessionKeeper = () => {};
+    try {
+      stopSessionKeeper = installSessionKeeper(supabase.auth);
+    } catch (error) {
+      console.warn("[App] Sessão persistente indisponível:", error);
+    }
 
     // Preferências e integrações auxiliares nunca devem derrubar a aplicação inteira.
     try {
@@ -230,6 +239,7 @@ function RootComponent() {
 
     return () => {
       unsubscribeAuth();
+      stopSessionKeeper();
       unwatch();
     };
   }, [router, queryClient]);
