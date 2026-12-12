@@ -95,46 +95,24 @@ function PrivacyPage() {
     };
   }, [list]);
 
-  // Realtime — updates status without reloading.
+  // Atualiza o andamento sem depender de realtime: a tabela pode não estar
+  // publicada no canal em tempo real, e o canal gerava erro na observabilidade.
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      const { data: userData } = await supabase.auth.getUser();
-      const uid = userData.user?.id;
-      if (!uid || cancelled) return;
-      const channel = supabase
-        .channel(`lgpd_requests:${uid}`)
-        .on(
-          "postgres_changes",
-          { event: "*", schema: "public", table: "lgpd_requests", filter: `user_id=eq.${uid}` },
-          (payload) => {
-            setRequests((prev) => {
-              if (payload.eventType === "INSERT") {
-                const next = payload.new as Req;
-                if (prev.some((r) => r.id === next.id)) return prev;
-                return [next, ...prev];
-              }
-              if (payload.eventType === "UPDATE") {
-                const next = payload.new as Req;
-                return prev.map((r) => (r.id === next.id ? next : r));
-              }
-              if (payload.eventType === "DELETE") {
-                const old = payload.old as { id: string };
-                return prev.filter((r) => r.id !== old.id);
-              }
-              return prev;
-            });
-          },
-        )
-        .subscribe();
-      return () => {
-        void supabase.removeChannel(channel);
-      };
-    })();
+    let alive = true;
+    const timer = window.setInterval(() => {
+      list()
+        .then((rows) => {
+          if (alive) setRequests(rows as Req[]);
+        })
+        .catch(() => {
+          // Mantém a lista atual; a próxima tentativa acontece em 15 segundos.
+        });
+    }, 15_000);
     return () => {
-      cancelled = true;
+      alive = false;
+      window.clearInterval(timer);
     };
-  }, []);
+  }, [list]);
 
   async function submit(kind: "export" | "delete") {
     setActionError("");

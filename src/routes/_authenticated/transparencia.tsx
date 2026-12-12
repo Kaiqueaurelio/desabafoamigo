@@ -23,10 +23,26 @@ const LABELS: Record<string, string> = {
   password_reset: "Senha redefinida",
   role_granted: "Permissão concedida",
   role_revoked: "Permissão removida",
+  "role.granted": "Permissão concedida",
+  "role.revoked": "Permissão removida",
+  "volunteer.approved": "Sua candidatura foi aprovada",
+  "volunteer.rejected": "Sua candidatura foi rejeitada",
+  "volunteer.approval_changed": "Situação da sua candidatura atualizada",
+  "library.created": "Item da biblioteca criado",
+  "library.updated": "Item da biblioteca atualizado",
+  "library.published": "Item da biblioteca publicado",
+  "library.unpublished": "Item da biblioteca despublicado",
+  "library.deleted": "Item da biblioteca apagado",
+  "report.status": "Situação de uma denúncia atualizada",
+  "conversation.opened": "Conversa aberta para atendimento",
+  "crisis.ack": "Alerta de crise reconhecido pela equipe",
+  "crisis.resolve": "Alerta de crise encerrado pela equipe",
+  "auth.password_recovered": "Senha redefinida pela recuperação",
+  "push.test.sent": "Notificação de teste enviada",
 };
 
 function human(action: string) {
-  return LABELS[action] ?? action.replaceAll("_", " ");
+  return LABELS[action] ?? "Evento registrado na sua conta";
 }
 
 function TransparenciaPage() {

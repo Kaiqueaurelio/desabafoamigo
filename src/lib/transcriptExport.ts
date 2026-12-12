@@ -28,7 +28,7 @@ function renderBlock(label: string, text: string, segments?: CaptionSegment[]): 
 export function buildTranscriptText(data: TranscriptExport): string {
   const parts: string[] = [];
   parts.push(data.title);
-  parts.push(`Gerado em: ${new Date(data.createdAt).toLocaleString()}`);
+  parts.push(`Gerado em: ${new Date(data.createdAt).toLocaleString("pt-BR")}`);
   parts.push("");
   if (data.original)
     parts.push(renderBlock(data.original.label, data.original.text, data.original.segments));
@@ -86,7 +86,7 @@ export async function downloadPdf(data: TranscriptExport): Promise<void> {
   };
 
   writeLine(data.title, 16, "bold");
-  writeLine(`Gerado em: ${new Date(data.createdAt).toLocaleString()}`, 10, "italic");
+  writeLine(`Gerado em: ${new Date(data.createdAt).toLocaleString("pt-BR")}`, 10, "italic");
   y += 8;
 
   const writeBlock = (label: string, text: string, segments?: CaptionSegment[]) => {

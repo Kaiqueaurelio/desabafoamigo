@@ -693,7 +693,7 @@ function Consulta() {
                           {(m.transcription || langsAvailable.length > 0) &&
                             (() => {
                               const payload: TranscriptExport = {
-                                title: `Transcrição — ${new Date(m.created_at).toLocaleString()}`,
+                                title: `Transcrição — ${new Date(m.created_at).toLocaleString("pt-BR")}`,
                                 createdAt: m.created_at,
                                 original: m.transcription
                                   ? {

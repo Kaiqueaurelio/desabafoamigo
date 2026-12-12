@@ -18,13 +18,19 @@ function BlockedWordsPage() {
   const [term, setTerm] = useState("");
   const [severity, setSeverity] = useState<"flag" | "block">("flag");
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   async function load() {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("blocked_words")
       .select("*")
       .order("created_at", { ascending: false });
-    setItems((data ?? []) as BlockedWord[]);
+    if (error) {
+      setLoadError("Não foi possível carregar os termos agora. Tente novamente em instantes.");
+    } else {
+      setLoadError("");
+      setItems((data ?? []) as BlockedWord[]);
+    }
     setLoading(false);
   }
 
@@ -34,7 +40,14 @@ function BlockedWordsPage() {
 
   async function add() {
     const t = term.trim().toLowerCase();
-    if (!t) return;
+    if (!t) {
+      toast.error("Escreva uma palavra ou frase antes de adicionar.");
+      return;
+    }
+    if (items.some((item) => item.term.toLowerCase() === t)) {
+      toast.error("Esse termo já está cadastrado.");
+      return;
+    }
     const { error } = await supabase.from("blocked_words").insert({ term: t, severity });
     if (error) {
       toast.error(error.message);
@@ -95,6 +108,22 @@ function BlockedWordsPage() {
           </button>
         </div>
       </div>
+
+      {loadError && (
+        <p
+          role="alert"
+          className="mt-4 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          {loadError}{" "}
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="font-semibold underline underline-offset-2"
+          >
+            Tentar de novo
+          </button>
+        </p>
+      )}
 
       <div className="mt-4 rounded-2xl border border-border bg-card">
         {loading ? (

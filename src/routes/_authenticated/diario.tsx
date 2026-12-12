@@ -34,7 +34,7 @@ function Diario() {
   const [me, setMe] = useState<string>("");
   const [entries, setEntries] = useState<Entry[]>([]);
   const [text, setText] = useState("");
-  const [mood, setMood] = useState<number>(3);
+  const [mood, setMood] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -88,6 +88,10 @@ function Diario() {
 
   async function persist(note: string) {
     if (!me || saving) return;
+    if (mood === null) {
+      setError("Escolha como você está agora antes de guardar.");
+      return;
+    }
     setSaving(true);
     setError("");
     setNotice("");
@@ -115,6 +119,10 @@ function Diario() {
 
   async function saveJournal(e: React.FormEvent) {
     e.preventDefault();
+    if (mood === null) {
+      setError("Escolha como você está agora antes de guardar.");
+      return;
+    }
     if (!text.trim()) {
       setError("Escreva algo para guardar no diário, ou use “Registrar só o humor”.");
       return;
@@ -248,7 +256,7 @@ function Diario() {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
             type="submit"
-            disabled={saving || !me || !text.trim()}
+            disabled={saving || !me || mood === null || !text.trim()}
             className="btn-primary text-sm disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? "Salvando..." : "Guardar no diário"}
@@ -270,7 +278,7 @@ function Diario() {
           {!confirmMoodOnly ? (
             <button
               type="button"
-              disabled={saving || !me}
+              disabled={saving || !me || mood === null}
               onClick={() => setConfirmMoodOnly(true)}
               className="rounded-full border border-border px-4 py-2 text-sm font-medium text-primary hover:bg-brand-soft"
             >
