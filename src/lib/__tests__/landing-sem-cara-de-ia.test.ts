@@ -17,6 +17,14 @@ describe("landing sem cara de IA (sinais do Reel)", () => {
     expect(landing).toContain("md:grid-cols-5");
     expect(landing).toContain("md:col-span-3");
   });
+  it("aviso de IA no card roxo da Ella usa texto claro legível", () => {
+    // Card da Ella é bg-primary (roxo): o detalhe/aviso não pode usar
+    // text-muted-foreground (escuro no claro), senão some no fundo.
+    expect(landing).toContain('i === 0 ? "border-primary-foreground/50 text-primary-foreground"');
+    expect(landing).not.toMatch(
+      /border-l-2 border-border pl-3 text-xs leading-relaxed text-muted-foreground/,
+    );
+  });
   it("títulos concretos do Desabafo, não genéricos", () => {
     expect(landing).toContain("Desabafe por mensagem, com apelido");
     expect(landing).toContain("Com quem você quer falar agora?");

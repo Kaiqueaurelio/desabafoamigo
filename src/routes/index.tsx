@@ -360,7 +360,9 @@ function WaysToTalk() {
             >
               {option.text}
             </p>
-            <p className="mt-4 border-l-2 border-border pl-3 text-xs leading-relaxed text-muted-foreground">
+            <p
+              className={`mt-4 border-l-2 pl-3 text-xs leading-relaxed ${i === 0 ? "border-primary-foreground/50 text-primary-foreground" : "border-border text-muted-foreground"}`}
+            >
               {option.detail}
             </p>
             <Link
