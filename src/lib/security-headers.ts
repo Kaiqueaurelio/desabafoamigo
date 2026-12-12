@@ -16,7 +16,10 @@ export function buildContentSecurityPolicy(nonce: string): string {
     "frame-ancestors 'none'",
     "frame-src 'none'",
     "form-action 'self'",
-    `script-src 'self' 'nonce-${nonce}'`,
+    // Microsoft Clarity (só carrega com consentimento e fora de rotas
+    // sensíveis): tag em www.clarity.ms, biblioteca/coleta em subdomínios
+    // de clarity.ms e c.bing.com.
+    `script-src 'self' 'nonce-${nonce}' https://*.clarity.ms`,
     "script-src-attr 'none'",
     "style-src 'self'",
     // React/framer-motion set presentation through style attributes. Keeping
@@ -26,7 +29,7 @@ export function buildContentSecurityPolicy(nonce: string): string {
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
     "font-src 'self' data:",
-    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.lovable.app https://*.lovable.dev",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.lovable.app https://*.lovable.dev https://*.clarity.ms https://c.bing.com",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "upgrade-insecure-requests",

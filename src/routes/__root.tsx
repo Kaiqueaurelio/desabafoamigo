@@ -13,6 +13,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { SkipLink } from "@/components/SkipLink";
 import { PwaUpdatePrompt } from "@/components/PwaUpdatePrompt";
 import { OfflineSyncStatus } from "@/components/OfflineSyncStatus";
+import { ClarityConsent } from "@/components/ClarityConsent";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -231,6 +232,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <PwaUpdatePrompt />
       <OfflineSyncStatus />
+      <ClarityConsent />
       <Outlet />
     </QueryClientProvider>
   );

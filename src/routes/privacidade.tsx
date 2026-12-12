@@ -87,8 +87,20 @@ function PrivacyPage() {
           </p>
           <h2 className="text-lg font-semibold text-foreground">O que não coletamos</h2>
           <p>
-            Documento, endereço, cookies de rastreamento ou publicidade. Telefone só se você
-            informar um contato de emergência no plano de segurança.
+            Documento, endereço ou cookies de publicidade. Telefone só se você informar um contato
+            de emergência no plano de segurança.
+          </p>
+          <h2 className="text-lg font-semibold text-foreground">
+            Análise de uso (Microsoft Clarity)
+          </h2>
+          <p>
+            Somente com o seu consentimento explícito, usamos o Microsoft Clarity para mapas de
+            calor e gravações de sessão com a finalidade de entender onde as pessoas travam e
+            melhorar o aplicativo. Ele funciona apenas nas páginas públicas e no Relaxar/Apoio —
+            nunca no chat com a Ella, conversas com voluntários, diário, fila, plano de segurança,
+            área administrativa ou telas de acesso — e os campos de texto são mascarados. Sem o seu
+            consentimento, nada é carregado nem enviado à Microsoft. Você pode revogar a qualquer
+            momento em Minha Privacidade, e a revogação apaga os cookies do Clarity neste aparelho.
           </p>
           <h2 className="text-lg font-semibold text-foreground">Terceiros</h2>
           <p>
@@ -96,7 +108,9 @@ function PrivacyPage() {
             gateway de IA da Lovable. Transcrição de áudio: gateway da Lovable (modelo OpenAI).
             Leitura em voz alta: voz do navegador. Hospedagem do site: Lovable e Vercel.
             Notificações push: serviço de push do navegador do aparelho, conforme os recursos
-            habilitados no servidor. Nenhum dado é vendido.
+            habilitados no servidor. Análise de uso com consentimento: Microsoft Clarity (mapas de
+            calor e gravações de sessão fora das telas sensíveis, com mascaramento). Nenhum dado é
+            vendido.
           </p>
           <h2 className="text-lg font-semibold text-foreground">Contato</h2>
           <p>

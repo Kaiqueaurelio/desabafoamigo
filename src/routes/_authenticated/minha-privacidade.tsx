@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ShieldCheck, Trash2, Lock, Clock } from "lucide-react";
+import { ShieldCheck, Trash2, Lock, Clock, Eye } from "lucide-react";
 import { ellaAvatarUrl } from "@/assets/ella-avatar";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
@@ -16,6 +16,12 @@ import {
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { clearMyAiMemory } from "@/lib/aiMemory.functions";
+import {
+  denyClarity,
+  getClarityProjectId,
+  loadClarityConsent,
+  saveClarityConsent,
+} from "@/lib/clarity";
 
 export const Route = createFileRoute("/_authenticated/minha-privacidade")({
   head: () => ({
@@ -40,6 +46,10 @@ export const Route = createFileRoute("/_authenticated/minha-privacidade")({
 function Page() {
   const [p, setP] = useState<PrivacyPrefs>(DEFAULT_PREFS);
   const [userId, setUserId] = useState<string | null>(null);
+  const [clarityOn, setClarityOn] = useState(false);
+  useEffect(() => {
+    setClarityOn(loadClarityConsent() === "granted");
+  }, []);
   const clearMemory = useServerFn(clearMyAiMemory);
   useEffect(() => {
     let alive = true;
@@ -162,6 +172,39 @@ function Page() {
             <Trash2 className="mr-2 h-4 w-4" />
             Apagar padrões e contexto lembrados
           </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Eye className="h-5 w-5" />
+            Análise de uso
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Row
+            label="Permitir mapas de calor e gravação de sessão (Microsoft Clarity)"
+            hint={
+              getClarityProjectId()
+                ? "Só nas páginas públicas e no Relaxar/Apoio, com campos de texto mascarados. Nunca no chat, diário, conversas ou plano de segurança. Desligar revoga o consentimento e apaga os cookies do Clarity neste aparelho."
+                : "Ainda não está ativo neste aplicativo. Quando for ativado, só funcionará com o seu consentimento, fora das telas sensíveis e com mascaramento."
+            }
+          >
+            <Switch
+              checked={clarityOn}
+              disabled={!getClarityProjectId()}
+              onCheckedChange={(v) => {
+                setClarityOn(v);
+                saveClarityConsent(v ? "granted" : "denied");
+                if (!v) denyClarity();
+                toast.success(
+                  v ? "Análise de uso permitida" : "Consentimento revogado neste aparelho",
+                );
+              }}
+              aria-label="Consentimento Microsoft Clarity"
+            />
+          </Row>
         </CardContent>
       </Card>
 
