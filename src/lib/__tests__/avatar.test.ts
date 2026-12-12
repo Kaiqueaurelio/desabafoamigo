@@ -3,20 +3,26 @@ import { avatarUrl } from "@/lib/avatar";
 
 describe("avatarUrl", () => {
   it("returns a deterministic local SVG without exposing the seed in a URL", () => {
-    const first = avatarUrl("Ella Ribeiro", 96);
-    const second = avatarUrl("Ella Ribeiro", 96);
+    const first = avatarUrl("Doce Brisa 147", 96);
+    const second = avatarUrl("Doce Brisa 147", 96);
 
     expect(first).toBe(second);
     expect(first.startsWith("data:image/svg+xml")).toBe(true);
-    expect(first).not.toContain("Ella");
-    expect(decodeURIComponent(first)).toContain(">ER</text>");
-    // Iniciais centradas, sem silhueta sobreposta quebrando o avatar.
-    expect(decodeURIComponent(first)).toContain('dominant-baseline="central"');
-    expect(decodeURIComponent(first)).not.toContain("<path");
-    expect(decodeURIComponent(first)).not.toContain("<circle");
+    expect(first).not.toContain("Doce");
+    expect(first).not.toContain("Brisa");
   });
 
-  it("escapes initials and clamps the requested size", () => {
+  it("uses a welcoming heart instead of initials", () => {
+    const avatar = decodeURIComponent(avatarUrl("Doce Brisa 147", 128));
+    // Nada de iniciais ("DB") nem texto no avatar.
+    expect(avatar).not.toContain("<text");
+    expect(avatar).not.toContain(">DB<");
+    // Coração acolhedor nas cores do logo.
+    expect(avatar).toContain("<path");
+    expect(avatar).toContain('aria-label="Desabafo Amigo"');
+  });
+
+  it("clamps the requested size and never embeds raw seed markup", () => {
     const avatar = decodeURIComponent(avatarUrl("<script>", 9999));
     expect(avatar).toContain('width="512"');
     expect(avatar).not.toContain("<script>");

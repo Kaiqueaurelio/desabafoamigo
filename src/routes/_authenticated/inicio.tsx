@@ -136,7 +136,7 @@ function Home() {
           {alias ? (
             <img
               src={avatarUrl(alias, 128)}
-              alt="Seu avatar"
+              alt="Seu símbolo no Desabafo Amigo"
               className="size-14 shrink-0 rounded-full object-cover ring-2 ring-brand-soft sm:size-16"
             />
           ) : (
@@ -150,7 +150,7 @@ function Home() {
               Olá{alias ? `, ${alias}` : "…"}
             </h1>
             <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
-              Apelido e avatar gerados pelo app para preservar sua identidade.
+              Apelido gerado pelo app para preservar sua identidade.
             </p>
           </div>
         </div>
