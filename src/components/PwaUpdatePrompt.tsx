@@ -29,6 +29,15 @@ export function PwaUpdatePrompt() {
     };
 
     navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
+    // Checa versão nova ao voltar o foco e periodicamente, sem recarregar sozinho.
+    const checkForUpdate = () => {
+      if (document.visibilityState !== "visible") return;
+      void registration?.update().catch(() => undefined);
+      checkWaiting();
+    };
+    const interval = window.setInterval(checkForUpdate, 15 * 60_000);
+    window.addEventListener("focus", checkForUpdate);
+    document.addEventListener("visibilitychange", checkForUpdate);
     navigator.serviceWorker
       .getRegistration("/")
       .then((reg) => {
@@ -46,6 +55,9 @@ export function PwaUpdatePrompt() {
       registration?.removeEventListener("updatefound", onUpdateFound);
       installingWorker?.removeEventListener("statechange", checkWaiting);
       registration?.waiting?.removeEventListener("statechange", checkWaiting);
+      window.clearInterval(interval);
+      window.removeEventListener("focus", checkForUpdate);
+      document.removeEventListener("visibilitychange", checkForUpdate);
     };
   }, []);
 
@@ -74,7 +86,7 @@ export function PwaUpdatePrompt() {
       className="fixed inset-x-3 bottom-3 z-[100] mx-auto flex max-w-lg items-center gap-3 rounded-2xl border border-primary/20 bg-card p-3 shadow-lg sm:inset-x-auto sm:bottom-5"
     >
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-foreground">Nova versão disponível</p>
+        <p className="text-sm font-semibold text-foreground">Nova versão do app disponível</p>
         <p className="text-xs text-muted-foreground">
           Atualize quando terminar o que está escrevendo; texto não salvo pode ser perdido ao
           recarregar.
@@ -82,7 +94,7 @@ export function PwaUpdatePrompt() {
       </div>
       <Button size="sm" onClick={updateNow} disabled={updating} className="shrink-0">
         <RefreshCw className={updating ? "mr-1 size-4 animate-spin" : "mr-1 size-4"} />
-        {updating ? "Atualizando…" : "Atualizar agora"}
+        {updating ? "Atualizando…" : "Atualizar"}
       </Button>
       <button
         type="button"

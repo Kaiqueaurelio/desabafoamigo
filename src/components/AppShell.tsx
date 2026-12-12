@@ -182,6 +182,7 @@ export function AppShell({
               <PanelLeftClose className="size-4" />
             </button>
           </Link>
+          {(isAdmin || isPro) && <AreaSwitcher isAdmin={isAdmin} isPro={isPro} current="usuario" />}
           <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3">
             <NavGroup title="Meu espaço">
               {patientNav.map((it) => (
@@ -212,7 +213,7 @@ export function AppShell({
               <NavGroup title="Administração">
                 <NavItem
                   to="/admin"
-                  label="Painel admin"
+                  label="Administração"
                   icon={ShieldCheck}
                   active={pathname.startsWith("/admin")}
                 />
@@ -355,6 +356,11 @@ export function AppShell({
                 </div>
               </SheetHeader>
 
+              {(isAdmin || isPro) && (
+                <div className="px-3 pt-3">
+                  <AreaSwitcher isAdmin={isAdmin} isPro={isPro} current="usuario" />
+                </div>
+              )}
               <nav aria-label="Navegação" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
                 <MobileNavGroup title="Meu espaço">
                   {patientNav.map((it) => {
@@ -393,7 +399,7 @@ export function AppShell({
                   <MobileNavGroup title="Administração">
                     <MobileNavItem
                       to="/admin"
-                      label="Painel admin"
+                      label="Administração"
                       Icon={ShieldCheck}
                       active={pathname.startsWith("/admin")}
                     />
@@ -584,5 +590,46 @@ function MobileNavItem({
         {label}
       </span>
     </Link>
+  );
+}
+
+/** Seletor de área: separa com clareza o espaço do usuário, o do
+ * voluntário e o da administração — nada misturado no mesmo menu. */
+function AreaSwitcher({
+  isAdmin,
+  isPro,
+  current,
+}: {
+  isAdmin: boolean;
+  isPro: boolean;
+  current: "usuario" | "voluntario" | "admin";
+}) {
+  const areas = [
+    { id: "usuario" as const, to: "/inicio", label: "Meu espaço" },
+    ...(isPro ? [{ id: "voluntario" as const, to: "/pro/fila", label: "Voluntário" }] : []),
+    ...(isAdmin ? [{ id: "admin" as const, to: "/admin", label: "Administração" }] : []),
+  ];
+  return (
+    <div className="border-b border-border p-3 pb-2">
+      <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+        Você está em: Meu espaço
+      </p>
+      <div className="flex gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Trocar de área">
+        {areas.map((a) => (
+          <Link
+            key={a.id}
+            to={a.to}
+            aria-current={a.id === current ? "page" : undefined}
+            className={`flex-1 rounded-md px-2 py-1.5 text-center text-xs font-medium transition-colors ${
+              a.id === current
+                ? "bg-card text-primary shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {a.label}
+          </Link>
+        ))}
+      </div>
+    </div>
   );
 }

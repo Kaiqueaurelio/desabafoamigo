@@ -46,18 +46,6 @@ const groups: {
   }[];
 }[] = [
   {
-    label: "Meu espaço",
-    items: [
-      { to: "/inicio", label: "Início", icon: Home },
-      { to: "/conversar", label: "Conversar agora", icon: HeartHandshake, tone: "primary" },
-      { to: "/consultas", label: "Minhas conversas", icon: CalendarClock },
-      { to: "/diario", label: "Meu diário", icon: NotebookPen },
-      { to: "/relaxar", label: "Relaxar", icon: Volume2 },
-      { to: "/apoio", label: "Central de apoio", icon: BookOpen },
-      { to: "/configuracoes", label: "Configurações", icon: Settings },
-    ],
-  },
-  {
     label: "Visão geral",
     items: [
       { to: "/admin", label: "Voluntários", icon: Users, tone: "primary" },
@@ -132,8 +120,15 @@ export function AdminSidebar() {
       <nav className="sticky top-[68px] flex flex-col gap-5 rounded-xl border border-border bg-card p-3">
         <div className="flex items-center gap-2 px-2 pt-1 text-xs font-medium text-muted-foreground">
           <LayoutDashboard className="size-3.5" />
-          Painel administrativo
+          Administração
         </div>
+        <Link
+          to="/inicio"
+          className="interactive mb-1 flex items-center gap-2.5 rounded-lg border border-dashed border-border px-2 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          <Home aria-hidden className="size-4 shrink-0" />
+          <span className="truncate">Voltar ao meu espaço</span>
+        </Link>
         {groups.map((group) => (
           <div key={group.label} className="flex flex-col gap-1">
             <p className="px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">
@@ -215,10 +210,10 @@ export function AdminSidebarMobile() {
             </span>
             <div className="min-w-0 flex-1">
               <SheetTitle className="text-base font-semibold text-primary">
-                Painel administrativo
+                Administração
               </SheetTitle>
               <SheetDescription className="text-[11px] text-muted-foreground">
-                Gestão da comunidade
+                Área separada do espaço do usuário
               </SheetDescription>
             </div>
           </div>
@@ -259,6 +254,13 @@ export function AdminSidebarMobile() {
               </div>
             </div>
           ))}
+          <Link
+            to="/inicio"
+            onClick={() => setOpen(false)}
+            className="interactive flex min-h-12 items-center gap-3 rounded-xl border border-dashed border-border px-3 py-2.5 text-[15px] text-muted-foreground"
+          >
+            <Home aria-hidden className="size-5 shrink-0" /> Voltar ao meu espaço
+          </Link>
         </nav>
       </SheetContent>
     </Sheet>

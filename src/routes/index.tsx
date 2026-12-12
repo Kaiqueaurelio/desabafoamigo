@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Logo } from "@/components/Logo";
-import { ChatDemo } from "@/components/ChatDemo";
 import { ellaAvatarUrl } from "@/assets/ella-avatar";
 import {
   Accordion,
@@ -289,7 +288,35 @@ function Hero() {
         </div>
 
         <div className="animate-fade-in-up" style={{ animationDelay: "120ms" }}>
-          <ChatDemo />
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+            <img
+              src={ellaAvatarUrl}
+              alt="Ella Ribeiro"
+              className="size-20 rounded-full object-cover ring-4 ring-brand-soft"
+            />
+            <h2 className="mt-5 text-2xl font-bold text-primary">Ella Ribeiro</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Inteligência artificial de apoio, disponível agora para conversar por mensagem.
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-foreground">
+              Entre como convidado, receba um apelido automático e comece a conversa de verdade —
+              sem cadastro e sem se identificar.
+            </p>
+            <div className="mt-6 flex flex-col gap-3">
+              <Link to="/ia" className="btn-primary inline-flex items-center justify-center gap-2">
+                <MessageSquareText className="size-5" /> Conversar com a Ella agora
+              </Link>
+              <Link
+                to="/conversar"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 py-3 text-sm font-medium text-primary transition-colors hover:bg-muted"
+              >
+                <HeartHandshake className="size-5" /> Falar com um voluntário
+              </Link>
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground">
+              É uma IA — não é psicólogo e não substitui atendimento profissional.
+            </p>
+          </div>
         </div>
       </div>
     </section>
