@@ -10,7 +10,6 @@ import {
   Volume2,
   Loader2,
   ChevronDown,
-  Bot,
   HeartHandshake,
   ArrowRight,
 } from "lucide-react";
@@ -25,6 +24,7 @@ import { FollowUpPrompt } from "@/components/FollowUpPrompt";
 import { VolunteerTrainingBanner } from "@/components/VolunteerTrainingBanner";
 import { PushNotificationCard } from "@/components/PushNotificationCard";
 import { CozyHome } from "@/components/CozyHome";
+import { ellaAvatarUrl } from "@/assets/ella-avatar";
 
 export const Route = createFileRoute("/_authenticated/inicio")({
   component: Home,
@@ -176,9 +176,11 @@ function Home() {
             className="group interactive surface-card p-5 transition-colors hover:border-primary/45 sm:p-6"
           >
             <div className="flex items-start justify-between gap-3">
-              <span className="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary">
-                <Bot className="size-6" />
-              </span>
+              <img
+                src={ellaAvatarUrl}
+                alt="Ella Ribeiro"
+                className="size-12 shrink-0 rounded-full object-cover ring-2 ring-brand-soft"
+              />
               <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">
                 IA
               </span>

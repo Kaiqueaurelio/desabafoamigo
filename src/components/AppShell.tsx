@@ -5,6 +5,7 @@ import { Logo } from "@/components/Logo";
 import { EmergencyButton } from "@/components/EmergencyButton";
 import { supabase } from "@/integrations/supabase/client";
 import { avatarUrl } from "@/lib/avatar";
+import { ellaAvatarUrl } from "@/assets/ella-avatar";
 import { completePendingVolunteerApplication } from "@/lib/volunteerApplication";
 import { useSidebarToggle } from "@/lib/useSidebarToggle";
 import {
@@ -18,7 +19,6 @@ import {
   NotebookPen,
   BookOpen,
   Settings,
-  Bot,
   PanelLeftClose,
   PanelLeftOpen,
   Menu,
@@ -38,6 +38,19 @@ import { RoutePending } from "@/components/RoutePending";
 import type { User } from "@supabase/supabase-js";
 import type { ReactNode } from "react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+
+type NavIcon = React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+
+function EllaIcon({ className }: { className?: string; "aria-hidden"?: boolean }) {
+  return (
+    <img
+      src={ellaAvatarUrl}
+      alt=""
+      aria-hidden
+      className={`${className ?? ""} shrink-0 rounded-full object-cover`}
+    />
+  );
+}
 
 export function AppShell({
   children,
@@ -101,7 +114,7 @@ export function AppShell({
   // dentro de Configurações, sem destinos duplicados.
   const patientNav = [
     { to: "/inicio", label: "Início", icon: Home },
-    { to: "/ia", label: "Ella Ribeiro", icon: Bot },
+    { to: "/ia", label: "Ella Ribeiro", icon: EllaIcon },
     { to: "/conversar", label: "Falar com pessoa", icon: HeartHandshake },
     { to: "/consultas", label: "Minhas conversas", icon: CalendarClock },
     { to: "/diario", label: "Meu diário", icon: NotebookPen },
@@ -469,7 +482,7 @@ export function AppShell({
         >
           {[
             { to: "/inicio", label: "Início", icon: Home },
-            { to: "/ia", label: "Ella Ribeiro", icon: Bot },
+            { to: "/ia", label: "Ella Ribeiro", icon: EllaIcon },
             { to: "/conversar", label: "Voluntário", icon: HeartHandshake },
             { to: "/apoio", label: "Relaxar", icon: BookOpen },
           ].map((it) => {
@@ -513,7 +526,7 @@ function NavItem({
 }: {
   to: string;
   label: string;
-  icon: typeof Home;
+  icon: NavIcon;
   active: boolean;
   highlight?: boolean;
 }) {
@@ -551,7 +564,7 @@ function MobileNavItem({
 }: {
   to: string;
   label: string;
-  Icon: typeof Home;
+  Icon: NavIcon;
   active: boolean;
   highlight?: boolean;
 }) {
