@@ -151,7 +151,9 @@ function Fila() {
         </div>
       ) : rows.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
-          Ninguém esperando agora. Obrigado por estar disponível.
+          {availability === "available"
+            ? "Ninguém esperando agora. Obrigado por estar disponível."
+            : "Ninguém esperando agora. Você está indisponível no momento — marque-se como disponível quando puder atender."}
         </p>
       ) : (
         <ul className="space-y-3">

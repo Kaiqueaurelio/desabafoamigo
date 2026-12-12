@@ -135,6 +135,9 @@ function RelaxarPage() {
   }, []);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Intenção de tocar: clique numa faixa (ou próxima/anterior) toca direto
+  // assim que a URL assinada carregar; abrir por link (?audio=) não toca sozinho.
+  const wantPlayRef = useRef(false);
 
   useEffect(() => {
     (async () => {
@@ -284,11 +287,19 @@ function RelaxarPage() {
     };
   }, [current]);
 
-  // Sem autoplay: a faixa só toca quando a pessoa aperta reproduzir.
+  // Sem autoplay ao abrir por link; mas o clique na faixa toca direto.
   useEffect(() => {
     if (!signedUrl || !audioRef.current) return;
     audioRef.current.src = signedUrl;
-    setPlaying(false);
+    if (wantPlayRef.current) {
+      wantPlayRef.current = false;
+      audioRef.current.play().catch(() => {
+        setPlaying(false);
+        setPlayerError("Não foi possível reproduzir este áudio agora.");
+      });
+    } else {
+      setPlaying(false);
+    }
   }, [signedUrl]);
 
   // Volume/muted persistence
@@ -315,6 +326,7 @@ function RelaxarPage() {
   }, [favs, favUserId]);
 
   const playTrack = useCallback((id: string) => {
+    wantPlayRef.current = true;
     setCurrentId(id);
   }, []);
 
@@ -374,6 +386,7 @@ function RelaxarPage() {
     const list = queue.some((audio) => audio.id === currentId) ? queue : audios;
     if (list.length === 0) return;
     const idx = list.findIndex((audio) => audio.id === currentId);
+    wantPlayRef.current = true;
     if (shuffle) {
       let n = Math.floor(Math.random() * list.length);
       if (list.length > 1 && n === idx) n = (n + 1) % list.length;
@@ -383,7 +396,10 @@ function RelaxarPage() {
     const n = idx + 1;
     if (n >= list.length) {
       if (repeat === "all") setCurrentId(list[0].id);
-      else setPlaying(false);
+      else {
+        wantPlayRef.current = false;
+        setPlaying(false);
+      }
     } else setCurrentId(list[n].id);
   }, [audios, currentId, queue, shuffle, repeat]);
 
@@ -396,6 +412,7 @@ function RelaxarPage() {
     }
     const idx = list.findIndex((audio) => audio.id === currentId);
     const p = idx - 1;
+    wantPlayRef.current = true;
     setCurrentId(list[p < 0 ? list.length - 1 : p].id);
   }, [audios, currentId, queue]);
 
@@ -685,6 +702,7 @@ function RelaxarPage() {
           onRepeat={() => setRepeat((r) => (r === "off" ? "all" : r === "all" ? "one" : "off"))}
           onFav={() => toggleFav(current.id)}
           onClose={() => {
+            wantPlayRef.current = false;
             audioRef.current?.pause();
             setCurrentId(null);
             setPlayerError("");
@@ -763,9 +781,35 @@ function AudioRow({
   onFav: () => void;
 }) {
   const [cover, setCover] = useState<string | null>(null);
+  const [probedDuration, setProbedDuration] = useState<number | null>(null);
   useEffect(() => {
     libraryMediaUrl(audio.cover_url).then(setCover);
   }, [audio.cover_url]);
+  // Faixas sem duração cadastrada: lê só os metadados do arquivo para exibir.
+  useEffect(() => {
+    if (audio.duration_seconds) return;
+    let cancelled = false;
+    let probe: HTMLAudioElement | null = null;
+    void libraryMediaUrl(audio.audio_url).then((url) => {
+      if (cancelled || !url) return;
+      probe = new window.Audio();
+      probe.preload = "metadata";
+      const el = probe;
+      el.onloadedmetadata = () => {
+        if (!cancelled && Number.isFinite(el.duration) && el.duration > 0)
+          setProbedDuration(el.duration);
+      };
+      probe.src = url;
+    });
+    return () => {
+      cancelled = true;
+      if (probe) {
+        probe.removeAttribute("src");
+        probe.load();
+      }
+    };
+  }, [audio.audio_url, audio.duration_seconds]);
+  const displayDuration = audio.duration_seconds ?? probedDuration;
   const label = AUDIO_CATEGORIES.find((c) => c.id === audio.category)?.label ?? audio.category;
   return (
     <li
@@ -814,11 +858,12 @@ function AudioRow({
       >
         <Heart className={`size-4 ${fav ? "fill-current" : ""}`} />
       </button>
-      {audio.duration_seconds ? (
-        <span className="w-11 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
-          {fmt(audio.duration_seconds)}
-        </span>
-      ) : null}
+      <span
+        className="w-11 shrink-0 text-right text-xs tabular-nums text-muted-foreground"
+        aria-label={displayDuration ? `Duração ${fmt(displayDuration)}` : undefined}
+      >
+        {displayDuration ? fmt(displayDuration) : "--:--"}
+      </span>
     </li>
   );
 }

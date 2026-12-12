@@ -143,21 +143,18 @@ function Home() {
               className="size-14 shrink-0 rounded-full object-cover ring-2 ring-brand-soft sm:size-16"
             />
           ) : (
-            <span
-              aria-hidden
-              className="grid size-14 shrink-0 animate-pulse place-items-center rounded-full bg-brand-soft sm:size-16"
-            />
+            <Skeleton aria-hidden className="size-14 shrink-0 rounded-full sm:size-16" />
           )}
           <div className="min-w-0">
-            <h1 className="break-words text-xl font-bold text-primary sm:text-2xl">
-              {alias
-                ? `Olá, ${alias}`
-                : aliasLoaded
-                  ? isAdmin
-                    ? "Olá, Administrador"
-                    : "Olá"
-                  : "Olá…"}
-            </h1>
+            {alias || aliasLoaded ? (
+              <h1 className="break-words text-xl font-bold text-primary sm:text-2xl">
+                {alias ? `Olá, ${alias}` : isAdmin ? "Olá, Administrador" : "Olá"}
+              </h1>
+            ) : (
+              <div role="status" aria-label="Carregando seu espaço">
+                <Skeleton aria-hidden className="h-7 w-44 max-w-full" />
+              </div>
+            )}
             <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
               {alias
                 ? "Apelido gerado pelo app para preservar sua identidade."

@@ -107,6 +107,7 @@ function Diario() {
     await syncPendingMoodEntries(me);
     const stillPending = readPendingMoodEntries(me).some((item) => item.id === entry.id);
     setText("");
+    setMood(null);
     setConfirmMoodOnly(false);
     setNotice(
       stillPending
@@ -261,12 +262,14 @@ function Diario() {
           >
             {saving ? "Salvando..." : "Guardar no diário"}
           </button>
-          {text && (
+          {(text || mood !== null) && (
             <button
               type="button"
               disabled={saving}
               onClick={() => {
                 setText("");
+                setMood(null);
+                setConfirmMoodOnly(false);
                 setError("");
                 setNotice("Rascunho limpo. Nada foi guardado.");
               }}
