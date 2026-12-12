@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { PasswordInput } from "@/components/PasswordInput";
-import { ShieldCheck } from "lucide-react";
+import { Mail, ChevronDown } from "lucide-react";
+import { ellaAvatarUrl } from "@/assets/ella-avatar";
 import { z } from "zod";
 import { getAuthErrorMessage, isNetworkError } from "@/lib/authErrors";
 
@@ -61,6 +62,15 @@ const schema = z.object({
 
 // Chave e helpers para "Lembrar-me" (armazenamento local ofuscado; opt-in do usuário).
 const REMEMBER_KEY = "desabafo:auth:remember";
+const LAST_METHOD_KEY = "desabafo:auth:last-method";
+type LastMethod = "guest" | "email";
+function markLastMethod(m: LastMethod) {
+  try {
+    window.localStorage.setItem(LAST_METHOD_KEY, m);
+  } catch {
+    /* armazenamento indisponivel */
+  }
+}
 type RememberPayload = { email: string };
 function encodeRemember(v: RememberPayload): string {
   try {
@@ -91,12 +101,16 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [guestLoading, setGuestLoading] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
+  const [lastMethod, setLastMethod] = useState<LastMethod | null>(null);
   const guestStarted = useRef(false);
   const recoveryStarted = useRef(false);
 
   // Carrega credenciais salvas (se houver) — apenas no cliente.
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const lm = window.localStorage.getItem(LAST_METHOD_KEY);
+    if (lm === "guest" || lm === "email") setLastMethod(lm);
     const saved = decodeRemember(window.localStorage.getItem(REMEMBER_KEY));
     if (saved?.email) {
       // Remove any legacy stored password from older app versions.
@@ -128,6 +142,7 @@ function AuthPage() {
     if (isRecovery) {
       recoveryStarted.current = true;
       setMode("recovery");
+      setEmailOpen(true);
       return;
     }
 
@@ -139,6 +154,7 @@ function AuthPage() {
       if (alive && event === "PASSWORD_RECOVERY") {
         recoveryStarted.current = true;
         setMode("recovery");
+        setEmailOpen(true);
       }
     });
 
@@ -194,6 +210,7 @@ function AuthPage() {
 
     const userId = data.user?.id;
     if (!userId) throw new Error("Não foi possível iniciar a sessão.");
+    markLastMethod("email");
 
     // Consome o redirecionamento preservado (ex.: consentimento OAuth) antes de qualquer outro destino.
     if (next) {
@@ -331,6 +348,7 @@ function AuthPage() {
         return;
       }
       persistRemember(normalizedEmail);
+      markLastMethod("email");
       if (next) {
         window.location.assign(next);
         return;
@@ -384,6 +402,7 @@ function AuthPage() {
       const { data, error } = result;
       if (error) throw error;
       if (!data.user) throw new Error("Não foi possível iniciar sua sessão de convidado.");
+      markLastMethod("guest");
       if (next) {
         window.location.assign(next);
         return;
@@ -445,201 +464,225 @@ function AuthPage() {
     }
   }
 
+  const showForm = emailOpen || mode === "recovery" || mode === "forgot";
+  const lastBadge = (
+    <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+      Usado da última vez
+    </span>
+  );
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-brand-soft px-4">
-      <div className="w-full max-w-md rounded-3xl bg-card p-8 shadow-[var(--shadow-calm)]">
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <Link
-            to="/"
-            className="flex min-w-0 items-center gap-2"
-            aria-label="Desabafo Amigo — página inicial"
-          >
-            <Logo size={28} decorative />
-            <span className="truncate text-sm font-semibold text-primary">Desabafo Amigo</span>
-          </Link>
-          <Link to="/" className="shrink-0 text-sm font-medium text-primary hover:underline">
-            ← Voltar ao início
-          </Link>
-        </div>
-        <h1 id="auth-title" className="text-2xl font-bold text-primary">
-          {mode === "signup"
-            ? "Criar conta"
-            : mode === "recovery"
-              ? "Nova senha"
-              : mode === "forgot"
-                ? "Recuperar senha"
-                : "Entrar"}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {mode === "signup"
-            ? "Cadastro gratuito. Nenhum nome pessoal é solicitado."
-            : mode === "recovery"
-              ? "Escolha uma nova senha para a sua conta."
-              : mode === "forgot"
-                ? "Digite seu e-mail. Se houver uma conta, enviaremos um link para criar uma nova senha."
-                : "Bem-vindo de volta."}
-        </p>
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5">
+      <div className="flex items-center justify-between">
+        <Link
+          to="/"
+          className="flex items-center gap-2"
+          aria-label="Desabafo Amigo — página inicial"
+        >
+          <Logo size={28} decorative />
+          <span className="text-sm font-semibold text-primary">Desabafo Amigo</span>
+        </Link>
+        <Link to="/" className="text-sm font-medium text-primary hover:underline">
+          Voltar
+        </Link>
+      </div>
 
-        {mode === "signup" && (
-          <div className="mt-4 flex items-start gap-3 rounded-xl bg-brand-soft p-3 text-xs text-muted-foreground">
-            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
-            <p>
-              Ao criar sua conta, o app gera automaticamente um <strong>apelido</strong> e um{" "}
-              <strong>avatar</strong> para você. Sua identidade não é compartilhada com os
-              voluntários.
-            </p>
-          </div>
+      <div className="mt-10 flex flex-col items-center text-center">
+        <img src={ellaAvatarUrl} alt="Ella Ribeiro" className="size-24 rounded-full object-cover" />
+        <h1 id="auth-title" className="mt-5 text-2xl font-bold text-primary">
+          {mode === "recovery"
+            ? "Nova senha"
+            : mode === "forgot"
+              ? "Recuperar senha"
+              : "Desabafe sem se identificar"}
+        </h1>
+        <p className="mt-2 max-w-xs text-sm text-muted-foreground">
+          {mode === "recovery"
+            ? "Escolha uma nova senha para a sua conta."
+            : mode === "forgot"
+              ? "Digite seu e-mail. Se houver uma conta, enviaremos um link para criar uma nova senha."
+              : "Entre como convidado com um apelido automático, sem e-mail e sem senha."}
+        </p>
+      </div>
+
+      <div className="mt-auto pt-10">
+        {info && !showForm && (
+          <p role="status" aria-live="polite" className="mb-3 text-sm text-emerald-600">
+            {info}
+          </p>
+        )}
+        {err && !showForm && (
+          <p role="alert" aria-live="polite" className="mb-3 text-sm text-destructive">
+            {err}
+          </p>
         )}
 
-        <form onSubmit={submit} noValidate aria-labelledby="auth-title" className="mt-5 space-y-3">
-          {mode !== "recovery" && (
-            <Input
-              label="E-mail"
-              type="email"
-              name="email"
-              autoComplete="username"
-              value={email}
-              onChange={setEmail}
-              placeholder="voce@email.com"
-              required
-            />
-          )}
-          {mode !== "forgot" && (
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-muted-foreground">
-                {mode === "recovery" ? "Nova senha" : "Senha"}
-              </span>
-              <PasswordInput
-                id="auth-password"
-                name="password"
-                value={password}
-                onChange={setPassword}
-                placeholder="Digite sua senha"
-                autoComplete={mode === "signin" ? "current-password" : "new-password"}
-                required
-              />
-              {mode !== "signin" && (
-                <span className="mt-1 block text-[11px] text-muted-foreground">
-                  Mínimo de 6 caracteres.
-                </span>
-              )}
-            </label>
-          )}
-          {mode === "recovery" && (
-            <label className="block">
-              <span className="mb-1 block text-xs font-medium text-muted-foreground">
-                Confirmar nova senha
-              </span>
-              <PasswordInput
-                id="auth-confirm-password"
-                name="confirm-password"
-                value={confirmPassword}
-                onChange={setConfirmPassword}
-                placeholder="Digite a nova senha novamente"
-                autoComplete="new-password"
-                required
-              />
-            </label>
-          )}
-          {mode === "signin" && (
+        {mode !== "recovery" && mode !== "forgot" && (
+          <>
             <button
               type="button"
-              onClick={() => {
-                setErr("");
-                setInfo("");
-                setMode("forgot");
-              }}
-
-              className="text-xs font-medium text-primary hover:underline disabled:opacity-60"
+              onClick={continueAsGuest}
+              disabled={guestLoading || loading}
+              className="btn-primary flex min-h-12 w-full items-center justify-center"
             >
-              Esqueci minha senha
+              {guestLoading ? "Preparando seu acesso..." : "Entrar como convidado"}
+              {lastMethod === "guest" && lastBadge}
             </button>
-          )}
-          {mode !== "recovery" && mode !== "forgot" && (
-            <label className="flex items-start gap-2 rounded-lg bg-brand-soft/60 p-2.5 text-xs text-muted-foreground">
-              <input
-                type="checkbox"
-                name="remember"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-                className="mt-0.5 size-4 shrink-0 accent-[hsl(var(--primary))]"
+            <button
+              type="button"
+              aria-expanded={showForm}
+              onClick={() => {
+                setEmailOpen(!emailOpen);
+                if (!emailOpen && mode === "signup") setMode("signin");
+              }}
+              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-brand-soft"
+            >
+              <Mail className="size-4" /> Continuar com e-mail
+              {lastMethod === "email" && lastBadge}
+              <ChevronDown
+                className={`size-4 transition-transform ${showForm ? "rotate-180" : ""}`}
               />
-              <span className="min-w-0">
-                <strong className="text-foreground">Lembrar de mim neste dispositivo</strong>
-                <span className="block text-[11px] opacity-80">
-                  Salva somente seu e-mail neste dispositivo. A senha nunca é armazenada.
-                </span>
-              </span>
-            </label>
-          )}
-          {info && (
-            <p role="status" aria-live="polite" className="text-sm text-emerald-600">
-              {info}
-            </p>
-          )}
-          {err && (
-            <p role="alert" aria-live="polite" className="text-sm text-destructive">
-              {err}
-            </p>
-          )}
-
-          <button disabled={loading || resetLoading} type="submit" className="btn-primary w-full">
-            {loading || resetLoading
-              ? "Enviando..."
-              : mode === "forgot"
-                ? "Enviar link de recuperação"
-                : mode === "signup"
-                  ? "Criar conta"
-                  : mode === "recovery"
-                    ? "Salvar nova senha"
-                    : "Entrar"}
-          </button>
-        </form>
-
-        <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-border" />
-          <span>ou</span>
-          <span className="h-px flex-1 bg-border" />
-        </div>
-        <button
-          type="button"
-          onClick={continueAsGuest}
-          disabled={guestLoading || loading}
-          className="w-full rounded-xl border border-primary/30 bg-background px-4 py-3 text-sm font-semibold text-primary transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {guestLoading ? "Preparando seu acesso..." : "Entrar como convidado"}
-        </button>
-        <p className="mt-2 text-center text-xs text-muted-foreground">
-          Sem e-mail e sem senha. Você receberá um apelido automaticamente.
-        </p>
-
-        {mode !== "recovery" && (
-          <button
-            type="button"
-            onClick={() =>
-              setMode(mode === "signup" ? "signin" : mode === "forgot" ? "signin" : "signup")
-            }
-            className="mt-4 w-full text-center text-sm text-muted-foreground hover:text-primary"
-          >
-            {mode === "signup"
-              ? "Já tenho conta"
-              : mode === "forgot"
-                ? "Voltar para entrar"
-                : "Criar conta"}
-          </button>
+            </button>
+          </>
         )}
-        <p className="mt-4 text-center text-xs text-muted-foreground">
+
+        {showForm && (
+          <form
+            onSubmit={submit}
+            noValidate
+            aria-labelledby="auth-title"
+            className="mt-4 space-y-3"
+          >
+            {mode !== "recovery" && (
+              <Input
+                label="E-mail"
+                type="email"
+                name="email"
+                autoComplete="username"
+                value={email}
+                onChange={setEmail}
+                placeholder="voce@email.com"
+                required
+              />
+            )}
+            {mode !== "forgot" && (
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                  {mode === "recovery" ? "Nova senha" : "Senha"}
+                </span>
+                <PasswordInput
+                  id="auth-password"
+                  name="password"
+                  value={password}
+                  onChange={setPassword}
+                  placeholder="Digite sua senha"
+                  autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                  required
+                />
+                {mode !== "signin" && (
+                  <span className="mt-1 block text-[11px] text-muted-foreground">
+                    Mínimo de 6 caracteres.
+                  </span>
+                )}
+              </label>
+            )}
+            {mode === "recovery" && (
+              <label className="block">
+                <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                  Confirmar nova senha
+                </span>
+                <PasswordInput
+                  id="auth-confirm-password"
+                  name="confirm-password"
+                  value={confirmPassword}
+                  onChange={setConfirmPassword}
+                  placeholder="Digite a nova senha novamente"
+                  autoComplete="new-password"
+                  required
+                />
+              </label>
+            )}
+            {mode === "signin" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setErr("");
+                  setInfo("");
+                  setMode("forgot");
+                }}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Esqueci minha senha
+              </button>
+            )}
+            {(mode === "signin" || mode === "signup") && (
+              <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <input
+                  type="checkbox"
+                  name="remember"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  className="size-4 shrink-0 accent-[hsl(var(--primary))]"
+                />
+                Lembrar meu e-mail neste aparelho (a senha nunca é salva)
+              </label>
+            )}
+            {info && (
+              <p role="status" aria-live="polite" className="text-sm text-emerald-600">
+                {info}
+              </p>
+            )}
+            {err && (
+              <p role="alert" aria-live="polite" className="text-sm text-destructive">
+                {err}
+              </p>
+            )}
+            <button
+              disabled={loading || resetLoading}
+              type="submit"
+              className="btn-primary min-h-12 w-full"
+            >
+              {loading || resetLoading
+                ? "Enviando..."
+                : mode === "forgot"
+                  ? "Enviar link de recuperação"
+                  : mode === "signup"
+                    ? "Criar conta"
+                    : mode === "recovery"
+                      ? "Salvar nova senha"
+                      : "Entrar"}
+            </button>
+            {mode !== "recovery" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setErr("");
+                  setInfo("");
+                  setMode(mode === "signup" || mode === "forgot" ? "signin" : "signup");
+                }}
+                className="w-full text-center text-sm text-muted-foreground hover:text-primary"
+              >
+                {mode === "signup"
+                  ? "Já tenho conta"
+                  : mode === "forgot"
+                    ? "Voltar para entrar"
+                    : "Ainda não tenho conta — criar conta"}
+              </button>
+            )}
+          </form>
+        )}
+
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          Quer ser voluntário(a)?{" "}
+          <Link to="/pro/cadastro" className="font-medium text-primary hover:underline">
+            Cadastre-se aqui
+          </Link>
+        </p>
+        <p className="mt-3 text-center text-xs text-muted-foreground">
           Ao continuar, você concorda com a nossa{" "}
           <Link to="/privacidade" className="text-primary hover:underline">
             Política de Privacidade
           </Link>
           .
-        </p>
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          Quer ser voluntário(a)?{" "}
-          <Link to="/pro/cadastro" className="text-primary hover:underline">
-            Cadastre-se aqui
-          </Link>
         </p>
       </div>
     </main>
