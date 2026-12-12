@@ -11,16 +11,26 @@ describe("áreas separadas e nada simulado", () => {
     expect(landing).not.toContain("exemplo de conversa");
     expect(landing).toContain("Conversar com a Ella agora");
   });
-  it("admin não mistura menu do usuário", () => {
+  it("admin é ambiente próprio, sem menu do usuário", () => {
     const admin = read("components/AdminSidebar.tsx");
     expect(admin).not.toContain('label: "Meu espaço"');
-    expect(admin).toContain("Voltar ao meu espaço");
-    expect(admin).toContain("Administração");
+    expect(admin).toContain("Ambiente administrativo");
+    expect(admin).toContain("Você está em: Administração");
+    expect(admin).toContain("Sair da Administração");
+    // nenhum item do espaço do usuário dentro do menu admin
+    for (const item of ["/diario", "/conversar", "/apoio", "/ia"]) {
+      expect(admin).not.toContain(`to: "${item}"`);
+    }
   });
-  it("espaço do usuário tem seletor de área", () => {
+  it("menu do usuário comum não tem itens de admin/voluntário", () => {
     const shell = read("components/AppShell.tsx");
     expect(shell).toContain("Trocar de área");
-    expect(shell).toContain("Você está em: Meu espaço");
+    expect(shell).toContain("Você está em:");
+    // sem grupos misturados no menu: só a porta explícita do seletor
+    expect(shell).not.toContain('NavGroup title="Administração"');
+    expect(shell).not.toContain('MobileNavGroup title="Administração"');
+    expect(shell).not.toContain('NavGroup title="Voluntário(a)"');
+    expect(shell).toContain("Entrar na Administração");
   });
   it("PWA avisa e atualiza ao clicar, checando foco e período", () => {
     const pwa = read("components/PwaUpdatePrompt.tsx");

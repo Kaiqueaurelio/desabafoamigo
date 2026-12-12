@@ -130,6 +130,14 @@ export function AppShell({
     { to: "/pro/perfil", label: "Meu perfil", icon: UserCog },
   ] as const;
 
+  // Ambientes separados: o menu mostra SOMENTE os itens do ambiente atual.
+  // Usuário comum nunca vê itens de voluntário/admin; quem tem papel troca
+  // de ambiente pela porta explícita do seletor (AreaSwitcher).
+  const area: "usuario" | "voluntario" =
+    isPro && pathname.startsWith("/pro") ? "voluntario" : "usuario";
+  const areaNav = area === "voluntario" ? proNav : patientNav;
+  const areaTitle = area === "voluntario" ? "Voluntário(a)" : "Meu espaço";
+
   const isActive = (to: string) => {
     if (to === "/pro") return pathname === "/pro";
     if (to === "/apoio")
@@ -184,10 +192,10 @@ export function AppShell({
               <PanelLeftClose className="size-4" />
             </button>
           </Link>
-          {(isAdmin || isPro) && <AreaSwitcher isAdmin={isAdmin} isPro={isPro} current="usuario" />}
-          <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3">
-            <NavGroup title="Meu espaço">
-              {patientNav.map((it) => (
+          {(isAdmin || isPro) && <AreaSwitcher isAdmin={isAdmin} isPro={isPro} current={area} />}
+          <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto p-3" aria-label={areaTitle}>
+            <NavGroup title={areaTitle}>
+              {areaNav.map((it) => (
                 <NavItem
                   key={it.to}
                   to={it.to}
@@ -198,29 +206,6 @@ export function AppShell({
                 />
               ))}
             </NavGroup>
-            {isPro && (
-              <NavGroup title="Voluntário(a)">
-                {proNav.map((it) => (
-                  <NavItem
-                    key={it.to}
-                    to={it.to}
-                    label={it.label}
-                    icon={it.icon}
-                    active={isActive(it.to)}
-                  />
-                ))}
-              </NavGroup>
-            )}
-            {isAdmin && (
-              <NavGroup title="Administração">
-                <NavItem
-                  to="/admin"
-                  label="Administração"
-                  icon={ShieldCheck}
-                  active={pathname.startsWith("/admin")}
-                />
-              </NavGroup>
-            )}
           </nav>
           <div className="border-t border-border p-3">
             <div className="mb-2 flex items-center gap-2 px-1">
@@ -287,7 +272,7 @@ export function AppShell({
             </Tooltip>
 
             <div className="mt-2 flex flex-col items-center gap-1">
-              {patientNav.map((it) => {
+              {areaNav.map((it) => {
                 const active = isActive(it.to);
                 return (
                   <Tooltip key={it.to}>
@@ -310,6 +295,38 @@ export function AppShell({
             </div>
 
             <div className="mt-auto flex flex-col items-center gap-1">
+              {isPro && area !== "voluntario" && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link
+                      to="/pro/fila"
+                      aria-label="Entrar na área do voluntário"
+                      className="interactive grid size-10 place-items-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <Users aria-hidden className="size-4" />
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" sideOffset={8}>
+                    Área do voluntário
+                  </TooltipContent>
+                </Tooltip>
+              )}
+              {isAdmin && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link
+                      to="/admin"
+                      aria-label="Entrar na Administração"
+                      className="interactive grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground hover:opacity-90"
+                    >
+                      <ShieldCheck aria-hidden className="size-4" />
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent side="right" sideOffset={8}>
+                    Entrar na Administração
+                  </TooltipContent>
+                </Tooltip>
+              )}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
@@ -366,12 +383,12 @@ export function AppShell({
 
               {(isAdmin || isPro) && (
                 <div className="px-3 pt-3">
-                  <AreaSwitcher isAdmin={isAdmin} isPro={isPro} current="usuario" />
+                  <AreaSwitcher isAdmin={isAdmin} isPro={isPro} current={area} />
                 </div>
               )}
               <nav aria-label="Navegação" className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-                <MobileNavGroup title="Meu espaço">
-                  {patientNav.map((it) => {
+                <MobileNavGroup title={areaTitle}>
+                  {areaNav.map((it) => {
                     const active = isActive(it.to);
                     return (
                       <MobileNavItem
@@ -385,34 +402,6 @@ export function AppShell({
                     );
                   })}
                 </MobileNavGroup>
-
-                {isPro && (
-                  <MobileNavGroup title="Voluntário(a)">
-                    {proNav.map((it) => {
-                      const active = isActive(it.to);
-                      return (
-                        <MobileNavItem
-                          key={it.to}
-                          to={it.to}
-                          label={it.label}
-                          Icon={it.icon}
-                          active={active}
-                        />
-                      );
-                    })}
-                  </MobileNavGroup>
-                )}
-
-                {isAdmin && (
-                  <MobileNavGroup title="Administração">
-                    <MobileNavItem
-                      to="/admin"
-                      label="Administração"
-                      Icon={ShieldCheck}
-                      active={pathname.startsWith("/admin")}
-                    />
-                  </MobileNavGroup>
-                )}
               </nav>
 
               <div className="border-t border-border p-3">
@@ -500,12 +489,20 @@ export function AppShell({
           aria-label="Navegação principal"
           className="grid shrink-0 grid-cols-4 border-t border-border bg-card safe-bottom md:hidden"
         >
-          {[
-            { to: "/inicio", label: "Início", icon: Home },
-            { to: "/ia", label: "Ella Ribeiro", icon: EllaIcon },
-            { to: "/conversar", label: "Voluntário", icon: HeartHandshake },
-            { to: "/apoio", label: "Relaxar", icon: BookOpen },
-          ].map((it) => {
+          {(area === "voluntario"
+            ? [
+                { to: "/pro/fila", label: "Fila", icon: Users },
+                { to: "/pro", label: "Agenda", icon: CalendarClock },
+                { to: "/pro/perfil", label: "Perfil", icon: UserCog },
+                { to: "/inicio", label: "Meu espaço", icon: Home },
+              ]
+            : [
+                { to: "/inicio", label: "Início", icon: Home },
+                { to: "/ia", label: "Ella Ribeiro", icon: EllaIcon },
+                { to: "/conversar", label: "Voluntário", icon: HeartHandshake },
+                { to: "/apoio", label: "Relaxar", icon: BookOpen },
+              ]
+          ).map((it) => {
             const active = isActive(it.to);
             return (
               <Link
@@ -607,8 +604,11 @@ function MobileNavItem({
   );
 }
 
-/** Seletor de área: separa com clareza o espaço do usuário, o do
- * voluntário e o da administração — nada misturado no mesmo menu. */
+/**
+ * Porta entre ambientes: usuário comum, voluntário e administração são
+ * ambientes distintos — os menus nunca se misturam. Quem tem papel troca
+ * de ambiente aqui, de forma explícita; quem não tem, nem vê a porta.
+ */
 function AreaSwitcher({
   isAdmin,
   isPro,
@@ -623,21 +623,29 @@ function AreaSwitcher({
     ...(isPro ? [{ id: "voluntario" as const, to: "/pro/fila", label: "Voluntário" }] : []),
     ...(isAdmin ? [{ id: "admin" as const, to: "/admin", label: "Administração" }] : []),
   ];
+  const currentLabel = areas.find((a) => a.id === current)?.label ?? "Meu espaço";
   return (
     <div className="border-b border-border p-3 pb-2">
       <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-        Você está em: Meu espaço
+        Você está em: {currentLabel}
       </p>
-      <div className="flex gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Trocar de área">
+      <div
+        className="flex flex-wrap gap-1 rounded-lg bg-muted p-1"
+        role="group"
+        aria-label="Trocar de área"
+      >
         {areas.map((a) => (
           <Link
             key={a.id}
             to={a.to}
             aria-current={a.id === current ? "page" : undefined}
-            className={`flex-1 rounded-md px-2 py-1.5 text-center text-xs font-medium transition-colors ${
+            aria-label={a.id === current ? `${a.label} (ambiente atual)` : `Entrar em: ${a.label}`}
+            className={`min-w-0 flex-1 truncate rounded-md px-2 py-1.5 text-center text-xs font-medium transition-colors ${
               a.id === current
                 ? "bg-card text-primary shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
+                : a.id === "admin"
+                  ? "bg-primary text-primary-foreground hover:opacity-90"
+                  : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {a.label}

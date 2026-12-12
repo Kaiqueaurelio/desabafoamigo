@@ -2,18 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ensureAdminAal2 } from "@/lib/adminGuard";
-import { AdminSidebar, AdminSidebarMobile, AdminSidebarToggle } from "@/components/AdminSidebar";
-import { Logo } from "@/components/Logo";
-import { toast } from "sonner";
 import {
-  ArrowLeft,
-  Search,
-  ShieldCheck,
-  HeartHandshake,
-  User as UserIcon,
-  Trash2,
-  Plus,
-} from "lucide-react";
+  AdminEnvBar,
+  AdminSidebar,
+  AdminSidebarMobile,
+  AdminSidebarToggle,
+} from "@/components/AdminSidebar";
+import { toast } from "sonner";
+import { Search, ShieldCheck, HeartHandshake, User as UserIcon, Trash2, Plus } from "lucide-react";
 import { TableRowsSkeleton } from "@/components/AdminSkeletons";
 import {
   Table,
@@ -143,25 +139,7 @@ function UsuariosPage() {
 
   return (
     <main className="min-h-dvh w-full max-w-full overflow-x-clip bg-background">
-      <header className="sticky top-0 z-10 border-b border-border bg-card/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-4">
-          <div className="flex min-w-0 items-center gap-2">
-            <Logo size={28} className="shrink-0" />
-            <span className="truncate text-sm font-semibold text-primary">
-              Usuários e permissões
-            </span>
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <Link
-              to="/admin"
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
-              aria-label="Voltar ao painel"
-            >
-              <ArrowLeft className="size-4" /> <span className="hidden sm:inline">Voltar</span>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <AdminEnvBar />
 
       <div className="mx-auto w-full max-w-6xl gap-6 overflow-x-clip px-3 py-6 sm:px-4 md:flex">
         <div className="hidden md:flex md:flex-col md:gap-2">

@@ -1,10 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Logo } from "@/components/Logo";
 import { ensureAdminAal2 } from "@/lib/adminGuard";
-import { AdminSidebar, AdminSidebarMobile, AdminSidebarToggle } from "@/components/AdminSidebar";
+import {
+  AdminEnvBar,
+  AdminSidebar,
+  AdminSidebarMobile,
+  AdminSidebarToggle,
+} from "@/components/AdminSidebar";
 import { loadTheme, saveTheme, type Theme } from "@/lib/theme";
-import { ArrowLeft, Monitor, Moon, Sun, Check, Sparkles, Type, LayoutGrid } from "lucide-react";
+import { Monitor, Moon, Sun, Check, Sparkles, Type, LayoutGrid } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/aparencia")({
@@ -85,22 +89,7 @@ function AparenciaPage() {
 
   return (
     <main className="min-h-dvh bg-background">
-      <header className="sticky top-0 z-10 border-b border-border bg-card/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <Logo size={28} />
-            <span className="text-sm font-semibold text-primary">Aparência</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link
-              to="/admin"
-              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
-            >
-              <ArrowLeft className="size-4" /> Voltar
-            </Link>
-          </div>
-        </div>
-      </header>
+      <AdminEnvBar />
 
       <div className="mx-auto max-w-6xl gap-6 px-4 py-6 md:flex">
         <div className="hidden md:flex md:flex-col md:gap-2">

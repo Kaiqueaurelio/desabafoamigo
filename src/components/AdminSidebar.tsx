@@ -1,4 +1,5 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { secureSignOut } from "@/lib/secureSignOut";
 import { useState } from "react";
 import { useSidebarToggle } from "@/lib/useSidebarToggle";
 import {
@@ -34,6 +35,8 @@ import {
   ShieldCheck,
   Menu,
   BellRing,
+  LogOut,
+  DoorOpen,
 } from "lucide-react";
 
 const groups: {
@@ -118,16 +121,21 @@ export function AdminSidebar() {
   return (
     <aside className="hidden shrink-0 md:block md:w-64 lg:w-72 animate-fade-in">
       <nav className="sticky top-[68px] flex flex-col gap-5 rounded-xl border border-border bg-card p-3">
-        <div className="flex items-center gap-2 px-2 pt-1 text-xs font-medium text-muted-foreground">
-          <LayoutDashboard className="size-3.5" />
-          Administração
+        <div className="px-2 pt-1">
+          <p className="flex items-center gap-2 text-xs font-semibold text-primary">
+            <LayoutDashboard className="size-3.5" />
+            Você está em: Administração
+          </p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
+            Ambiente separado do espaço do usuário comum.
+          </p>
         </div>
         <Link
           to="/inicio"
-          className="interactive mb-1 flex items-center gap-2.5 rounded-lg border border-dashed border-border px-2 py-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="interactive mb-1 flex items-center gap-2.5 rounded-lg border border-primary/40 bg-brand-soft px-2 py-2 text-sm font-medium text-primary hover:bg-brand-soft/70"
         >
-          <Home aria-hidden className="size-4 shrink-0" />
-          <span className="truncate">Voltar ao meu espaço</span>
+          <DoorOpen aria-hidden className="size-4 shrink-0" />
+          <span className="truncate">Sair da Administração</span>
         </Link>
         {groups.map((group) => (
           <div key={group.label} className="flex flex-col gap-1">
@@ -257,9 +265,9 @@ export function AdminSidebarMobile() {
           <Link
             to="/inicio"
             onClick={() => setOpen(false)}
-            className="interactive flex min-h-12 items-center gap-3 rounded-xl border border-dashed border-border px-3 py-2.5 text-[15px] text-muted-foreground"
+            className="interactive flex min-h-12 items-center gap-3 rounded-xl border border-primary/40 bg-brand-soft px-3 py-2.5 text-[15px] font-medium text-primary"
           >
-            <Home aria-hidden className="size-5 shrink-0" /> Voltar ao meu espaço
+            <DoorOpen aria-hidden className="size-5 shrink-0" /> Sair da Administração
           </Link>
         </nav>
       </SheetContent>
@@ -267,11 +275,61 @@ export function AdminSidebarMobile() {
   );
 }
 
-/** Barra padrão das páginas de administração: voltar + menu, sempre igual. */
+/**
+ * Barra do ambiente administrativo: identidade visual própria (faixa roxa),
+ * deixando claro que aqui NÃO é o espaço do usuário comum, com saída
+ * explícita de volta ao "Meu espaço" e encerramento de sessão.
+ */
+export function AdminEnvBar() {
+  const navigate = useNavigate();
+  async function signOut() {
+    if (!window.confirm("Sair da conta agora?")) return;
+    await secureSignOut();
+    navigate({ to: "/admin/login" });
+  }
+  return (
+    <div className="safe-top sticky top-0 z-20 border-b border-primary/30 bg-primary text-primary-foreground">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 sm:px-4">
+        <span className="flex min-w-0 items-center gap-2">
+          <ShieldCheck aria-hidden className="size-5 shrink-0" />
+          <span className="leading-tight">
+            <span className="block text-sm font-bold">Ambiente administrativo</span>
+            <span className="hidden text-[11px] opacity-85 sm:block">
+              Você está na Administração, separado do espaço do usuário comum.
+            </span>
+          </span>
+        </span>
+        <span className="ml-auto flex shrink-0 items-center gap-2">
+          <Link
+            to="/inicio"
+            className="interactive inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-primary-foreground px-3 py-2 text-xs font-semibold text-primary hover:opacity-90"
+          >
+            <DoorOpen aria-hidden className="size-4" />
+            Sair da Administração
+          </Link>
+          <button
+            type="button"
+            onClick={signOut}
+            aria-label="Sair da conta"
+            className="interactive inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary-foreground/50 px-3 py-2 text-xs font-medium hover:bg-primary-foreground/10"
+          >
+            <LogOut aria-hidden className="size-4" />
+            <span className="hidden sm:inline">Sair da conta</span>
+          </button>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Barra padrão das páginas de administração: ambiente + voltar + menu. */
 export function AdminTopBar() {
   return (
     <div className="mb-4">
-      <AdminSidebarMobile />
+      <AdminEnvBar />
+      <div className="mt-3">
+        <AdminSidebarMobile />
+      </div>
       <div className="hidden items-center justify-between gap-2 md:flex">
         <Link
           to="/admin"

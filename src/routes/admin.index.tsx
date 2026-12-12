@@ -1,22 +1,16 @@
-import { secureSignOut } from "@/lib/secureSignOut";
 import { toast } from "sonner";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import { supabase } from "@/integrations/supabase/client";
-import { Logo } from "@/components/Logo";
-import {
-  Loader2,
-  LogOut,
-  Check,
-  X,
-  Users,
-  Clock,
-  MessageCircleHeart,
-  ShieldCheck,
-} from "lucide-react";
+import { Loader2, Check, X, Users, Clock, MessageCircleHeart, ShieldCheck } from "lucide-react";
 import { ensureAdminAal2 } from "@/lib/adminGuard";
-import { AdminSidebar, AdminSidebarMobile, AdminSidebarToggle } from "@/components/AdminSidebar";
+import {
+  AdminEnvBar,
+  AdminSidebar,
+  AdminSidebarMobile,
+  AdminSidebarToggle,
+} from "@/components/AdminSidebar";
 
 export const Route = createFileRoute("/admin/")({
   ssr: false,
@@ -149,12 +143,6 @@ function AdminDashboard() {
     }
   }
 
-  async function signOut() {
-    if (!window.confirm("Sair da conta agora?")) return;
-    await secureSignOut();
-    navigate({ to: "/admin/login" });
-  }
-
   if (checking) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-background">
@@ -171,40 +159,7 @@ function AdminDashboard() {
 
   return (
     <main className="min-h-dvh w-full max-w-full overflow-x-clip bg-background">
-      <header className="sticky top-0 z-10 border-b border-border bg-card safe-top">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-3 sm:px-4">
-          <Link
-            to="/"
-            aria-label="Desabafo Amigo — ir para o início"
-            className="group flex min-w-0 items-center gap-2 rounded-xl px-1 py-1 transition-all duration-300 hover:bg-brand-soft/60 sm:gap-3 sm:px-1.5"
-          >
-            <span className="relative grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft ring-1 ring-border sm:size-12">
-              <Logo responsive priority decorative className="relative h-8 w-8 sm:h-10 sm:w-10" />
-            </span>
-            <span className="min-w-0 leading-tight">
-              <span className="block truncate text-sm font-bold text-primary">Desabafo Amigo</span>
-              <span className="hidden text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:block">
-                Painel administrativo
-              </span>
-            </span>
-          </Link>
-          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-            <Link
-              to="/inicio"
-              className="hidden text-xs font-medium text-muted-foreground transition-colors hover:text-primary sm:inline"
-            >
-              Ir ao app
-            </Link>
-            <button
-              onClick={signOut}
-              aria-label="Sair"
-              className="interactive flex items-center gap-1 rounded-md px-2 py-2 text-xs text-muted-foreground transition-all duration-200 hover:bg-muted hover:text-foreground"
-            >
-              <LogOut className="size-4" /> <span className="hidden sm:inline">Sair</span>
-            </button>
-          </div>
-        </div>
-      </header>
+      <AdminEnvBar />
 
       <div className="mx-auto w-full max-w-6xl overflow-x-clip px-3 py-6 sm:px-4 md:flex md:gap-6">
         <div className="hidden md:flex md:flex-col md:gap-2">
