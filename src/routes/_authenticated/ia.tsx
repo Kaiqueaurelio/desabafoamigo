@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Bot,
   Send,
   Loader2,
   HeartHandshake,
@@ -596,7 +595,7 @@ function Page() {
     <div className="mx-auto flex h-full min-h-0 w-full max-w-3xl min-w-0 flex-col gap-3 overflow-hidden p-3 sm:p-5">
       <div className="flex shrink-0 items-center justify-between gap-2">
         <div className="grid min-w-0 flex-1 grid-cols-3 gap-2">
-          <ModeCard icon={Bot} image={ellaAvatarUrl} label="Ella Ribeiro" active />
+          <ModeCard icon={HeartHandshake} image={ellaAvatarUrl} label="Ella Ribeiro" active />
           <ModeCard icon={HeartHandshake} label="Voluntário" to="/conversar" />
           <ModeCard icon={Stethoscope} label="Profissional" to="/apoio" />
         </div>
@@ -967,7 +966,7 @@ function ModeCard({
   active,
   to,
 }: {
-  icon: typeof Bot;
+  icon: typeof HeartHandshake;
   image?: string;
   label: string;
   active?: boolean;

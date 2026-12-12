@@ -45,7 +45,7 @@ export function CozyHome({ userId, alias }: { userId: string; alias: string }) {
     <>
       {askCheckIn && (
         <section
-          aria-label="Check-in de hoje"
+          aria-label="Pergunta de hoje"
           className="mt-6 rounded-2xl border border-primary/30 bg-brand-soft/40 p-5"
         >
           <div className="flex items-start gap-3">
@@ -84,7 +84,7 @@ export function CozyHome({ userId, alias }: { userId: string; alias: string }) {
             </div>
             <button
               type="button"
-              aria-label="Dispensar check-in"
+              aria-label="Dispensar pergunta"
               onClick={answerCheckIn}
               className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             >
@@ -137,7 +137,7 @@ export function CozyHome({ userId, alias }: { userId: string; alias: string }) {
                 search={{ audio: lastAudio.id }}
                 className="interactive surface-card flex items-center gap-3 p-4 transition-colors hover:border-primary/45"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                   <Play className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0">
@@ -155,7 +155,7 @@ export function CozyHome({ userId, alias }: { userId: string; alias: string }) {
                 to="/relaxar"
                 className="interactive surface-card flex items-center gap-3 p-4 transition-colors hover:border-primary/45"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-primary">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-primary">
                   <Heart className="size-5" aria-hidden />
                 </span>
                 <span className="min-w-0">
@@ -172,7 +172,7 @@ export function CozyHome({ userId, alias }: { userId: string; alias: string }) {
               to="/diario"
               className="interactive surface-card flex items-center gap-3 p-4 transition-colors hover:border-primary/45"
             >
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-soft text-primary">
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-soft text-primary">
                 <NotebookPen className="size-5" aria-hidden />
               </span>
               <span className="min-w-0">

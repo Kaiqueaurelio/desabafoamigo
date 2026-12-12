@@ -69,9 +69,9 @@ export function PushNotificationCard({ forceShow = false }: { forceShow?: boolea
     } else if (r.reason === "denied") {
       toast.error("Notificações bloqueadas. Habilite nas permissões do navegador.");
     } else if (r.reason === "preview") {
-      toast.info("Notificações só funcionam no app publicado (não no preview).");
+      toast.info("Notificações só funcionam no app publicado (não na prévia).");
     } else if (r.reason === "unsupported") {
-      toast.error("Seu navegador não suporta notificações push.");
+      toast.error("Seu navegador não aceita notificações.");
     } else if (r.reason === "unconfigured") {
       toast.error("Notificações ainda não estão disponíveis neste app.");
     }

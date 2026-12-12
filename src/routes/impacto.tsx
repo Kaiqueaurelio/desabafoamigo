@@ -74,7 +74,7 @@ function ImpactoPage() {
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             <Kpi valor={nums.conversas} label="conversas realizadas" />
             <Kpi valor={nums.voluntarios} label="voluntários aprovados" />
-            <Kpi valor={nums.humor} label="check-ins de humor" />
+            <Kpi valor={nums.humor} label="registros de humor" />
           </div>
           <p className="mt-10 rounded-2xl bg-brand-soft p-5 text-sm text-muted-foreground">
             Os números são contagens agregadas e não identificam nenhuma pessoa.

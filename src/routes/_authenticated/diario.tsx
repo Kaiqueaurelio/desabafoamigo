@@ -55,7 +55,7 @@ function Diario() {
     if (loadErr) {
       // Erro de carga visível; registros pendentes deste aparelho continuam à vista.
       setLoadError(
-        "Não foi possível carregar seus registros agora. Os que estão neste aparelho continuam abaixo; tente novamente quando estiver online.",
+        "Não foi possível carregar seus registros agora. Os que estão neste aparelho continuam abaixo; tente novamente quando a internet voltar.",
       );
       setEntries(pending.sort((a, b) => b.created_at.localeCompare(a.created_at)));
       return;
@@ -139,7 +139,7 @@ function Diario() {
         .delete()
         .eq("id", entry.id);
       if (deleteError) {
-        setError("Não foi possível apagar agora. Tente novamente quando estiver online.");
+        setError("Não foi possível apagar agora. Tente novamente quando a internet voltar.");
         setDeletingId(null);
         return;
       }

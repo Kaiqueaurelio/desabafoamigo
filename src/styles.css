@@ -55,7 +55,7 @@
 }
 
 :root {
-  --radius: 0.625rem;
+  --radius: 0.5rem;
 
   /* Brand */
   --brand-deep: oklch(0.32 0.09 292); /* roxo profundo do logo */
@@ -435,66 +435,6 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-primary);
-}
-
-@utility reading-column {
-  max-width: 42rem;
-  margin-inline: auto;
-}
-
-@utility journal-page {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-card);
-}
-
-@utility journal-textarea {
-  width: 100%;
-  resize: vertical;
-  border: 0;
-  border-top: 1px solid var(--color-border);
-  background: transparent;
-  padding: 1rem 0 0;
-  font-size: 1rem;
-  line-height: 1.75;
-  color: var(--color-foreground);
-  outline: none;
-  &::placeholder {
-    color: var(--color-muted-foreground);
-  }
-  &:focus {
-    border-top-color: var(--color-primary);
-  }
-}
-
-@utility reading-column {
-  max-width: 42rem;
-  margin-inline: auto;
-}
-
-@utility journal-page {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-card);
-}
-
-@utility journal-textarea {
-  width: 100%;
-  resize: vertical;
-  border: 0;
-  border-top: 1px solid var(--color-border);
-  background: transparent;
-  padding: 1rem 0 0;
-  font-size: 1rem;
-  line-height: 1.75;
-  color: var(--color-foreground);
-  outline: none;
-  &::placeholder {
-    color: var(--color-muted-foreground);
-  }
-  &:focus {
-    border-top-color: var(--color-primary);
-  }
 }
 
 @utility reading-column {

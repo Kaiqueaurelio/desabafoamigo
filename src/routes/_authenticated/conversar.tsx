@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { enqueueMe, cancelMyQueue } from "@/lib/queue.functions";
 import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
-import { Loader2, HeartHandshake, X, Bot, Pencil } from "lucide-react";
+import { Loader2, HeartHandshake, X, Pencil } from "lucide-react";
+import { ellaAvatarUrl } from "@/assets/ella-avatar";
 import { BreathingButton } from "@/components/BreathingExercise";
 import { libraryMediaUrl } from "@/lib/library";
 import { TriageBot } from "@/components/TriageBot";
@@ -178,7 +179,11 @@ function Instant() {
                   className="group rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/50"
                 >
                   <div className="flex items-center gap-2 text-primary">
-                    <Bot className="size-5" />
+                    <img
+                      src={ellaAvatarUrl}
+                      alt=""
+                      className="size-6 shrink-0 rounded-full object-cover"
+                    />
                     <p className="text-sm font-semibold">Organizar com a Ella</p>
                   </div>
                   <p className="mt-2 text-xs text-muted-foreground">

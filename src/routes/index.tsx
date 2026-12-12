@@ -153,7 +153,7 @@ function Header() {
   const links = [
     { href: "#origem", label: "Nossa história" },
     { href: "#missao", label: "Como ajudamos" },
-    { href: "#jornada", label: "Como funciona" },
+    { href: "#como-funciona", label: "Como funciona" },
     { href: "#faq", label: "Dúvidas" },
   ];
 
@@ -454,7 +454,7 @@ function Mission() {
     },
     {
       icon: <MessageSquareText className="size-5" />,
-      title: "Chat no seu tempo",
+      title: "Conversa por mensagem",
       text: "Escreva quando puder. Sem videochamada, sem constrangimento, sem pressa.",
     },
     {
@@ -538,7 +538,7 @@ function Journey() {
     },
   ];
   return (
-    <section id="jornada" className="relative py-20 md:py-28">
+    <section id="como-funciona" className="relative py-20 md:py-28">
       <div className="mx-auto max-w-6xl px-6">
         <Reveal>
           <div className="mx-auto max-w-2xl text-center">
@@ -753,7 +753,10 @@ function Footer() {
               </a>
             </li>
             <li>
-              <a href="#jornada" className="hover:text-primary inline-flex items-center gap-1">
+              <a
+                href="#como-funciona"
+                className="hover:text-primary inline-flex items-center gap-1"
+              >
                 <ChevronRight className="size-3" aria-hidden />
                 Como funciona
               </a>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Heart, Shield, MessagesSquare, Sparkles, X } from "lucide-react";
+import { Heart, Shield, MessagesSquare, NotebookPen, X } from "lucide-react";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 
 const KEY = "desabafo:onboarded";
@@ -8,7 +8,7 @@ const STEPS = [
   {
     icon: Heart,
     title: "Bem-vindo(a) ao Desabafo Amigo",
-    body: "Um espaço acolhedor para você conversar por mensagem com voluntários treinados em escuta.",
+    body: "Converse por mensagem com um voluntário, usando um apelido gerado pelo app.",
   },
   {
     icon: Shield,
@@ -21,9 +21,9 @@ const STEPS = [
     body: "Toque em 'Conversar agora' para entrar na fila. Se preferir, use nosso assistente de triagem.",
   },
   {
-    icon: Sparkles,
-    title: "Você também tem apoio próprio",
-    body: "Diário emocional, exercícios de respiração e biblioteca de apoio estão em Início.",
+    icon: NotebookPen,
+    title: "Diário, respiração e áudios",
+    body: "Em Início você escreve no diário, faz respiração guiada e ouve os áudios da biblioteca.",
   },
 ];
 

@@ -14,7 +14,6 @@ import {
   Headphones,
   Quote,
   ImageIcon,
-  Sparkles,
   ArrowRight,
   Play,
   ChevronRight,
@@ -53,7 +52,7 @@ const TIPS = [
   {
     icon: Users,
     title: "Rede de apoio",
-    body: "Fale com alguém de confiança. Pedir ajuda é força.",
+    body: "Ligue ou mande mensagem para alguém de confiança e conte como você está.",
   },
 ];
 
@@ -69,21 +68,39 @@ type BlockTone = "sky" | "blue" | "amber" | "emerald" | "rose";
 const BLOCKS: {
   id: string;
   label: string;
-  icon: typeof Sparkles;
+  icon: typeof Wind;
   desc: string;
   tone: BlockTone;
 }[] = [
-  { id: "tecnicas", label: "Técnicas", icon: Sparkles, desc: "Respire e se acalme", tone: "sky" },
-  { id: "audios", label: "Áudios", icon: Headphones, desc: "Sons e meditações", tone: "blue" },
-  { id: "frases", label: "Frases", icon: Quote, desc: "Acolhimento em palavras", tone: "amber" },
+  {
+    id: "tecnicas",
+    label: "Respiração",
+    icon: Wind,
+    desc: "Exercícios de 1 a 10 minutos",
+    tone: "sky",
+  },
+  {
+    id: "audios",
+    label: "Áudios",
+    icon: Headphones,
+    desc: "Áudios para ouvir agora",
+    tone: "blue",
+  },
+  { id: "frases", label: "Frases", icon: Quote, desc: "Frases curtas para reler", tone: "amber" },
   {
     id: "imagens",
     label: "Imagens",
     icon: ImageIcon,
-    desc: "Visuais para relaxar",
+    desc: "Imagens da biblioteca",
     tone: "emerald",
   },
-  { id: "emergencia", label: "Emergência", icon: PhoneCall, desc: "Ajuda urgente", tone: "rose" },
+  {
+    id: "emergencia",
+    label: "Emergência",
+    icon: PhoneCall,
+    desc: "CVV 188 e outros telefones",
+    tone: "rose",
+  },
 ];
 
 const TONE_ICON: Record<BlockTone, string> = {

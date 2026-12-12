@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { PasswordInput } from "@/components/PasswordInput";
-import { Sparkles } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { z } from "zod";
 import { getAuthErrorMessage, isNetworkError } from "@/lib/authErrors";
 
@@ -482,7 +482,7 @@ function AuthPage() {
 
         {mode === "signup" && (
           <div className="mt-4 flex items-start gap-3 rounded-xl bg-brand-soft p-3 text-xs text-muted-foreground">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" />
             <p>
               Ao criar sua conta, o app gera automaticamente um <strong>apelido</strong> e um{" "}
               <strong>avatar</strong> para você. Sua identidade não é compartilhada com os

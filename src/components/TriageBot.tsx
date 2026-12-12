@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { triageStep } from "@/lib/ai.functions";
-import { Sparkles, Send, Loader2, AlertTriangle, PhoneCall } from "lucide-react";
+import { MessagesSquare, Send, Loader2, AlertTriangle, PhoneCall } from "lucide-react";
 
 type Turn = { role: "user" | "assistant"; content: string };
 
@@ -69,13 +69,13 @@ export function TriageBot({
     <div className="min-w-0 rounded-2xl border border-border bg-card p-3 sm:p-4">
       <div className="mb-3 flex min-w-0 items-start gap-2">
         <div className="grid size-9 place-items-center rounded-xl bg-brand-soft text-primary">
-          <Sparkles className="size-5" />
+          <MessagesSquare className="size-5" />
         </div>
         <div>
           <p className="text-sm font-semibold text-primary">Antes de entrar na fila</p>
           <p className="text-[11px] text-muted-foreground">
-            Um assistente amigo faz 2–4 perguntas para preparar o(a) voluntário(a). Você pode pular
-            quando quiser.
+            A Ella faz 2–4 perguntas para preparar o(a) voluntário(a). Você pode pular quando
+            quiser.
           </p>
         </div>
       </div>

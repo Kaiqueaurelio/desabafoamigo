@@ -16,7 +16,7 @@ import {
   Video,
   Languages,
   AudioLines,
-  Sparkles,
+  NotebookText,
   Download,
 } from "lucide-react";
 import { downloadTxt, downloadPdf, type TranscriptExport } from "@/lib/transcriptExport";
@@ -1008,7 +1008,7 @@ function SummaryDialog({ appt, onDone }: { appt: Appt; onDone: () => void }) {
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
       <div className="w-full max-w-lg rounded-2xl bg-card p-5 shadow-xl">
         <div className="flex items-center gap-2 text-primary">
-          <Sparkles className="size-4" />
+          <NotebookText className="size-4" />
           <h3 className="text-lg font-semibold">Resumo da conversa</h3>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">

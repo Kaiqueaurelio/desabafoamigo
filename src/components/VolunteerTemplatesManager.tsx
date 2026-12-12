@@ -87,7 +87,7 @@ export function VolunteerTemplatesManager() {
         <textarea
           value={form.body}
           onChange={(e) => setForm({ ...form, body: e.target.value })}
-          placeholder="Texto que será inserido no chat"
+          placeholder="Texto que será inserido na conversa"
           rows={2}
           maxLength={600}
           className="input sm:col-span-2"

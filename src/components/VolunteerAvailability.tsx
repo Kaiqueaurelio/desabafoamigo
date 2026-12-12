@@ -20,7 +20,7 @@ const OPTIONS: Array<{ value: VolunteerStatus; label: string; detail: string }> 
   },
   {
     value: "offline",
-    label: "Offline",
+    label: "Indisponível",
     detail: "Você não aparece como disponível para atendimento.",
   },
 ];
@@ -76,7 +76,7 @@ export function VolunteerAvailability({
           ? "Você está disponível para atender."
           : next === "busy"
             ? "Status atualizado para ocupado(a)."
-            : "Você ficou offline.",
+            : "Você ficou indisponível para atendimento.",
       );
     } catch (error) {
       setStatus(previous);
