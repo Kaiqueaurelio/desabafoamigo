@@ -8,8 +8,9 @@ describe("login simples (reel)", () => {
     expect(src).not.toContain("ShieldCheck");
     expect(src).not.toContain("signInWithOAuth");
   });
-  it("foto da Ella, ultimo metodo local e privacidade embaixo", () => {
-    expect(src).toContain("ellaAvatarUrl");
+  it("logo do app, ultimo metodo local e privacidade embaixo", () => {
+    expect(src).toContain("<Logo size={112}");
+    expect(src).not.toContain("ellaAvatarUrl");
     expect(src).toContain("Usado da última vez");
     expect(src).toContain("desabafo:auth:last-method");
     expect(src.indexOf("Política de Privacidade")).toBeGreaterThan(

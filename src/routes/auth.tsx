@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { PasswordInput } from "@/components/PasswordInput";
 import { Mail, ChevronDown } from "lucide-react";
-import { ellaAvatarUrl } from "@/assets/ella-avatar";
 import { z } from "zod";
 import { getAuthErrorMessage, isNetworkError } from "@/lib/authErrors";
 
@@ -487,7 +486,7 @@ function AuthPage() {
       </div>
 
       <div className="mt-10 flex flex-col items-center text-center">
-        <img src={ellaAvatarUrl} alt="Ella Ribeiro" className="size-24 rounded-full object-cover" />
+        <Logo size={112} decorative priority className="size-28" />
         <h1 id="auth-title" className="mt-5 text-2xl font-bold text-primary">
           {mode === "recovery"
             ? "Nova senha"
