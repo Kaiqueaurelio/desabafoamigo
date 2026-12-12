@@ -113,7 +113,10 @@ type PendingDatabase = Omit<Database, "public"> & {
         Relationships: [];
       };
     };
-    Functions: Database["public"]["Functions"] & {
+    Functions: Omit<
+      Database["public"]["Functions"],
+      "register_push_subscription" | "log_audit_service"
+    > & {
       // Lote 6: push só via RPC service_role (allowlist + teto no banco).
       register_push_subscription: {
         Args: {
