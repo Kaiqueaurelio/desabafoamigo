@@ -1,18 +1,7 @@
-// Helpers de token de passkey — SEM imports de @simplewebauthn/browser
-// (a lib do navegador puxa CommonJS/tslib e quebra SSR quando módulos
-// alcançáveis pelo servidor a importam).
-import { passkeyTokenValid } from "@/lib/passkeys.functions";
-
+// Passkeys estão desativadas. Tokens antigos não são aceitos nem mantidos
+// no navegador; a autenticação continua com senha + código de 6 dígitos.
+const SCOPES = ["admin", "pro", "user"] as const;
 const TOKEN_KEY = (scope: string) => `passkey_token_${scope}`;
-
-export function getStoredPasskeyToken(scope: string): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return localStorage.getItem(TOKEN_KEY(scope)) ?? sessionStorage.getItem(TOKEN_KEY(scope));
-  } catch {
-    return null;
-  }
-}
 
 export function clearStoredPasskeyToken(scope: string) {
   if (typeof window === "undefined") return;
@@ -24,24 +13,22 @@ export function clearStoredPasskeyToken(scope: string) {
   }
 }
 
-export function storePasskeyToken(scope: string, token: string) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(TOKEN_KEY(scope), token);
-  } catch {
-    /* noop */
-  }
+export function clearAllStoredPasskeyTokens() {
+  for (const scope of SCOPES) clearStoredPasskeyToken(scope);
 }
 
-/** Check if a stored token is still valid server-side (also confirms user match). */
+export function getStoredPasskeyToken(scope: string): string | null {
+  clearStoredPasskeyToken(scope);
+  return null;
+}
+
+export function storePasskeyToken(scope: string, token: string) {
+  void token;
+  clearStoredPasskeyToken(scope);
+}
+
 export async function hasValidPasskeyToken(scope: "admin" | "pro" | "user"): Promise<boolean> {
-  const token = getStoredPasskeyToken(scope);
-  if (!token) return false;
-  try {
-    const { valid } = await passkeyTokenValid({ data: { token, scope } });
-    if (!valid) clearStoredPasskeyToken(scope);
-    return valid;
-  } catch {
-    return false;
-  }
+  clearAllStoredPasskeyTokens();
+  void scope;
+  return false;
 }
