@@ -513,6 +513,11 @@ function RelaxarPage() {
           />
           <input
             type="search"
+            name="q"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            enterKeyHint="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Buscar por título, frase ou tema"

@@ -73,7 +73,8 @@ function markLastMethod(m: LastMethod) {
 type RememberPayload = { email: string };
 function encodeRemember(v: RememberPayload): string {
   try {
-    return btoa(unescape(encodeURIComponent(JSON.stringify(v))));
+    const bytes = new TextEncoder().encode(JSON.stringify(v));
+    return btoa(String.fromCharCode(...bytes));
   } catch {
     return "";
   }
@@ -81,7 +82,8 @@ function encodeRemember(v: RememberPayload): string {
 function decodeRemember(raw: string | null): RememberPayload | null {
   if (!raw) return null;
   try {
-    return JSON.parse(decodeURIComponent(escape(atob(raw)))) as RememberPayload;
+    const bytes = Uint8Array.from(atob(raw), (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes)) as RememberPayload;
   } catch {
     return null;
   }

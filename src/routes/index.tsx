@@ -297,6 +297,10 @@ function Hero() {
             <img
               src={ellaAvatarUrl}
               alt="Ella Ribeiro"
+              width={80}
+              height={80}
+              fetchPriority="high"
+              decoding="async"
               className={`size-20 ${ellaAvatarClassName} ring-4 ring-brand-soft`}
             />
             <h2 className="mt-5 text-2xl font-bold text-primary">Ella Ribeiro</h2>
@@ -335,6 +339,10 @@ function WaysToTalk() {
         <img
           src={ellaAvatarUrl}
           alt="Ella Ribeiro"
+          width={44}
+          height={44}
+          loading="lazy"
+          decoding="async"
           className={`size-11 ${ellaAvatarClassName} ring-2 ring-brand-soft`}
         />
       ),
