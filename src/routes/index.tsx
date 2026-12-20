@@ -121,16 +121,28 @@ function Landing() {
                 substitui atendimento de emergência.
               </p>
               <p className="flex flex-wrap gap-x-4 gap-y-1 font-semibold text-primary">
-                <a href="tel:188" className="hover:underline">
+                <a
+                  href="tel:188"
+                  className="inline-flex min-h-11 items-center rounded-md px-1 hover:underline"
+                >
                   CVV 188
                 </a>
-                <a href="tel:192" className="hover:underline">
+                <a
+                  href="tel:192"
+                  className="inline-flex min-h-11 items-center rounded-md px-1 hover:underline"
+                >
                   SAMU 192
                 </a>
-                <a href="tel:190" className="hover:underline">
+                <a
+                  href="tel:190"
+                  className="inline-flex min-h-11 items-center rounded-md px-1 hover:underline"
+                >
                   Polícia 190
                 </a>
-                <a href="tel:193" className="hover:underline">
+                <a
+                  href="tel:193"
+                  className="inline-flex min-h-11 items-center rounded-md px-1 hover:underline"
+                >
                   Bombeiros 193
                 </a>
               </p>
@@ -204,7 +216,7 @@ function Header() {
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={menuOpen}
             aria-controls="landing-mobile-menu"
-            className="interactive grid size-10 place-items-center rounded-xl border border-border bg-card text-primary lg:hidden"
+            className="interactive grid size-11 place-items-center rounded-xl border border-border bg-card text-primary lg:hidden"
           >
             {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
@@ -285,8 +297,8 @@ function Hero() {
               { k: "Sem custo", v: "Para usar" },
             ].map((s) => (
               <MotionItem key={s.v} className="border-l border-border px-3 py-1 text-left">
-                <dt className="text-sm font-semibold text-foreground">{s.k}</dt>
-                <dd className="text-[11px] uppercase tracking-wide text-muted-foreground">{s.v}</dd>
+                <p className="text-sm font-semibold text-foreground">{s.k}</p>
+                <p className="text-xs text-muted-foreground">{s.v}</p>
               </MotionItem>
             ))}
           </MotionStagger>
@@ -372,8 +384,8 @@ function WaysToTalk() {
 
   return (
     <section id="formas-de-conversar" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
-      <div className="mx-auto max-w-2xl text-center">
-        <h2 className="mt-3 text-3xl font-bold text-primary sm:text-4xl">
+      <div className="max-w-2xl">
+        <h2 className="mt-3 text-3xl font-bold tracking-tight text-primary sm:text-4xl">
           Com quem você quer falar agora?
         </h2>
         <p className="mt-4 text-muted-foreground">
@@ -407,7 +419,7 @@ function WaysToTalk() {
             </p>
             <Link
               to={option.to}
-              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90"
+              className={`mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-opacity hover:opacity-90 ${i === 0 ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"}`}
             >
               {option.cta} <ArrowRight className="size-4" />
             </Link>
@@ -440,7 +452,7 @@ function Origin() {
           </div>
         </Reveal>
 
-        <MotionStagger className="grid gap-3 sm:grid-cols-2">
+        <MotionStagger className="divide-y divide-border border-y border-border">
           {[
             {
               icon: <Ear className="size-5" />,
@@ -475,12 +487,14 @@ function Origin() {
 
 function OriginCard({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
   return (
-    <div className="surface-card group p-5 transition-colors hover:border-primary/35">
-      <div className="mb-3 grid size-10 place-items-center rounded-xl bg-brand-soft text-primary">
+    <div className="group flex gap-4 py-5">
+      <div className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-soft text-primary">
         {icon}
       </div>
-      <p className="font-semibold text-foreground">{title}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+      <div>
+        <p className="font-semibold text-foreground">{title}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
+      </div>
     </div>
   );
 }
@@ -668,7 +682,7 @@ function FAQ() {
               value={`item-${i}`}
               className="border-0 px-5 data-[state=open]:bg-brand-soft/40"
             >
-              <AccordionTrigger className="group py-4 text-left text-sm font-semibold text-foreground hover:no-underline [&>svg]:hidden">
+              <AccordionTrigger className="group min-h-14 py-4 text-left text-sm font-semibold text-foreground hover:no-underline [&>svg]:hidden">
                 <span className="flex-1 pr-4">{it.q}</span>
                 <span
                   aria-hidden
@@ -781,13 +795,19 @@ function Footer() {
           <p className="mb-3 font-semibold text-foreground">Navegar</p>
           <ul className="space-y-2 text-muted-foreground">
             <li>
-              <a href="#origem" className="hover:text-primary inline-flex items-center gap-1">
+              <a
+                href="#origem"
+                className="hover:text-primary inline-flex min-h-11 items-center gap-1"
+              >
                 <ChevronRight className="size-3" aria-hidden />
                 Nossa história
               </a>
             </li>
             <li>
-              <a href="#missao" className="hover:text-primary inline-flex items-center gap-1">
+              <a
+                href="#missao"
+                className="hover:text-primary inline-flex min-h-11 items-center gap-1"
+              >
                 <ChevronRight className="size-3" aria-hidden />
                 Como ajudamos
               </a>
@@ -795,14 +815,14 @@ function Footer() {
             <li>
               <a
                 href="#como-funciona"
-                className="hover:text-primary inline-flex items-center gap-1"
+                className="hover:text-primary inline-flex min-h-11 items-center gap-1"
               >
                 <ChevronRight className="size-3" aria-hidden />
                 Como funciona
               </a>
             </li>
             <li>
-              <a href="#faq" className="hover:text-primary inline-flex items-center gap-1">
+              <a href="#faq" className="hover:text-primary inline-flex min-h-11 items-center gap-1">
                 <ChevronRight className="size-3" aria-hidden />
                 Dúvidas
               </a>
@@ -810,26 +830,35 @@ function Footer() {
             <li>
               <Link
                 to="/pro/cadastro"
-                className="hover:text-primary inline-flex items-center gap-1"
+                className="hover:text-primary inline-flex min-h-11 items-center gap-1"
               >
                 <ChevronRight className="size-3" aria-hidden />
                 Ser voluntário(a)
               </Link>
             </li>
             <li>
-              <Link to="/sobre" className="hover:text-primary inline-flex items-center gap-1">
+              <Link
+                to="/sobre"
+                className="hover:text-primary inline-flex min-h-11 items-center gap-1"
+              >
                 <ChevronRight className="size-3" aria-hidden />
                 Sobre
               </Link>
             </li>
             <li>
-              <Link to="/impacto" className="hover:text-primary inline-flex items-center gap-1">
+              <Link
+                to="/impacto"
+                className="hover:text-primary inline-flex min-h-11 items-center gap-1"
+              >
                 <ChevronRight className="size-3" aria-hidden />
                 Impacto
               </Link>
             </li>
             <li>
-              <Link to="/privacidade" className="hover:text-primary inline-flex items-center gap-1">
+              <Link
+                to="/privacidade"
+                className="hover:text-primary inline-flex min-h-11 items-center gap-1"
+              >
                 <ChevronRight className="size-3" aria-hidden />
                 Privacidade
               </Link>
@@ -840,13 +869,31 @@ function Footer() {
           <p className="mb-3 font-semibold text-foreground">Em emergência</p>
           <ul className="space-y-2 text-muted-foreground">
             <li>
-              <strong className="text-foreground">CVV:</strong> 188 (24h, gratuito)
+              <strong className="text-foreground">CVV:</strong>{" "}
+              <a
+                href="tel:188"
+                className="inline-flex min-h-11 items-center hover:text-primary hover:underline"
+              >
+                188 (24h, gratuito)
+              </a>
             </li>
             <li>
-              <strong className="text-foreground">SAMU:</strong> 192
+              <strong className="text-foreground">SAMU:</strong>{" "}
+              <a
+                href="tel:192"
+                className="inline-flex min-h-11 items-center hover:text-primary hover:underline"
+              >
+                192
+              </a>
             </li>
             <li>
-              <strong className="text-foreground">Polícia:</strong> 190
+              <strong className="text-foreground">Polícia:</strong>{" "}
+              <a
+                href="tel:190"
+                className="inline-flex min-h-11 items-center hover:text-primary hover:underline"
+              >
+                190
+              </a>
             </li>
             <li>
               <strong className="text-foreground">Bombeiros:</strong>{" "}

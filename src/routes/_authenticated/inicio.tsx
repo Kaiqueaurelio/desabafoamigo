@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { withPendingDatabaseTypes } from "@/lib/pending-database-types";
 import {
   CalendarClock,
-  Users,
+  Wind,
   NotebookPen,
   BookOpen,
   Volume2,
@@ -232,10 +232,6 @@ function Home() {
         </div>
       </section>
 
-      <div className="mt-6">
-        <PushNotificationCard />
-      </div>
-
       {/* Wellbeing band */}
       <section className="mt-6 grid gap-4 md:grid-cols-2">
         {me && <MoodCheckIn userId={me} />}
@@ -250,19 +246,21 @@ function Home() {
         </div>
       </section>
 
+      <div className="mt-6">
+        <PushNotificationCard />
+      </div>
+
       {/* Quick actions */}
       <section className="mt-8">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Outros caminhos
-          </h2>
+          <h2 className="text-lg font-bold text-primary">Outros caminhos</h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <QuickCard
-            to="/conversar"
-            icon={<Users className="size-5" />}
-            title="Fila de voluntários"
-            desc="Falar com uma pessoa"
+            to="/respirar"
+            icon={<Wind className="size-5" />}
+            title="Respirar"
+            desc="Pausa guiada agora"
             tone="primary"
           />
           <QuickCard
@@ -295,11 +293,12 @@ function Home() {
       {/* Recent conversations */}
       <section className="mt-10">
         <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Conversas recentes
-          </h2>
+          <h2 className="text-lg font-bold text-primary">Conversas recentes</h2>
           {upcoming.length > 0 && (
-            <Link to="/consultas" className="text-xs font-medium text-primary hover:underline">
+            <Link
+              to="/consultas"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline"
+            >
               Ver todas
             </Link>
           )}

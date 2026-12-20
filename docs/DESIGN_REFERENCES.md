@@ -45,3 +45,15 @@ ativos de terceiros.
 ## Paleta do logo (11/12/2026)
 
 Cores extraídas de `src/assets/logo.png`: roxo profundo `#403060`, lavanda `#b0a0d0`/`#c0a0d0` e rosa `#e08090`/`#f0b0b0`. Os tokens em `src/styles.css` usam roxo como primária, lavanda em superfícies suaves e rosa como destaque, nos temas claro e escuro, mesclados com o layout antigo e sem o laranja do modo noite quente.
+
+## Fontes indicadas em 20/12/2026 (Mobbin, Dribbble, 21st.dev, Awwwards, Behance)
+
+Princípios públicos adaptados, sem copiar assets, textos ou design proprietário:
+
+| Fonte | Princípio aplicado |
+| --- | --- |
+| Mobbin | Fluxos reais de saúde: mostrar as superfícies centrais antes de pedir dados/permissões; permissão só depois de valor percebido. Push desceu para depois do check-in de humor. |
+| Dribbble | Bem-estar sem linguagem de produtividade: sem sequência/pontos/cobrança, check-in de um toque com círculos suaves por peso emocional, sem emoji. |
+| 21st.dev | Componentes acessíveis: foco visível, alvos de 44px, movimento reduzido respeitado, contraste real nos CTAs. |
+| Awwwards | Respiro, tipografia editorial e hierarquia clara; rostos reais (Ella) em vez de ilustração genérica; CTA evidente. |
+| Behance | Sistema consistente e linguagem sem culpa; apoio urgente acessível sem alarmar a tela principal; listas divididas em vez de grade de cards iguais. |

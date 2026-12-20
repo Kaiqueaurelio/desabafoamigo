@@ -8,11 +8,11 @@ import {
 } from "@/lib/offlineMoodQueue";
 
 const MOODS = [
-  { v: 1, emoji: "😢", label: "Muito mal" },
-  { v: 2, emoji: "😕", label: "Mal" },
-  { v: 3, emoji: "😐", label: "Neutro" },
-  { v: 4, emoji: "🙂", label: "Bem" },
-  { v: 5, emoji: "😊", label: "Muito bem" },
+  { v: 1, label: "Muito mal", size: "size-3" },
+  { v: 2, label: "Mal", size: "size-4" },
+  { v: 3, label: "Neutro", size: "size-5" },
+  { v: 4, label: "Bem", size: "size-6" },
+  { v: 5, label: "Muito bem", size: "size-7" },
 ] as const;
 
 export function MoodCheckIn({ userId }: { userId: string }) {
@@ -69,7 +69,7 @@ export function MoodCheckIn({ userId }: { userId: string }) {
     <div className="rounded-xl border border-border bg-card p-5">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Como você está agora?</h3>
+          <h3 className="text-base font-bold text-primary">Como você está agora?</h3>
           <p className="text-xs text-muted-foreground">
             Um toque só. Sem sequência, pontos ou cobrança.
           </p>
@@ -92,9 +92,13 @@ export function MoodCheckIn({ userId }: { userId: string }) {
             onClick={() => pick(m.v)}
             disabled={saving}
             aria-label={m.label}
+            aria-pressed={last?.mood === m.v}
             className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border p-2 text-xs transition-colors ${last?.mood === m.v ? "border-primary bg-brand-soft" : "border-border bg-background hover:border-primary/40"}`}
           >
-            <span className="text-2xl">{m.emoji}</span>
+            <span
+              aria-hidden
+              className={`${m.size} rounded-full ${last?.mood === m.v ? "bg-primary" : "bg-brand-soft ring-1 ring-border"}`}
+            />
             <span className="text-muted-foreground">{m.label}</span>
           </button>
         ))}
